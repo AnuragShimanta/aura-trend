@@ -1,0 +1,236 @@
+@import "tailwindcss";
+
+/* ─── Light theme (default) ─────────────────────── */
+:root, [data-theme="light"] {
+  --bg-base:      #ffffff;
+  --bg-surface:   #f9fafb;
+  --bg-card:      #ffffff;
+  --bg-input:     #ffffff;
+  --border:       #e5e7eb;
+  --border-focus: #1e40af;
+  --text-primary: #1f2937;
+  --text-secondary:#6b7280;
+  --text-muted:   #9ca3af;
+  --text-invert:  #ffffff;
+
+  /* Brand */
+  --brand:        #1e40af;
+  --brand-dark:   #1e3a8a;
+  --brand-teal:   #0d9488;
+  --brand-teal-dk:#0f766e;
+  --accent:       #ea580c;
+
+  /* Status */
+  --success:      #10b981;
+  --warning:      #f59e0b;
+  --error:        #ef4444;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.07);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.10);
+  --shadow-lg: 0 20px 40px rgba(0,0,0,0.12);
+
+  /* Nav overlay */
+  --nav-bg: rgba(255,255,255,0.92);
+}
+
+/* ─── Dark theme ─────────────────────────────────── */
+[data-theme="dark"] {
+  --bg-base:      #0f172a;
+  --bg-surface:   #1e293b;
+  --bg-card:      #1e293b;
+  --bg-input:     #0f172a;
+  --border:       #334155;
+  --border-focus: #60a5fa;
+  --text-primary: #f1f5f9;
+  --text-secondary:#94a3b8;
+  --text-muted:   #64748b;
+  --text-invert:  #0f172a;
+
+  --brand:        #60a5fa;
+  --brand-dark:   #3b82f6;
+  --brand-teal:   #2dd4bf;
+  --brand-teal-dk:#14b8a6;
+  --accent:       #fb923c;
+
+  --success:      #34d399;
+  --warning:      #fbbf24;
+  --error:        #f87171;
+
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.3);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.4);
+  --shadow-lg: 0 20px 40px rgba(0,0,0,0.5);
+
+  --nav-bg: rgba(15,23,42,0.95);
+}
+
+@theme inline {
+  --color-background: var(--bg-base);
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+/* ─── Base ─────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  transition: background 0.25s ease, color 0.25s ease;
+}
+
+/* ─── Buttons ──────────────────────────────────────── */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  padding: .625rem 1.25rem; border-radius: .5rem;
+  font-weight: 600; font-size: .875rem; line-height: 1;
+  cursor: pointer; transition: all .15s ease;
+  border: none; text-decoration: none; font-family: inherit;
+}
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+
+.btn-primary { background: var(--brand); color: #fff; }
+.btn-primary:hover:not(:disabled) { background: var(--brand-dark); }
+
+.btn-teal { background: var(--brand-teal); color: #fff; }
+.btn-teal:hover:not(:disabled) { background: var(--brand-teal-dk); }
+
+.btn-outline {
+  background: transparent;
+  color: var(--brand);
+  border: 2px solid var(--brand);
+}
+.btn-outline:hover:not(:disabled) { background: var(--brand); color: #fff; }
+
+.btn-ghost { background: transparent; color: var(--text-secondary); }
+.btn-ghost:hover:not(:disabled) { background: var(--bg-surface); }
+
+.btn-danger { background: var(--error); color: #fff; }
+.btn-danger:hover:not(:disabled) { filter: brightness(1.1); }
+
+.btn-lg { padding: .875rem 2rem; font-size: 1rem; border-radius: .625rem; }
+.btn-sm { padding: .375rem .875rem; font-size: .8125rem; }
+.btn-full { width: 100%; }
+
+/* ─── Inputs ───────────────────────────────────────── */
+.input-base {
+  width: 100%; padding: .625rem .875rem;
+  border: 1.5px solid var(--border);
+  border-radius: .5rem;
+  font-size: .875rem; color: var(--text-primary);
+  background: var(--bg-input);
+  transition: border-color .15s, box-shadow .15s;
+  outline: none; font-family: inherit;
+}
+.input-base::placeholder { color: var(--text-muted); }
+.input-base:focus { border-color: var(--border-focus); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 15%, transparent); }
+
+.input-label {
+  display: block; font-size: .8125rem;
+  font-weight: 600; color: var(--text-secondary);
+  margin-bottom: .375rem;
+}
+
+/* ─── Cards ────────────────────────────────────────── */
+.card {
+  background: var(--bg-card);
+  border-radius: .75rem;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  transition: background .25s, border-color .25s;
+}
+
+/* ─── Theme toggle ─────────────────────────────────── */
+.theme-toggle {
+  width: 44px; height: 24px; border-radius: 9999px;
+  border: none; cursor: pointer; padding: 0;
+  position: relative; flex-shrink: 0;
+  transition: background .25s;
+}
+.theme-toggle[data-dark="true"]  { background: var(--brand); }
+.theme-toggle[data-dark="false"] { background: #d1d5db; }
+
+.theme-toggle::after {
+  content: ''; position: absolute;
+  top: 3px; width: 18px; height: 18px;
+  border-radius: 50%; background: #fff;
+  transition: transform .25s;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+}
+.theme-toggle[data-dark="false"]::after { transform: translateX(3px); }
+.theme-toggle[data-dark="true"]::after  { transform: translateX(23px); }
+
+/* ─── Confidence bar ──────────────────────────────── */
+.conf-bar-wrap { height: 8px; border-radius: 9999px; background: var(--border); overflow: hidden; }
+.conf-bar-fill { height: 100%; border-radius: 9999px; transition: width 1s ease; }
+.conf-high   { background: var(--success); }
+.conf-medium { background: var(--warning); }
+.conf-low    { background: var(--error); }
+
+/* ─── Tabs ─────────────────────────────────────────── */
+.tab-nav { display: flex; border-bottom: 2px solid var(--border); }
+.tab-btn {
+  padding: .75rem 1.25rem; font-weight: 600; font-size: .875rem;
+  color: var(--text-muted); border: none; background: none;
+  cursor: pointer; border-bottom: 2px solid transparent;
+  margin-bottom: -2px; transition: all .15s; font-family: inherit;
+  display: flex; align-items: center; gap: .5rem;
+}
+.tab-btn:hover { color: var(--text-primary); }
+.tab-btn.active { color: var(--brand); border-bottom-color: var(--brand); }
+
+/* ─── Divider ──────────────────────────────────────── */
+.divider {
+  display: flex; align-items: center; gap: 1rem;
+  color: var(--text-muted); font-size: .875rem;
+}
+.divider::before, .divider::after {
+  content: ''; flex: 1; height: 1px; background: var(--border);
+}
+
+/* ─── Spinner ──────────────────────────────────────── */
+.spinner {
+  width: 1.25rem; height: 1.25rem;
+  border: 2.5px solid rgba(255,255,255,.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+}
+.spinner-dark { border-color: color-mix(in srgb, var(--brand) 20%, transparent); border-top-color: var(--brand); }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ─── Brand gradient text ─────────────────────────── */
+.brand-gradient {
+  background: linear-gradient(135deg, var(--brand), var(--brand-teal));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ─── Section card (report) ───────────────────────── */
+.report-section {
+  background: var(--bg-card);
+  border-radius: .875rem;
+  border: 1px solid var(--border);
+  padding: 1.75rem;
+  margin-bottom: 1.5rem;
+  box-shadow: var(--shadow-sm);
+  transition: background .25s, border-color .25s;
+}
+
+/* ─── Alert / info boxes ──────────────────────────── */
+.alert-error  { background: color-mix(in srgb, var(--error) 10%, var(--bg-card)); border: 1px solid color-mix(in srgb, var(--error) 40%, transparent); border-radius: .5rem; padding: .75rem 1rem; color: var(--error); font-size: .875rem; }
+.alert-success{ background: color-mix(in srgb, var(--success) 10%, var(--bg-card)); border: 1px solid color-mix(in srgb, var(--success) 40%, transparent); border-radius: .5rem; padding: .75rem 1rem; color: var(--success); font-size: .875rem; }
+.alert-info   { background: color-mix(in srgb, var(--brand) 10%, var(--bg-card)); border: 1px solid color-mix(in srgb, var(--brand) 30%, transparent); border-radius: .5rem; padding: .75rem 1rem; color: var(--brand); font-size: .875rem; }
+
+/* ─── Plan bar ─────────────────────────────────────── */
+.plan-bar { background: var(--bg-surface); border-bottom: 1px solid var(--border); padding: .625rem 1.5rem; }
+
+/* ─── Responsive ───────────────────────────────────── */
+@media (max-width: 768px) {
+  .hide-mobile { display: none !important; }
+}
