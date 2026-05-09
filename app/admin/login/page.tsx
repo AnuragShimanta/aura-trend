@@ -33,7 +33,7 @@ export default function AdminLoginPage() {
           return;
         }
         
-        if (data.session) {
+        if (data.session && data.user) {
           // Automatically grant PRO access to users who sign up via the admin portal
           await supabase.from('profiles').update({ plan: 'pro', forecasts_limit: 100 }).eq('id', data.user.id);
           router.push('/dashboard');
@@ -54,7 +54,7 @@ export default function AdminLoginPage() {
           return;
         }
 
-        if (data.session) {
+        if (data.session && data.user) {
           // Automatically grant PRO access to users who log in via the admin portal
           await supabase.from('profiles').update({ plan: 'pro', forecasts_limit: 100 }).eq('id', data.user.id);
           router.push('/dashboard');

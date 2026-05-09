@@ -86,13 +86,17 @@ export default function ForecastReportPage({ params }: { params: Promise<{ id: s
       // Dynamically import so it doesn't break SSR
       const html2pdf = (await import('html2pdf.js')).default;
       const element = document.getElementById('report-content');
+      if (!element) {
+        console.error('Report content element not found');
+        return;
+      }
       
       const opt = {
         margin:       0.4,
         filename:     `AuraTrend-Forecast-${id}.pdf`,
-        image:        { type: 'jpeg', quality: 0.98 },
+        image:        { type: 'jpeg' as const, quality: 0.98 },
         html2canvas:  { scale: 2, useCORS: true, logging: false },
-        jsPDF:        { unit: 'in', format: 'letter', orientation: 'portrait' }
+        jsPDF:        { unit: 'in' as const, format: 'letter' as const, orientation: 'portrait' as const }
       };
       
       await html2pdf().set(opt).from(element).save();
