@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Check } from 'lucide-react';
+import { ThemeToggle } from '@/components/ThemeToggle';
 
 const PLANS = [
   {
@@ -38,36 +39,36 @@ const FAQ = [
   { q: 'What markets are supported?', a: 'Bangladesh, India, Pakistan, and Global market presets are included.' },
 ];
 
-export const metadata = { title: 'Pricing – FashionAI', description: 'Simple, transparent pricing for AI fashion trend forecasting.' };
+export const metadata = { title: 'Pricing – Aura Trend', description: 'Simple, transparent pricing for AI fashion trend forecasting.' };
 
 export default function PricingPage() {
   return (
-    <div style={{ fontFamily: 'Inter,sans-serif', minHeight: '100vh', background: '#f9fafb' }}>
-      {/* Nav */}
-      <nav style={{ background: '#fff', borderBottom: '1px solid #e5e7eb', padding: '0 1.5rem', height: '4rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Link href="/" style={{ fontWeight: 800, fontSize: '1.25rem', textDecoration: 'none', background: 'linear-gradient(135deg,#1e40af,#0d9488)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>FashionAI</Link>
-        <div style={{ display: 'flex', gap: '1rem' }}>
-          <Link href="/login" style={{ color: '#1e40af', fontWeight: 600, textDecoration: 'none', padding: '0.5rem 1rem', fontSize: '0.9rem' }}>Log In</Link>
-          <Link href="/signup" className="btn btn-primary btn-sm">Get Started</Link>
-        </div>
+      <div style={{ background: 'var(--bg-base)', minHeight: '100vh' }}>
+      <nav style={{ background: 'var(--bg-base)', borderBottom: '1px solid var(--border)', padding: '0 1.5rem', height: '4rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Link href="/" className="brand-gradient" style={{ fontWeight: 800, fontSize: '1.25rem', textDecoration: 'none' }}>Aura Trend</Link>
+        <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
+            <ThemeToggle showLabel />
+            <Link href="/login" style={{ color: 'var(--brand)', fontWeight: 600, textDecoration: 'none', padding: '0.5rem 1rem', fontSize: '0.9rem' }}>Log In</Link>
+            <Link href="/signup" className="btn btn-primary btn-sm">Get Started</Link>
+          </div>
       </nav>
 
       <div style={{ maxWidth: 1100, margin: '0 auto', padding: '4rem 1.5rem' }}>
         {/* Heading */}
         <div style={{ textAlign: 'center', marginBottom: '3.5rem' }}>
-          <h1 style={{ fontSize: '2.25rem', fontWeight: 800, color: '#1f2937', marginBottom: '0.75rem' }}>Simple, Transparent Pricing</h1>
-          <p style={{ color: '#6b7280', fontSize: '1.0625rem' }}>Choose the plan that fits your needs. No lock-in contracts. Cancel anytime.</p>
+          <h1 style={{ fontSize: '2.25rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '0.75rem' }}>Simple, Transparent Pricing</h1>
+          <p style={{ color: 'var(--text-secondary)', fontSize: '1.0625rem' }}>Choose the plan that fits your needs. No lock-in contracts. Cancel anytime.</p>
         </div>
 
         {/* Plan cards */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(280px,1fr))', gap: '1.5rem', marginBottom: '4rem', alignItems: 'start' }}>
           {PLANS.map(p => (
             <div key={p.name} style={{
-              background: p.highlight ? 'linear-gradient(135deg,#1e40af,#1d4ed8)' : '#fff',
-              color: p.highlight ? '#fff' : '#1f2937',
+              background: p.highlight ? 'linear-gradient(135deg,#1e40af,#1d4ed8)' : 'var(--bg-card)',
+              color: p.highlight ? '#fff' : 'var(--text-primary)',
               borderRadius: '1rem', padding: '2rem',
-              border: p.highlight ? 'none' : '1px solid #e5e7eb',
-              boxShadow: p.highlight ? '0 20px 40px rgba(30,64,175,0.3)' : '0 1px 3px rgba(0,0,0,0.07)',
+              border: p.highlight ? 'none' : '1px solid var(--border)',
+              boxShadow: p.highlight ? '0 20px 40px rgba(30,64,175,0.3)' : 'var(--shadow-sm)',
               position: 'relative',
               transform: p.highlight ? 'scale(1.03)' : undefined,
             }}>
@@ -94,24 +95,24 @@ export default function PricingPage() {
         </div>
 
         {/* Comparison table */}
-        <div style={{ background: '#fff', borderRadius: '1rem', border: '1px solid #e5e7eb', overflow: 'hidden', marginBottom: '4rem' }}>
-          <div style={{ padding: '1.5rem', borderBottom: '1px solid #e5e7eb' }}>
-            <h2 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#1f2937' }}>Feature Comparison</h2>
+        <div style={{ background: 'var(--bg-card)', borderRadius: '1rem', border: '1px solid var(--border)', overflow: 'hidden', marginBottom: '4rem' }}>
+          <div style={{ padding: '1.5rem', borderBottom: '1px solid var(--border)' }}>
+            <h2 style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--text-primary)' }}>Feature Comparison</h2>
           </div>
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
-              <tr style={{ background: '#f9fafb' }}>
+              <tr style={{ background: 'var(--bg-surface)' }}>
                 {['Feature', 'Free', 'Pro', 'Studio'].map(h => (
-                  <th key={h} style={{ padding: '0.875rem 1.25rem', textAlign: h === 'Feature' ? 'left' : 'center', fontSize: '0.8125rem', fontWeight: 700, color: '#374151', borderBottom: '1px solid #e5e7eb' }}>{h}</th>
+                  <th key={h} style={{ padding: '0.875rem 1.25rem', textAlign: h === 'Feature' ? 'left' : 'center', fontSize: '0.8125rem', fontWeight: 700, color: 'var(--text-secondary)', borderBottom: '1px solid var(--border)' }}>{h}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {COMPARISON.map((row, i) => (
-                <tr key={row.feature} style={{ background: i % 2 ? '#fafafa' : '#fff' }}>
-                  <td style={{ padding: '0.875rem 1.25rem', fontSize: '0.875rem', color: '#374151', fontWeight: 500, borderBottom: '1px solid #f3f4f6' }}>{row.feature}</td>
+                <tr key={row.feature} style={{ background: i % 2 ? 'var(--bg-surface)' : 'var(--bg-card)' }}>
+                  <td style={{ padding: '0.875rem 1.25rem', fontSize: '0.875rem', color: 'var(--text-primary)', fontWeight: 500, borderBottom: '1px solid var(--border)' }}>{row.feature}</td>
                   {[row.free, row.pro, row.studio].map((v, j) => (
-                    <td key={j} style={{ padding: '0.875rem 1.25rem', textAlign: 'center', fontSize: '0.875rem', color: v === '—' ? '#d1d5db' : v === '✓' ? '#10b981' : '#1f2937', fontWeight: v === '✓' ? 700 : 500, borderBottom: '1px solid #f3f4f6' }}>{v}</td>
+                    <td key={j} style={{ padding: '0.875rem 1.25rem', textAlign: 'center', fontSize: '0.875rem', color: v === '—' ? 'var(--border)' : v === '✓' ? 'var(--success)' : 'var(--text-primary)', fontWeight: v === '✓' ? 700 : 500, borderBottom: '1px solid var(--border)' }}>{v}</td>
                   ))}
                 </tr>
               ))}
@@ -121,12 +122,12 @@ export default function PricingPage() {
 
         {/* FAQ */}
         <div style={{ maxWidth: 680, margin: '0 auto' }}>
-          <h2 style={{ fontSize: '1.5rem', fontWeight: 800, color: '#1f2937', marginBottom: '1.5rem', textAlign: 'center' }}>Frequently Asked Questions</h2>
+          <h2 style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '1.5rem', textAlign: 'center' }}>Frequently Asked Questions</h2>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
             {FAQ.map(f => (
-              <div key={f.q} style={{ background: '#fff', borderRadius: '0.75rem', padding: '1.25rem 1.5rem', border: '1px solid #e5e7eb' }}>
-                <div style={{ fontWeight: 700, color: '#1f2937', marginBottom: '0.5rem' }}>{f.q}</div>
-                <div style={{ color: '#6b7280', fontSize: '0.9rem', lineHeight: 1.7 }}>{f.a}</div>
+              <div key={f.q} style={{ background: 'var(--bg-card)', borderRadius: '0.75rem', padding: '1.25rem 1.5rem', border: '1px solid var(--border)' }}>
+                <div style={{ fontWeight: 700, color: 'var(--text-primary)', marginBottom: '0.5rem' }}>{f.q}</div>
+                <div style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', lineHeight: 1.7 }}>{f.a}</div>
               </div>
             ))}
           </div>
@@ -135,15 +136,15 @@ export default function PricingPage() {
         {/* CTA */}
         <div style={{ textAlign: 'center', marginTop: '4rem', background: 'linear-gradient(135deg,#1e40af,#0d9488)', borderRadius: '1rem', padding: '3rem 2rem', color: '#fff' }}>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 800, marginBottom: '0.75rem' }}>Ready to start forecasting?</h2>
-          <p style={{ opacity: 0.85, marginBottom: '1.75rem' }}>Join 850+ designers already using FashionAI.</p>
+          <p style={{ opacity: 0.85, marginBottom: '1.75rem' }}>Join 850+ designers already using Aura Trend.</p>
           <Link href="/signup" style={{ display: 'inline-block', background: '#fff', color: '#1e40af', padding: '0.875rem 2.5rem', borderRadius: '0.625rem', fontWeight: 700, textDecoration: 'none' }}>
             Get Started Free →
           </Link>
         </div>
       </div>
 
-      <footer style={{ background: '#111827', color: '#9ca3af', padding: '1.5rem', textAlign: 'center', fontSize: '0.875rem', marginTop: '2rem' }}>
-        © 2026 FashionAI · <a href="#" style={{ color: '#9ca3af' }}>Privacy</a> · <a href="#" style={{ color: '#9ca3af' }}>Terms</a>
+      <footer style={{ background: 'var(--bg-surface)', borderTop: '1px solid var(--border)', padding: '1.5rem', textAlign: 'center', fontSize: '0.875rem' }}>
+        <span style={{ color: 'var(--text-muted)' }}>© 2026 Aura Trend · <a href="#" style={{ color: 'var(--text-muted)' }}>Privacy</a> · <a href="#" style={{ color: 'var(--text-muted)' }}>Terms</a></span>
       </footer>
     </div>
   );
