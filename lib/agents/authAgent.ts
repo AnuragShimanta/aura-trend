@@ -9,6 +9,7 @@ export interface AuthContext {
   plan: 'free' | 'pro' | 'studio';
   forecastsUsed: number;
   forecastsLimit: number;
+  token: string;
 }
 
 export async function authAgent(request: Request): Promise<AuthContext> {
@@ -27,15 +28,57 @@ export async function authAgent(request: Request): Promise<AuthContext> {
     .eq('id', data.user.id)
     .single();
 
-  if (profileError || !profile) throw new Error('User profile not found');
+  if (profileError || !profile) {
+    // Attempt to create the profile if it doesn't exist
+    const { data: newProfile, error: insertError } = await supabase
+      .from('profiles')
+      .upsert({
+        id: data.user.id,
+        email: data.user.email,
+        full_name: data.user.user_metadata?.full_name || '',
+        company_name: data.user.user_metadata?.company_name || '',
+        plan: 'free',
+        forecasts_limit: 2,
+        forecasts_used_this_month: 0,
+        total_forecasts_created: 0,
+      }, { onConflict: 'id' })
+      .select('*')
+      .single();
+      
+    if (insertError) {
+      console.warn('[authAgent] Failed to create missing profile automatically. Using fallback memory profile.', insertError);
+      return {
+        userId: data.user.id,
+        email: data.user.email || '',
+        fullName: data.user.user_metadata?.full_name || '',
+        companyName: data.user.user_metadata?.company_name || '',
+        plan: 'free',
+        forecastsUsed: 0,
+        forecastsLimit: 2,
+        token,
+      };
+    }
+    
+    return {
+      userId: data.user.id,
+      email: data.user.email || '',
+      fullName: newProfile.full_name || '',
+      companyName: newProfile.company_name || '',
+      plan: newProfile.plan || 'free',
+      forecastsUsed: newProfile.forecasts_used_this_month || 0,
+      forecastsLimit: newProfile.forecasts_limit || 2,
+      token,
+    };
+  }
 
   return {
     userId: data.user.id,
-    email: data.user.email!,
+    email: data.user.email || '',
     fullName: profile.full_name || '',
     companyName: profile.company_name || '',
     plan: profile.plan || 'free',
     forecastsUsed: profile.forecasts_used_this_month || 0,
     forecastsLimit: profile.forecasts_limit || 2,
+    token,
   };
 }

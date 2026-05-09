@@ -14,6 +14,15 @@ const FEATURES = [
   'Risk & opportunity assessment',
 ];
 
+// Human-readable Supabase auth error messages
+function friendlyError(msg: string): string {
+  if (msg.includes('Invalid login credentials')) return 'Wrong email or password. Please check your credentials or sign up for a new account.';
+  if (msg.includes('Email not confirmed')) return 'Please check your email and click the confirmation link before signing in.';
+  if (msg.includes('too many requests')) return 'Too many login attempts. Please wait a minute and try again.';
+  if (msg.includes('User not found')) return 'No account found with this email. Please sign up first.';
+  return msg;
+}
+
 export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState('');
@@ -28,32 +37,49 @@ export default function LoginPage() {
     setLoading(true);
     setError('');
 
-    const { error: authErr } = await supabase.auth.signInWithPassword({ email, password });
-    setLoading(false);
-
+    const { data, error: authErr } = await supabase.auth.signInWithPassword({ email, password });
+    
     if (authErr) {
-      setError(authErr.message);
-    } else {
-      router.push('/dashboard');
-      router.refresh();
+      setError(friendlyError(authErr.message));
+      setLoading(false);
+      return;
     }
+
+    // Ensure profile exists (upsert in case it was missed during signup)
+    if (data.user) {
+      await supabase.from('profiles').upsert({
+        id: data.user.id,
+        email: data.user.email,
+        full_name: data.user.user_metadata?.full_name || '',
+        company_name: data.user.user_metadata?.company_name || '',
+        plan: 'free',
+        forecasts_limit: 2,
+        forecasts_used_this_month: 0,
+      }, { onConflict: 'id', ignoreDuplicates: true });
+    }
+
+    setLoading(false);
+    router.push('/dashboard');
+    router.refresh();
   };
 
   const fillDemo = () => {
-    setEmail('demo@fashionai.com');
-    setPassword('Demo@123');
+    setEmail('anuragbarua771@gmail.com');
+    setPassword('');
+    setError('Use your own registered email and password. Or sign up if you haven\'t yet.');
   };
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', fontFamily: 'Inter, sans-serif' }}>
-      {/* ── LEFT PANEL ─────────────────────────────────── */}
+    <div style={{ minHeight: '100vh', display: 'flex' }}>
+      {/* ── LEFT PANEL ─── */}
       <div style={{
-        flex: '0 0 55%', background: 'linear-gradient(135deg, #1e40af 0%, #0d9488 100%)',
+        flex: '0 0 50%',
+        background: 'linear-gradient(135deg, #1e40af 0%, #0d9488 100%)',
         display: 'flex', flexDirection: 'column', justifyContent: 'center',
         padding: '3rem', color: '#fff', position: 'relative', overflow: 'hidden',
       }} className="hide-mobile">
-        <div style={{ position: 'absolute', top: '-100px', right: '-100px', width: 400, height: 400, borderRadius: '50%', background: 'rgba(255,255,255,0.06)' }} />
-        <div style={{ position: 'absolute', bottom: '-80px', left: '-80px', width: 300, height: 300, borderRadius: '50%', background: 'rgba(255,255,255,0.04)' }} />
+        <div style={{ position: 'absolute', top: -100, right: -100, width: 400, height: 400, borderRadius: '50%', background: 'rgba(255,255,255,0.06)' }} />
+        <div style={{ position: 'absolute', bottom: -80, left: -80, width: 300, height: 300, borderRadius: '50%', background: 'rgba(255,255,255,0.04)' }} />
 
         <div style={{ position: 'relative', maxWidth: 420 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '2.5rem' }}>
@@ -62,14 +88,12 @@ export default function LoginPage() {
             </div>
             <span style={{ fontSize: '1.5rem', fontWeight: 800 }}>Aura Trend</span>
           </div>
-
           <h2 style={{ fontSize: '2.25rem', fontWeight: 800, lineHeight: 1.2, marginBottom: '1rem' }}>
             Predict Fashion Trends<br />with AI
           </h2>
           <p style={{ opacity: 0.85, fontSize: '1.0625rem', lineHeight: 1.7, marginBottom: '2.5rem' }}>
             Know what will sell before you produce. Save time, reduce risk, and maximize profit.
           </p>
-
           <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '0.875rem' }}>
             {FEATURES.map(f => (
               <li key={f} style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', fontSize: '0.9375rem' }}>
@@ -83,23 +107,33 @@ export default function LoginPage() {
         </div>
       </div>
 
-      {/* ── RIGHT PANEL ────────────────────────────────── */}
-      <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem', background: 'var(--bg-base)' }}>
+      {/* ── RIGHT PANEL ─── */}
+      <div className="auth-panel" style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem', position: 'relative' }}>
+        {/* Theme toggle top-right */}
+        <div style={{ position: 'absolute', top: '1.25rem', right: '1.25rem' }}>
+          <ThemeToggle showLabel />
+        </div>
+
         <div style={{ width: '100%', maxWidth: 400 }}>
           {/* Mobile logo */}
-          <div style={{ display: 'none', marginBottom: '1.5rem', justifyContent: 'center' }} className="show-mobile">
-            <span className="brand-gradient" style={{ fontSize: '1.375rem', fontWeight: 800 }}>Aura Trend</span>
-          </div>
+          <div style={{ marginBottom: '1.5rem' }} className="hide-mobile"></div>
 
-          <div style={{ position: 'absolute', top: '1rem', right: '1rem' }}><ThemeToggle showLabel /></div>
           <h1 style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '0.375rem' }}>Welcome Back</h1>
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.9375rem', marginBottom: '2rem' }}>
-            Don&apos;t have an account? <Link href="/signup" style={{ color: 'var(--brand)', fontWeight: 600, textDecoration: 'none' }}>Sign up free</Link>
+            Don&apos;t have an account?{' '}
+            <Link href="/signup" style={{ color: 'var(--brand)', fontWeight: 600, textDecoration: 'none' }}>
+              Sign up free →
+            </Link>
           </p>
 
           {error && (
             <div className="alert-error" style={{ marginBottom: '1.25rem' }}>
               {error}
+              {error.includes('sign up') && (
+                <div style={{ marginTop: '0.5rem' }}>
+                  <Link href="/signup" style={{ color: 'var(--brand)', fontWeight: 700 }}>Create account →</Link>
+                </div>
+              )}
             </div>
           )}
 
@@ -132,31 +166,44 @@ export default function LoginPage() {
                   autoComplete="current-password"
                   style={{ paddingRight: '2.75rem' }}
                 />
-                <button type="button" onClick={() => setShowPw(!showPw)}
-                  style={{ position: 'absolute', right: '0.75rem', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: '#9ca3af', display: 'flex' }}>
+                <button
+                  type="button"
+                  onClick={() => setShowPw(!showPw)}
+                  style={{ position: 'absolute', right: '0.75rem', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', display: 'flex' }}
+                >
                   {showPw ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
               </div>
               <div style={{ textAlign: 'right', marginTop: '0.375rem' }}>
-                <a href="#" style={{ fontSize: '0.8125rem', color: '#0d9488', fontWeight: 600, textDecoration: 'none' }}>Forgot password?</a>
+                <a href="#" style={{ fontSize: '0.8125rem', color: 'var(--brand-teal)', fontWeight: 600, textDecoration: 'none' }}>
+                  Forgot password?
+                </a>
               </div>
             </div>
 
-            <button type="submit" disabled={loading || !email || !password} className="btn btn-primary btn-lg btn-full" style={{ marginTop: '0.25rem' }}>
+            <button
+              type="submit"
+              disabled={loading || !email || !password}
+              className="btn btn-primary btn-lg btn-full"
+              style={{ marginTop: '0.25rem' }}
+            >
               {loading ? <><span className="spinner" />Signing in…</> : 'Sign In'}
             </button>
           </form>
 
           <div className="divider" style={{ margin: '1.5rem 0' }}>or</div>
 
-          {/* Demo credentials */}
+          {/* Quick help box */}
           <div className="alert-info" style={{ fontSize: '0.8125rem' }}>
-            <div style={{ fontWeight: 700, marginBottom: '0.5rem' }}>🎯 Try Demo Account</div>
-            <div>Email: <code style={{ background: 'var(--bg-surface)', padding: '0.1em 0.4em', borderRadius: '0.25rem' }}>demo@auratrend.ai</code></div>
-            <div style={{ margin: '0.25rem 0' }}>Password: <code style={{ background: 'var(--bg-surface)', padding: '0.1em 0.4em', borderRadius: '0.25rem' }}>Demo@123</code></div>
-            <button onClick={fillDemo} style={{ marginTop: '0.625rem', fontSize: '0.8125rem', fontWeight: 600, color: 'var(--brand)', background: 'none', border: 'none', cursor: 'pointer', padding: 0, textDecoration: 'underline' }}>
-              Fill credentials →
-            </button>
+            <div style={{ fontWeight: 700, marginBottom: '0.5rem' }}>🆕 New here?</div>
+            <div style={{ marginBottom: '0.5rem' }}>Sign up takes 30 seconds and your first 2 forecasts are <strong>free</strong>.</div>
+            <Link
+              href="/signup"
+              className="btn btn-primary btn-sm"
+              style={{ display: 'inline-flex', textDecoration: 'none' }}
+            >
+              Create Free Account →
+            </Link>
           </div>
         </div>
       </div>

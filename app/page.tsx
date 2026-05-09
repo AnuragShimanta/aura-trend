@@ -5,12 +5,12 @@ import { Sparkles, Target, Zap, TrendingUp, Shield, Globe, ChevronRight, Check, 
 import { ThemeToggle } from '@/components/ThemeToggle';
 
 const FEATURES = [
-  { icon: Sparkles, title: 'AI-Powered Insights', desc: 'Accurate trend predictions powered by Gemini AI, trained on global runway data and social signals.', c: '#1e40af', bg: 'color-mix(in srgb,#1e40af 12%,var(--bg-surface))' },
-  { icon: Target, title: 'Region-Specific', desc: 'Forecasts tailored to Bangladesh, India, and Pakistan — local context, festivals, and price points.', c: '#0d9488', bg: 'color-mix(in srgb,#0d9488 12%,var(--bg-surface))' },
-  { icon: Zap, title: 'Instant Reports', desc: 'Colors, silhouettes, materials, pricing strategy and demand forecasts generated in seconds.', c: '#ea580c', bg: 'color-mix(in srgb,#ea580c 12%,var(--bg-surface))' },
-  { icon: TrendingUp, title: 'Demand Forecasting', desc: 'Monthly unit forecasts with revenue potential so you order the right inventory before the season.', c: '#7c3aed', bg: 'color-mix(in srgb,#7c3aed 12%,var(--bg-surface))' },
-  { icon: Shield, title: 'Risk Assessment', desc: 'Every forecast includes risk analysis and mitigation strategies so you go to market confidently.', c: '#db2777', bg: 'color-mix(in srgb,#db2777 12%,var(--bg-surface))' },
-  { icon: Globe, title: 'Market Intelligence', desc: 'Competitor analysis, cultural event calendars, economic data, and price benchmarks baked in.', c: '#059669', bg: 'color-mix(in srgb,#059669 12%,var(--bg-surface))' },
+  { icon: Sparkles, title: 'AI-Powered Insights', desc: 'Accurate trend predictions powered by Gemini AI, trained on global runway data and social signals.', c: '#1e40af', bg: 'rgba(30, 64, 175, 0.12)' },
+  { icon: Target, title: 'Region-Specific', desc: 'Forecasts tailored to Bangladesh, India, and Pakistan — local context, festivals, and price points.', c: '#0d9488', bg: 'rgba(13, 148, 136, 0.12)' },
+  { icon: Zap, title: 'Instant Reports', desc: 'Colors, silhouettes, materials, pricing strategy and demand forecasts generated in seconds.', c: '#ea580c', bg: 'rgba(234, 88, 12, 0.12)' },
+  { icon: TrendingUp, title: 'Demand Forecasting', desc: 'Monthly unit forecasts with revenue potential so you order the right inventory before the season.', c: '#7c3aed', bg: 'rgba(124, 58, 237, 0.12)' },
+  { icon: Shield, title: 'Risk Assessment', desc: 'Every forecast includes risk analysis and mitigation strategies so you go to market confidently.', c: '#db2777', bg: 'rgba(219, 39, 119, 0.12)' },
+  { icon: Globe, title: 'Market Intelligence', desc: 'Competitor analysis, cultural event calendars, economic data, and price benchmarks baked in.', c: '#059669', bg: 'rgba(5, 150, 105, 0.12)' },
 ];
 
 const PLANS = [

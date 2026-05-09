@@ -3,10 +3,9 @@ import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
-import { TrendingUp, Plus, History, Settings, LogOut, ChevronRight, Trash2, Eye, AlertCircle, Sparkles } from 'lucide-react';
+import { TrendingUp, Plus, History, Settings, LogOut, ChevronRight, Trash2, Eye, AlertCircle, Sparkles, User, Building2 } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
 
-// ── Types ────────────────────────────────────────────────────────────────────
 interface Profile {
   full_name: string;
   company_name: string;
@@ -33,20 +32,35 @@ const SEGMENTS = [{ v: 'mass-market', l: 'Mass-Market' }, { v: 'premium', l: 'Pr
 const AGE_GROUPS = ['13-19', '20-35', '35-50', '50+'];
 const OCCASIONS = [{ v: 'casual', l: 'Casual' }, { v: 'formal', l: 'Formal' }, { v: 'streetwear', l: 'Streetwear' }, { v: 'traditional', l: 'Traditional' }, { v: 'sports', l: 'Sports' }];
 
-// ── Small helpers ─────────────────────────────────────────────────────────────
-function PlanBar({ profile }: { profile: Profile }) {
-  const used = profile.forecasts_used_this_month;
+const PLAN_COLOR: Record<string, string> = { free: '#6b7280', pro: 'var(--brand)', studio: '#7c3aed' };
+
+function ConfBadge({ v }: { v: number }) {
+  const pct = Math.round(v * 100);
+  const color = pct >= 85 ? 'var(--success)' : pct >= 70 ? 'var(--warning)' : 'var(--error)';
+  return (
+    <span style={{ fontSize: '0.75rem', fontWeight: 700, color, background: pct >= 85 ? 'var(--success-alpha-15)' : pct >= 70 ? 'var(--warning-alpha-15)' : 'var(--error-alpha-15)', padding: '0.15rem 0.5rem', borderRadius: '9999px' }}>
+      {pct}%
+    </span>
+  );
+}
+
+function PlanBar({ profile, historyCount }: { profile: Profile; historyCount: number }) {
+  const used = profile.plan === 'free' ? Math.max(profile.forecasts_used_this_month, historyCount) : profile.forecasts_used_this_month;
   const limit = profile.forecasts_limit;
   const pct = Math.min(100, (used / limit) * 100);
-  const planColors: Record<string, string> = { free: '#6b7280', pro: '#1e40af', studio: '#7c3aed' };
+  const barColor = pct >= 100 ? 'var(--error)' : 'var(--brand)';
   return (
     <div className="plan-bar">
       <div style={{ maxWidth: 1280, margin: '0 auto', display: 'flex', alignItems: 'center', gap: '1.5rem', flexWrap: 'wrap' }}>
-        <span style={{ fontSize: '0.8125rem', fontWeight: 700, color: planColors[profile.plan], background: '#e5e7eb', padding: '0.2rem 0.75rem', borderRadius: '9999px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{profile.plan}</span>
+        <span style={{ fontSize: '0.8125rem', fontWeight: 800, color: 'white', background: PLAN_COLOR[profile.plan], padding: '0.35rem 0.85rem', borderRadius: '9999px', textTransform: 'uppercase', letterSpacing: '0.05em', boxShadow: '0 2px 4px rgba(0,0,0,0.1)' }}>
+          {profile.plan === 'pro' ? 'PRO' : profile.plan}
+        </span>
         <div style={{ flex: 1, minWidth: 180 }}>
-          <div style={{ fontSize: '0.8125rem', color: '#6b7280', marginBottom: '0.25rem' }}>Forecasts used: <strong>{used}/{limit}</strong></div>
-          <div style={{ height: 6, background: '#e5e7eb', borderRadius: '9999px', overflow: 'hidden' }}>
-            <div style={{ height: '100%', width: `${pct}%`, background: pct >= 100 ? '#ef4444' : '#1e40af', borderRadius: '9999px', transition: 'width 0.5s ease' }} />
+          <div style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)', marginBottom: '0.25rem' }}>
+            Forecasts used: <strong style={{ color: 'var(--text-primary)' }}>{used}/{limit}</strong>
+          </div>
+          <div style={{ height: 6, background: 'var(--border)', borderRadius: '9999px', overflow: 'hidden' }}>
+            <div style={{ height: '100%', width: `${pct}%`, background: barColor, borderRadius: '9999px', transition: 'width 0.5s ease' }} />
           </div>
         </div>
         {profile.plan === 'free' && (
@@ -59,18 +73,13 @@ function PlanBar({ profile }: { profile: Profile }) {
   );
 }
 
-function ConfBadge({ v }: { v: number }) {
-  const pct = Math.round(v * 100);
-  const color = pct >= 85 ? '#10b981' : pct >= 70 ? '#f59e0b' : '#ef4444';
-  return <span style={{ fontSize: '0.75rem', fontWeight: 700, color, background: color + '18', padding: '0.15rem 0.5rem', borderRadius: '9999px' }}>{pct}%</span>;
-}
-
-// ── TABS ─────────────────────────────────────────────────────────────────────
-function NewForecastTab({ profile, onCreated }: { profile: Profile; onCreated: (id: string) => void }) {
+// ── TAB 1: New Forecast ───────────────────────────────────────────────────────
+function NewForecastTab({ profile, historyCount, onCreated }: { profile: Profile; historyCount: number; onCreated: (id: string) => void }) {
   const [form, setForm] = useState({ season: 'Summer 2027', region: 'Bangladesh', segment: 'premium', ageGroup: '20-35', occasion: 'casual', additionalContext: '' });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const canUse = profile.forecasts_used_this_month < profile.forecasts_limit;
+  const used = profile.plan === 'free' ? Math.max(profile.forecasts_used_this_month, historyCount) : profile.forecasts_used_this_month;
+  const canUse = used < profile.forecasts_limit;
 
   const set = (k: string, v: string) => setForm(p => ({ ...p, [k]: v }));
 
@@ -109,19 +118,19 @@ function NewForecastTab({ profile, onCreated }: { profile: Profile; onCreated: (
 
   return (
     <div style={{ maxWidth: 720, margin: '0 auto', padding: '2rem 0' }}>
-      <h2 style={{ fontSize: '1.5rem', fontWeight: 800, color: '#1f2937', marginBottom: '0.5rem' }}>Create New Forecast</h2>
-      <p style={{ color: '#6b7280', marginBottom: '2rem' }}>Configure your parameters and our AI will generate a comprehensive trend report.</p>
+      <div style={{ marginBottom: '2rem' }}>
+        <h2 style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '0.5rem' }}>Create New Forecast</h2>
+        <p style={{ color: 'var(--text-secondary)' }}>Configure your parameters and our AI will generate a comprehensive trend report.</p>
+      </div>
 
       {!canUse && (
-        <div style={{ background: '#fef2f2', border: '1px solid #fca5a5', borderRadius: '0.625rem', padding: '1rem', color: '#991b1b', display: 'flex', gap: '0.75rem', marginBottom: '1.5rem', alignItems: 'flex-start' }}>
+        <div className="alert-error" style={{ display: 'flex', gap: '0.75rem', marginBottom: '1.5rem', alignItems: 'flex-start' }}>
           <AlertCircle size={18} style={{ flexShrink: 0, marginTop: 2 }} />
-          <div>You&apos;ve used all your forecasts this month. <Link href="/pricing" style={{ color: '#1e40af', fontWeight: 700 }}>Upgrade to Pro</Link> for more.</div>
+          <div>You&apos;ve used all your forecasts this month. <Link href="/pricing" style={{ color: 'var(--brand)', fontWeight: 700 }}>Upgrade to Pro</Link> for more.</div>
         </div>
       )}
 
-      {error && (
-        <div style={{ background: '#fef2f2', border: '1px solid #fca5a5', borderRadius: '0.625rem', padding: '0.875rem', color: '#991b1b', marginBottom: '1.25rem', fontSize: '0.875rem' }}>{error}</div>
-      )}
+      {error && <div className="alert-error" style={{ marginBottom: '1.25rem' }}>{error}</div>}
 
       <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1.25rem' }}>
@@ -133,11 +142,25 @@ function NewForecastTab({ profile, onCreated }: { profile: Profile; onCreated: (
         </div>
 
         <div>
-          <label className="input-label" htmlFor="ctx">Additional Context <span style={{ fontWeight: 400, color: '#9ca3af' }}>(optional)</span></label>
-          <textarea id="ctx" className="input-base" placeholder="e.g., sustainable focus, modest wear, luxury fusion, export market…" value={form.additionalContext}
+          <label className="input-label" htmlFor="ctx">Additional Context <span style={{ fontWeight: 400, color: 'var(--text-muted)' }}>(optional)</span></label>
+          <textarea id="ctx" className="input-base"
+            placeholder="e.g., sustainable focus, modest wear, luxury fusion, export market…"
+            value={form.additionalContext}
             onChange={e => set('additionalContext', e.target.value)}
             style={{ minHeight: 100, resize: 'vertical' }} maxLength={500} />
-          <div style={{ textAlign: 'right', fontSize: '0.75rem', color: '#9ca3af' }}>{form.additionalContext.length}/500</div>
+          <div style={{ textAlign: 'right', fontSize: '0.75rem', color: 'var(--text-muted)' }}>{form.additionalContext.length}/500</div>
+        </div>
+
+        <div className="card" style={{ padding: '1rem 1.25rem', display: 'flex', gap: '1rem', alignItems: 'center', flexWrap: 'wrap' }}>
+          <div style={{ flex: 1 }}>
+            <div style={{ fontSize: '0.8125rem', fontWeight: 600, color: 'var(--text-secondary)' }}>What you&apos;ll get:</div>
+            <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>
+              Color palette · Silhouettes · Materials · Pricing strategy · Demand forecast · Risks & Opportunities
+            </div>
+          </div>
+          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textAlign: 'right', flexShrink: 0 }}>
+            {profile.forecasts_limit - used} forecast{profile.forecasts_limit - used !== 1 ? 's' : ''} remaining
+          </div>
         </div>
 
         <button type="submit" disabled={loading || !canUse} className="btn btn-primary btn-lg btn-full">
@@ -152,8 +175,15 @@ function NewForecastTab({ profile, onCreated }: { profile: Profile; onCreated: (
   );
 }
 
+// ── TAB 2: History ─────────────────────────────────────────────────────────────
 function HistoryTab({ forecasts, onDelete, onView }: { forecasts: Forecast[]; onDelete: (id: string) => void; onView: (id: string) => void }) {
   const [deleting, setDeleting] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
+
+  const filtered = forecasts.filter(f => {
+    const q = search.toLowerCase();
+    return !q || f.season.toLowerCase().includes(q) || f.region.toLowerCase().includes(q) || f.segment.toLowerCase().includes(q);
+  });
 
   const handleDelete = async (id: string) => {
     if (!confirm('Delete this forecast? This cannot be undone.')) return;
@@ -163,48 +193,68 @@ function HistoryTab({ forecasts, onDelete, onView }: { forecasts: Forecast[]; on
     setDeleting(null);
   };
 
-  if (forecasts.length === 0) return (
-    <div style={{ textAlign: 'center', padding: '4rem 1rem' }}>
-      <History size={48} color="#d1d5db" style={{ margin: '0 auto 1rem' }} />
-      <h3 style={{ fontWeight: 700, color: '#1f2937', marginBottom: '0.5rem' }}>No forecasts yet</h3>
-      <p style={{ color: '#6b7280', marginBottom: '1.5rem' }}>Create your first AI forecast to see it here.</p>
-    </div>
-  );
-
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', padding: '1.5rem 0' }}>
-      {forecasts.map(f => {
-        const result = f.forecast_results?.[0];
-        return (
-          <div key={f.id} className="card" style={{ padding: '1.25rem 1.5rem', display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
-            <div style={{ flex: 1, minWidth: 200 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.375rem', flexWrap: 'wrap' }}>
-                <span style={{ fontWeight: 700, fontSize: '1rem', color: '#1f2937' }}>{f.season} – {f.region}</span>
-                <span style={{ fontSize: '0.75rem', background: '#dbeafe', color: '#1e40af', padding: '0.15rem 0.625rem', borderRadius: '9999px', fontWeight: 600, textTransform: 'capitalize' }}>{f.segment}</span>
-                <span style={{ fontSize: '0.75rem', background: '#f3f4f6', color: '#374151', padding: '0.15rem 0.625rem', borderRadius: '9999px', fontWeight: 600 }}>Age {f.age_group}</span>
+    <div style={{ padding: '1.5rem 0' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', marginBottom: '1.5rem', flexWrap: 'wrap' }}>
+        <h2 style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-primary)' }}>Forecast History</h2>
+        <input
+          className="input-base"
+          placeholder="Search by season, region, segment…"
+          value={search}
+          onChange={e => setSearch(e.target.value)}
+          style={{ maxWidth: 280 }}
+        />
+      </div>
+
+      {forecasts.length === 0 ? (
+        <div style={{ textAlign: 'center', padding: '4rem 1rem' }}>
+          <History size={48} color="var(--border)" style={{ margin: '0 auto 1rem' }} />
+          <h3 style={{ fontWeight: 700, color: 'var(--text-primary)', marginBottom: '0.5rem' }}>No forecasts yet</h3>
+          <p style={{ color: 'var(--text-secondary)', marginBottom: '1.5rem' }}>Create your first AI forecast to see it here.</p>
+        </div>
+      ) : filtered.length === 0 ? (
+        <p style={{ color: 'var(--text-secondary)', textAlign: 'center', padding: '3rem 1rem' }}>No forecasts match your search.</p>
+      ) : (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+          {filtered.map(f => {
+            const result = f.forecast_results?.[0];
+            return (
+              <div key={f.id} className="card" style={{ padding: '1.25rem 1.5rem', display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
+                {result?.dominant_color && (
+                  <div style={{ width: 12, height: 44, borderRadius: '0.375rem', background: result.dominant_color, flexShrink: 0 }} title={`Dominant color: ${result.dominant_color}`} />
+                )}
+                <div style={{ flex: 1, minWidth: 200 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.375rem', flexWrap: 'wrap' }}>
+                    <span style={{ fontWeight: 700, fontSize: '1rem', color: 'var(--text-primary)' }}>{f.season} – {f.region}</span>
+                    <span style={{ fontSize: '0.75rem', background: 'var(--brand-alpha-15)', color: 'var(--brand)', padding: '0.15rem 0.625rem', borderRadius: '9999px', fontWeight: 600, textTransform: 'capitalize' }}>{f.segment}</span>
+                    <span style={{ fontSize: '0.75rem', background: 'var(--bg-muted)', color: 'var(--text-secondary)', padding: '0.15rem 0.625rem', borderRadius: '9999px', fontWeight: 600 }}>Age {f.age_group}</span>
+                    <span style={{ fontSize: '0.75rem', background: 'var(--bg-muted)', color: 'var(--text-muted)', padding: '0.15rem 0.625rem', borderRadius: '9999px', textTransform: 'capitalize' }}>{f.occasion}</span>
+                  </div>
+                  <div style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)' }}>
+                    {new Date(f.created_at).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}
+                    {result?.hero_silhouette && <> · <strong style={{ color: 'var(--text-primary)' }}>{result.hero_silhouette}</strong></>}
+                    {result?.overall_confidence && <> · <ConfBadge v={result.overall_confidence} /></>}
+                  </div>
+                </div>
+                <div style={{ display: 'flex', gap: '0.5rem' }}>
+                  <button onClick={() => onView(f.id)} className="btn btn-primary btn-sm" style={{ display: 'flex', alignItems: 'center', gap: '0.375rem' }}>
+                    <Eye size={14} /> View
+                  </button>
+                  <button onClick={() => handleDelete(f.id)} disabled={deleting === f.id} className="btn btn-ghost btn-sm" style={{ color: 'var(--error)', display: 'flex', alignItems: 'center', gap: '0.375rem' }}>
+                    <Trash2 size={14} /> {deleting === f.id ? '…' : 'Delete'}
+                  </button>
+                </div>
               </div>
-              <div style={{ fontSize: '0.8125rem', color: '#6b7280' }}>
-                {new Date(f.created_at).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}
-                {result?.hero_silhouette && <> · <strong>{result.hero_silhouette}</strong></>}
-                {result?.overall_confidence && <> · <ConfBadge v={result.overall_confidence} /></>}
-              </div>
-            </div>
-            <div style={{ display: 'flex', gap: '0.5rem' }}>
-              <button onClick={() => onView(f.id)} className="btn btn-primary btn-sm" style={{ display: 'flex', alignItems: 'center', gap: '0.375rem' }}>
-                <Eye size={14} /> View
-              </button>
-              <button onClick={() => handleDelete(f.id)} disabled={deleting === f.id} className="btn btn-ghost btn-sm" style={{ color: '#ef4444', display: 'flex', alignItems: 'center', gap: '0.375rem' }}>
-                <Trash2 size={14} /> {deleting === f.id ? '…' : 'Delete'}
-              </button>
-            </div>
-          </div>
-        );
-      })}
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }
 
-function SettingsTab({ profile }: { profile: Profile }) {
+// ── TAB 3: Settings ────────────────────────────────────────────────────────────
+function SettingsTab({ profile, forecasts }: { profile: Profile; forecasts: Forecast[] }) {
   const router = useRouter();
   const [form, setForm] = useState({ full_name: profile.full_name, company_name: profile.company_name });
   const [saving, setSaving] = useState(false);
@@ -225,35 +275,64 @@ function SettingsTab({ profile }: { profile: Profile }) {
 
   return (
     <div style={{ maxWidth: 560, padding: '2rem 0' }}>
-      <h2 style={{ fontSize: '1.5rem', fontWeight: 800, color: '#1f2937', marginBottom: '2rem' }}>Account Settings</h2>
+      <h2 style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '2rem' }}>Account Settings</h2>
 
+      {/* Profile */}
       <div className="card" style={{ padding: '1.5rem', marginBottom: '1.5rem' }}>
-        <h3 style={{ fontWeight: 700, fontSize: '1rem', color: '#1f2937', marginBottom: '1rem' }}>Profile</h3>
+        <h3 style={{ fontWeight: 700, fontSize: '1rem', color: 'var(--text-primary)', marginBottom: '1.25rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <User size={16} color="var(--brand)" /> Profile
+        </h3>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-          <div><label className="input-label">Full Name</label><input className="input-base" value={form.full_name} onChange={e => setForm(p => ({ ...p, full_name: e.target.value }))} /></div>
-          <div><label className="input-label">Company / Brand</label><input className="input-base" value={form.company_name} onChange={e => setForm(p => ({ ...p, company_name: e.target.value }))} /></div>
-          <div><label className="input-label">Email</label><input className="input-base" value={profile.email} disabled style={{ background: '#f9fafb', cursor: 'not-allowed' }} /></div>
+          <div>
+            <label className="input-label">Full Name</label>
+            <input className="input-base" value={form.full_name} onChange={e => setForm(p => ({ ...p, full_name: e.target.value }))} placeholder="Your full name" />
+          </div>
+          <div>
+            <label className="input-label">Company / Brand</label>
+            <input className="input-base" value={form.company_name} onChange={e => setForm(p => ({ ...p, company_name: e.target.value }))} placeholder="Your fashion brand" />
+          </div>
+          <div>
+            <label className="input-label">Email</label>
+            <input className="input-base" value={profile.email} disabled style={{ opacity: 0.6, cursor: 'not-allowed' }} />
+          </div>
           <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
             <button onClick={save} disabled={saving} className="btn btn-primary">{saving ? 'Saving…' : 'Save Changes'}</button>
-            {msg && <span style={{ color: '#10b981', fontWeight: 600, fontSize: '0.875rem' }}>✓ {msg}</span>}
+            {msg && <span style={{ color: 'var(--success)', fontWeight: 600, fontSize: '0.875rem' }}>✓ {msg}</span>}
           </div>
         </div>
       </div>
 
+
+      {/* Appearance */}
       <div className="card" style={{ padding: '1.5rem', marginBottom: '1.5rem' }}>
-        <h3 style={{ fontWeight: 700, fontSize: '1rem', color: '#1f2937', marginBottom: '1rem' }}>Billing</h3>
+        <h3 style={{ fontWeight: 700, fontSize: '1rem', color: 'var(--text-primary)', marginBottom: '1.25rem' }}>Appearance</h3>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div>
+            <div style={{ fontWeight: 600, color: 'var(--text-primary)', fontSize: '0.9375rem' }}>Theme</div>
+            <div style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)', marginTop: '0.2rem' }}>Toggle between light and dark mode</div>
+          </div>
+          <ThemeToggle showLabel />
+        </div>
+      </div>
+
+      {/* Billing */}
+      <div className="card" style={{ padding: '1.5rem', marginBottom: '1.5rem' }}>
+        <h3 style={{ fontWeight: 700, fontSize: '1rem', color: 'var(--text-primary)', marginBottom: '1.25rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <Building2 size={16} color="var(--brand)" /> Billing
+        </h3>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
           <div>
-            <div style={{ fontWeight: 600, textTransform: 'capitalize' }}>Plan: {profile.plan}</div>
-            <div style={{ fontSize: '0.875rem', color: '#6b7280', marginTop: '0.25rem' }}>{profile.forecasts_used_this_month}/{profile.forecasts_limit} forecasts used this month</div>
+            <div style={{ fontWeight: 600, textTransform: 'capitalize', color: 'var(--text-primary)' }}>Plan: {profile.plan}</div>
+            <div style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', marginTop: '0.25rem' }}>{profile.plan === 'free' ? Math.max(profile.forecasts_used_this_month, forecasts.length) : profile.forecasts_used_this_month}/{profile.forecasts_limit} forecasts used this month</div>
           </div>
           {profile.plan === 'free' && <Link href="/pricing" className="btn btn-primary btn-sm">Upgrade to Pro</Link>}
         </div>
       </div>
 
-      <div className="card" style={{ padding: '1.5rem', borderColor: '#fca5a5' }}>
-        <h3 style={{ fontWeight: 700, fontSize: '1rem', color: '#991b1b', marginBottom: '1rem' }}>Danger Zone</h3>
-        <button onClick={signOut} className="btn btn-ghost" style={{ color: '#ef4444', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+      {/* Danger Zone */}
+      <div className="card" style={{ padding: '1.5rem', borderColor: 'var(--error-alpha-35)' }}>
+        <h3 style={{ fontWeight: 700, fontSize: '1rem', color: 'var(--error)', marginBottom: '1rem' }}>Danger Zone</h3>
+        <button onClick={signOut} className="btn btn-ghost" style={{ color: 'var(--error)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
           <LogOut size={16} /> Sign Out
         </button>
       </div>
@@ -272,16 +351,41 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
 
   const loadData = useCallback(async () => {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) { router.push('/login'); return; }
+    const { data: { user }, error: userErr } = await supabase.auth.getUser();
+    if (userErr || !user) { router.push('/login'); return; }
 
-    const [{ data: prof }, { data: fc }] = await Promise.all([
+    const [{ data: prof, error: profErr }, { data: fc }] = await Promise.all([
       supabase.from('profiles').select('*').eq('id', user.id).single(),
-      supabase.from('forecasts').select('*, forecast_results(overall_confidence, dominant_color, hero_silhouette)').eq('user_id', user.id).order('created_at', { ascending: false }),
+      supabase.from('forecasts')
+        .select('*, forecast_results(overall_confidence, dominant_color, hero_silhouette)')
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: false }),
     ]);
 
-    if (!prof) { router.push('/login'); return; }
-    setProfile({ ...prof, email: user.email! });
+    if (!prof || profErr) {
+      const { data: newProf } = await supabase
+        .from('profiles')
+        .upsert({
+          id: user.id,
+          email: user.email,
+          full_name: user.user_metadata?.full_name || '',
+          company_name: user.user_metadata?.company_name || '',
+          plan: 'free',
+          forecasts_limit: 2,
+          forecasts_used_this_month: 0,
+          total_forecasts_created: 0,
+        }, { onConflict: 'id' })
+        .select('*')
+        .single();
+
+      setProfile(newProf
+        ? { ...newProf, email: user.email! }
+        : { full_name: user.user_metadata?.full_name || '', company_name: user.user_metadata?.company_name || '', email: user.email!, plan: 'free', forecasts_used_this_month: 0, forecasts_limit: 2 }
+      );
+    } else {
+      setProfile({ ...prof, email: user.email! });
+    }
+
     setForecasts(fc || []);
     setLoading(false);
   }, [router]);
@@ -294,10 +398,10 @@ export default function DashboardPage() {
   };
 
   if (loading) return (
-    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'Inter, sans-serif' }}>
+    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--bg-base)' }}>
       <div style={{ textAlign: 'center' }}>
         <div className="spinner spinner-dark" style={{ margin: '0 auto 1rem', width: 36, height: 36, borderWidth: 3 }} />
-        <p style={{ color: '#6b7280' }}>Loading your dashboard…</p>
+        <p style={{ color: 'var(--text-secondary)' }}>Loading your dashboard…</p>
       </div>
     </div>
   );
@@ -310,31 +414,35 @@ export default function DashboardPage() {
 
   return (
     <div style={{ minHeight: '100vh', background: 'var(--bg-surface)' }}>
-      {/* ── Header ─────────────────────────────────────── */}
-      <header style={{ background: 'var(--bg-base)', borderBottom: '1px solid var(--border)', position: 'sticky', top: 0, zIndex: 50 }}>
+      {/* Header */}
+      <header className="glass-header">
         <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 1.5rem', height: '4rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-            <TrendingUp size={22} color="#1e40af" />
+            <TrendingUp size={22} color="var(--brand)" />
             <span className="brand-gradient" style={{ fontWeight: 800, fontSize: '1.125rem' }}>Aura Trend</span>
-            <span style={{ color: '#d1d5db' }}>|</span>
-            <span style={{ color: '#6b7280', fontWeight: 500 }}>Dashboard</span>
+            <span style={{ color: 'var(--border)' }}>|</span>
+            <span style={{ color: 'var(--text-secondary)', fontWeight: 500 }}>Dashboard</span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
             <ThemeToggle showLabel />
             <span style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
               {profile?.full_name || profile?.email}
             </span>
-            <button onClick={async () => { await supabase.auth.signOut(); router.push('/'); }} className="btn btn-ghost btn-sm" style={{ display: 'flex', alignItems: 'center', gap: '0.375rem' }}>
+            <button
+              onClick={async () => { await supabase.auth.signOut(); router.push('/'); }}
+              className="btn btn-ghost btn-sm"
+              style={{ display: 'flex', alignItems: 'center', gap: '0.375rem' }}
+            >
               <LogOut size={15} /> Sign Out
             </button>
           </div>
         </div>
       </header>
 
-      {/* ── Plan bar ───────────────────────────────────── */}
-      {profile && <PlanBar profile={profile} />}
+      {/* Plan bar */}
+      {profile && <PlanBar profile={profile} historyCount={forecasts.length} />}
 
-      {/* ── Tabs ───────────────────────────────────────── */}
+      {/* Tabs */}
       <div style={{ background: 'var(--bg-base)', borderBottom: '1px solid var(--border)' }}>
         <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 1.5rem' }}>
           <nav className="tab-nav">
@@ -347,11 +455,11 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* ── Content ────────────────────────────────────── */}
+      {/* Content */}
       <main style={{ maxWidth: 1280, margin: '0 auto', padding: '0 1.5rem 4rem', background: 'var(--bg-base)' }}>
-        {profile && tab === 'new' && <NewForecastTab profile={profile} onCreated={handleForecastCreated} />}
+        {profile && tab === 'new' && <NewForecastTab profile={profile} historyCount={forecasts.length} onCreated={handleForecastCreated} />}
         {tab === 'history' && <HistoryTab forecasts={forecasts} onDelete={id => setForecasts(p => p.filter(f => f.id !== id))} onView={id => router.push(`/forecast/${id}`)} />}
-        {profile && tab === 'settings' && <SettingsTab profile={profile} />}
+        {profile && tab === 'settings' && <SettingsTab profile={profile} forecasts={forecasts} />}
       </main>
     </div>
   );

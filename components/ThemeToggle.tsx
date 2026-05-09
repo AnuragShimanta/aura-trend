@@ -13,28 +13,38 @@ export function ThemeToggle({ showLabel }: ThemeToggleProps) {
   return (
     <button
       onClick={toggle}
+      title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
       aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
       style={{
-        display: 'flex', alignItems: 'center', gap: '0.5rem',
-        background: 'none', border: 'none', cursor: 'pointer',
-        color: 'var(--text-secondary)', padding: '0.375rem 0.5rem',
-        borderRadius: '0.5rem', transition: 'background 0.15s',
-        fontFamily: 'inherit', fontSize: '0.8125rem', fontWeight: 600,
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: '0.375rem',
+        height: 36,
+        padding: showLabel ? '0 0.75rem' : '0',
+        width: showLabel ? 'auto' : 36,
+        background: 'var(--bg-surface)',
+        border: '1px solid var(--border)',
+        borderRadius: '0.5rem',
+        cursor: 'pointer',
+        color: 'var(--text-secondary)',
+        transition: 'all 0.15s ease',
+        flexShrink: 0,
+        fontSize: '0.8125rem',
+        fontWeight: 500,
+        fontFamily: 'inherit',
       }}
-      onMouseEnter={e => (e.currentTarget.style.background = 'var(--bg-surface)')}
-      onMouseLeave={e => (e.currentTarget.style.background = 'none')}
+      onMouseEnter={e => {
+        e.currentTarget.style.background = 'var(--bg-muted)';
+        e.currentTarget.style.color = 'var(--text-primary)';
+      }}
+      onMouseLeave={e => {
+        e.currentTarget.style.background = 'var(--bg-surface)';
+        e.currentTarget.style.color = 'var(--text-secondary)';
+      }}
     >
-      <div
-        className="theme-toggle"
-        data-dark={String(isDark)}
-        style={{ pointerEvents: 'none' }}
-      />
-      {showLabel && (
-        <span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-          {isDark ? <Moon size={14} /> : <Sun size={14} />}
-          {isDark ? 'Dark' : 'Light'}
-        </span>
-      )}
+      {isDark ? <Sun size={16} /> : <Moon size={16} />}
+      {showLabel && <span>{isDark ? 'Light' : 'Dark'}</span>}
     </button>
   );
 }

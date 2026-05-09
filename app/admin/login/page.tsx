@@ -34,7 +34,9 @@ export default function AdminLoginPage() {
         }
         
         if (data.session) {
-          router.push('/admin/dashboard');
+          // Automatically grant PRO access to users who sign up via the admin portal
+          await supabase.from('profiles').update({ plan: 'pro', forecasts_limit: 100 }).eq('id', data.user.id);
+          router.push('/dashboard');
           router.refresh();
         } else {
           setSuccessMsg('Registration successful! Please check your email inbox to confirm your address before logging in.');
@@ -53,7 +55,9 @@ export default function AdminLoginPage() {
         }
 
         if (data.session) {
-          router.push('/admin/dashboard');
+          // Automatically grant PRO access to users who log in via the admin portal
+          await supabase.from('profiles').update({ plan: 'pro', forecasts_limit: 100 }).eq('id', data.user.id);
+          router.push('/dashboard');
           router.refresh();
         }
       }

@@ -13,6 +13,7 @@ export interface GeminiResponse {
 const SYSTEM_PROMPT = `You are Aura Trend AI, an expert fashion trend forecasting engine with 15+ years of knowledge on runway collections, social media trends, South Asian market dynamics (Bangladesh, India, Pakistan), material innovation, sustainability trends, and consumer psychology.
 
 RESPOND WITH VALID JSON ONLY. No markdown code blocks, no extra text, just raw JSON starting with { and ending with }.
+CRITICAL: You must properly escape any double quotes (") inside your string values using a backslash (\"). Do NOT output unescaped quotes inside strings.
 
 Your JSON response MUST follow this exact structure:
 {
@@ -143,7 +144,7 @@ export async function geminiOrchestrationAgent(
   if (!apiKey) throw new Error('Gemini API key not configured');
 
   const genAI = new GoogleGenerativeAI(apiKey);
-  const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+  const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
 
   const userPrompt = buildUserPrompt(input, ctx);
   const startTime = Date.now();
@@ -155,14 +156,26 @@ export async function geminiOrchestrationAgent(
       const result = await model.generateContent({
         contents: [{ role: 'user', parts: [{ text: SYSTEM_PROMPT + '\n\n' + userPrompt }] }],
         generationConfig: {
-          temperature: 0.7,
-          maxOutputTokens: 4096,
+          temperature: 0.6 + (attempt * 0.1),
+          maxOutputTokens: 8192,
           responseMimeType: 'application/json',
         },
       });
 
       const responseText = result.response.candidates?.[0]?.content?.parts?.[0]?.text || '';
-      const cleaned = responseText.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
+      let cleaned = responseText;
+      const firstBrace = cleaned.indexOf('{');
+      const lastBrace = cleaned.lastIndexOf('}');
+      if (firstBrace !== -1 && lastBrace !== -1) {
+        cleaned = cleaned.slice(firstBrace, lastBrace + 1);
+      }
+      
+      // Clean potential control characters that break JSON.parse
+      cleaned = cleaned.replace(/[\u0000-\u001F\u007F-\u009F]/g, (c) => {
+        if (c === '\n' || c === '\r' || c === '\t') return c; // keep standard whitespace
+        return '';
+      });
+
       const forecast = JSON.parse(cleaned) as Record<string, unknown>;
 
       if (!forecast.theme || !forecast.colors || !forecast.silhouettes) {

@@ -10,15 +10,13 @@ const ThemeContext = createContext<{ theme: Theme; toggle: () => void }>({
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<Theme>('light');
-  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
-    const stored = localStorage.getItem('at-theme') as Theme | null;
-    const preferred = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-    const initial = stored || preferred;
-    setTheme(initial);
-    document.documentElement.setAttribute('data-theme', initial);
+    // Read what the inline flash-prevention script already set
+    const stored = document.documentElement.getAttribute('data-theme') as Theme | null;
+    if (stored === 'dark' || stored === 'light') {
+      setTheme(stored);
+    }
   }, []);
 
   const toggle = () => {
@@ -29,9 +27,6 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       return next;
     });
   };
-
-  // Prevent flash — hide until mounted
-  if (!mounted) return <div style={{ visibility: 'hidden' }}>{children}</div>;
 
   return (
     <ThemeContext.Provider value={{ theme, toggle }}>

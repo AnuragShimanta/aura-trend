@@ -1,5 +1,5 @@
 // lib/agents/dbPersistenceAgent.ts
-import { supabase } from '@/lib/supabase';
+import { createClient } from '@supabase/supabase-js';
 import type { ForecastInput } from './validationAgent';
 import type { AuthContext } from './authAgent';
 
@@ -13,8 +13,20 @@ export async function dbPersistenceAgent(
   auth: AuthContext,
   processedForecast: Record<string, unknown>
 ): Promise<PersistedForecast> {
+  // Create an authenticated client so RLS policies don't block inserts
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://ptpavhqgtpittdszzcmr.supabase.co';
+  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB0cGF2aHFndHBpdHRkc3p6Y21yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzgxODk3NjYsImV4cCI6MjA5Mzc2NTc2Nn0.D_MeIIYZ-f3xGYVOqfZZ0MgUa8jYG-i7Pwn5vdvOwug';
+  
+  const userSupabase = createClient(supabaseUrl, supabaseAnonKey, {
+    global: {
+      headers: {
+        Authorization: `Bearer ${auth.token}`,
+      },
+    },
+  });
+
   // 1. Insert forecast metadata
-  const { data: forecastRow, error: forecastErr } = await supabase
+  const { data: forecastRow, error: forecastErr } = await userSupabase
     .from('forecasts')
     .insert({
       user_id: auth.userId,
@@ -41,7 +53,7 @@ export async function dbPersistenceAgent(
   const demand = processedForecast.demand as Record<string, unknown> || {};
 
   // 2. Insert full forecast result
-  const { data: resultRow, error: resultErr } = await supabase
+  const { data: resultRow, error: resultErr } = await userSupabase
     .from('forecast_results')
     .insert({
       forecast_id: forecastId,
@@ -57,12 +69,12 @@ export async function dbPersistenceAgent(
 
   if (resultErr || !resultRow) {
     // Roll back forecast row
-    await supabase.from('forecasts').delete().eq('id', forecastId);
+    await userSupabase.from('forecasts').delete().eq('id', forecastId);
     throw new Error(`Failed to save forecast result: ${resultErr?.message}`);
   }
 
   // 3. Increment usage counter
-  await supabase.rpc('increment_forecast_usage', { p_user_id: auth.userId });
+  await userSupabase.rpc('increment_forecast_usage', { p_user_id: auth.userId });
 
   return { forecastId, resultId: resultRow.id as string };
 }

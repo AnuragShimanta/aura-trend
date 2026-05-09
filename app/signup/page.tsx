@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { Eye, EyeOff, TrendingUp, CheckCircle } from 'lucide-react';
+import { ThemeToggle } from '@/components/ThemeToggle';
 
 function PasswordStrength({ password }: { password: string }) {
   const checks = [
@@ -73,7 +74,7 @@ export default function SignupPage() {
     if (authErr) { setError(authErr.message); return; }
 
     if (data.session) {
-      // Also upsert profile
+      // Create profile row immediately (no email confirmation required)
       await supabase.from('profiles').upsert({
         id: data.user!.id,
         email: form.email,
@@ -82,10 +83,22 @@ export default function SignupPage() {
         plan: 'free',
         forecasts_limit: 2,
         forecasts_used_this_month: 0,
-      });
+        total_forecasts_created: 0,
+      }, { onConflict: 'id', ignoreDuplicates: false });
       router.push('/dashboard');
-    } else {
-      setSuccess('Account created! Please check your email to confirm your address before logging in.');
+    } else if (data.user) {
+      // Email confirmation required — create profile anyway for when they confirm
+      await supabase.from('profiles').upsert({
+        id: data.user.id,
+        email: form.email,
+        full_name: form.fullName,
+        company_name: form.companyName,
+        plan: 'free',
+        forecasts_limit: 2,
+        forecasts_used_this_month: 0,
+        total_forecasts_created: 0,
+      }, { onConflict: 'id', ignoreDuplicates: false });
+      setSuccess('Account created! ✅ Check your email for a confirmation link, then log in.');
     }
   };
 
@@ -101,7 +114,7 @@ export default function SignupPage() {
         <div style={{ position: 'relative' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '2.5rem' }}>
             <TrendingUp size={28} color="#fff" />
-            <span style={{ fontSize: '1.5rem', fontWeight: 800 }}>FashionAI</span>
+            <span style={{ fontSize: '1.5rem', fontWeight: 800 }}>Aura Trend</span>
           </div>
           <h2 style={{ fontSize: '2rem', fontWeight: 800, lineHeight: 1.2, marginBottom: '1rem' }}>
             Join 850+ designers<br />forecasting with AI
@@ -121,20 +134,22 @@ export default function SignupPage() {
       </div>
 
       {/* ── RIGHT PANEL ────────────────────────────────── */}
-      <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem', background: '#fff', overflowY: 'auto' }}>
+      <div className="auth-panel" style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem', overflowY: 'auto', position: 'relative' }}>
         <div style={{ width: '100%', maxWidth: 420 }}>
-          <h1 style={{ fontSize: '1.75rem', fontWeight: 800, color: '#1f2937', marginBottom: '0.375rem' }}>Create Account</h1>
-          <p style={{ color: '#6b7280', fontSize: '0.9375rem', marginBottom: '1.75rem' }}>
-            Already have an account? <Link href="/login" style={{ color: '#1e40af', fontWeight: 600, textDecoration: 'none' }}>Sign in</Link>
+          {/* Theme toggle */}
+          <div style={{ position: 'absolute', top: '1.25rem', right: '1.25rem' }}><ThemeToggle showLabel /></div>
+          <h1 style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '0.375rem' }}>Create Account</h1>
+          <p style={{ color: 'var(--text-secondary)', fontSize: '0.9375rem', marginBottom: '1.75rem' }}>
+            Already have an account? <Link href="/login" style={{ color: 'var(--brand)', fontWeight: 600, textDecoration: 'none' }}>Sign in</Link>
           </p>
 
           {success && (
-            <div style={{ background: '#ecfdf5', border: '1px solid #a7f3d0', borderRadius: '0.625rem', padding: '1rem', color: '#065f46', fontSize: '0.875rem', marginBottom: '1rem' }}>
+            <div className="alert-success" style={{ marginBottom: '1rem' }}>
               {success}
             </div>
           )}
           {error && (
-            <div style={{ background: '#fef2f2', border: '1px solid #fca5a5', borderRadius: '0.5rem', padding: '0.75rem 1rem', color: '#991b1b', fontSize: '0.875rem', marginBottom: '1rem' }}>
+            <div className="alert-error" style={{ marginBottom: '1rem' }}>
               {error}
             </div>
           )}
@@ -180,7 +195,7 @@ export default function SignupPage() {
               )}
             </div>
 
-            <label style={{ display: 'flex', alignItems: 'flex-start', gap: '0.625rem', cursor: 'pointer', fontSize: '0.875rem', color: '#374151' }}>
+            <label style={{ display: 'flex', alignItems: 'flex-start', gap: '0.625rem', cursor: 'pointer', fontSize: '0.875rem', color: 'var(--text-primary)' }}>
               <input type="checkbox" id="terms" checked={agreeTerms} onChange={e => setAgreeTerms(e.target.checked)} style={{ marginTop: '2px', accentColor: '#1e40af' }} />
               I agree to the{' '}
               <a href="#" style={{ color: '#1e40af', fontWeight: 600 }}>Terms & Conditions</a>{' '}and{' '}
