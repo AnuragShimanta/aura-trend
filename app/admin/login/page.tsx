@@ -16,13 +16,42 @@ export default function AdminLoginPage() {
   const [successMsg, setSuccessMsg] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [resetMode, setResetMode] = useState(false);
+  const [isSettingNewPassword, setIsSettingNewPassword] = useState(false);
   const router = useRouter();
+
+  import { useEffect } from 'react';
+  useEffect(() => {
+    const { data: authListener } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        setIsSettingNewPassword(true);
+        setResetMode(false);
+        setError('');
+        setSuccessMsg('Authentication successful. Please enter your new password below.');
+      }
+    });
+    return () => {
+      authListener.subscription.unsubscribe();
+    };
+  }, []);
 
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError('');
     setSuccessMsg('');
+
+    if (isSettingNewPassword) {
+      // Update password using the active recovery session
+      const { error } = await supabase.auth.updateUser({ password });
+      setLoading(false);
+      if (error) { setError(error.message); return; }
+      setSuccessMsg('Password updated successfully! Redirecting...');
+      setTimeout(() => {
+        router.push('/dashboard');
+        router.refresh();
+      }, 1500);
+      return;
+    }
 
     if (resetMode) {
       // Send password reset email
@@ -157,15 +186,16 @@ export default function AdminLoginPage() {
           }} />
 
           <h2 style={{ fontSize: '1.125rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '0.375rem' }}>
-            Sign In to Dashboard
+            {isSettingNewPassword ? 'Set New Password' : resetMode ? 'Reset Credentials' : 'Sign In to Dashboard'}
           </h2>
           <p style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', marginBottom: '2rem' }}>
-            Restricted access. Authorised personnel only.
+            {isSettingNewPassword ? 'Enter a new password for the console.' : resetMode ? 'A recovery link will be sent to the owner address.' : 'Restricted access. Authorised personnel only.'}
           </p>
 
           <form onSubmit={handleAuth} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
 
-            {/* Email */}
+            {/* Email - hidden when setting new password */}
+            {!isSettingNewPassword && (
             <div>
               <label htmlFor="email" className="input-label">Email Address</label>
               <div style={{ position: 'relative' }}>
@@ -186,11 +216,12 @@ export default function AdminLoginPage() {
                 />
               </div>
             </div>
+            )}
 
-            {/* Password — hidden when requesting reset */}
-            {!resetMode && (
+            {/* Password — hidden when requesting reset, but shown when setting new password */}
+            {(!resetMode || isSettingNewPassword) && (
             <div>
-              <label htmlFor="password" className="input-label">Password</label>
+              <label htmlFor="password" className="input-label">{isSettingNewPassword ? 'New Password' : 'Password'}</label>
               <div style={{ position: 'relative' }}>
                 <Lock size={16} color="var(--text-muted)" style={{
                   position: 'absolute', left: 14, top: '50%',
@@ -251,7 +282,9 @@ export default function AdminLoginPage() {
               style={{ marginTop: '0.25rem' }}
             >
               {loading ? (
-                <><span className="spinner" /> {resetMode ? 'Sending reset email…' : 'Processing…'}</>
+                <><span className="spinner" /> {isSettingNewPassword ? 'Updating…' : resetMode ? 'Sending reset email…' : 'Processing…'}</>
+              ) : isSettingNewPassword ? (
+                <><Lock size={18} /> Update Password</>
               ) : resetMode ? (
                 <><Sparkles size={18} /> Send Password Reset Email</>
               ) : (
@@ -261,6 +294,7 @@ export default function AdminLoginPage() {
           </form>
 
           {/* Forgot password toggle */}
+          {!isSettingNewPassword && (
           <div style={{ marginTop: '1.5rem', textAlign: 'center', borderTop: '1px solid var(--border)', paddingTop: '1.25rem' }}>
             <button
               onClick={() => { setResetMode(!resetMode); setError(''); setSuccessMsg(''); }}
@@ -271,6 +305,7 @@ export default function AdminLoginPage() {
               {resetMode ? '← Back to sign in' : 'Forgot password? Reset via email →'}
             </button>
           </div>
+          )}
         </div>
 
         {/* Footer note */}
