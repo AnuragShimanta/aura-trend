@@ -3,7 +3,7 @@ import { useState, useEffect, use } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
-import { ArrowLeft, Download, TrendingUp, FileText } from 'lucide-react';
+import { ArrowLeft, TrendingUp, FileText } from 'lucide-react';
 
 
 interface ForecastData {
@@ -102,12 +102,7 @@ export default function ForecastReportPage({ params }: { params: Promise<{ id: s
     })();
   }, [id, router]);
 
-  const downloadJSON = () => {
-    if (!data) return;
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a'); a.href = url; a.download = `forecast-${id}.json`; a.click();
-  };
+
 
   const downloadPDF = async () => {
     if (!data) return;
@@ -396,17 +391,12 @@ ${watermarkRow}
             </div>
 
           </div>
-          <div style={{ display: 'flex', gap: '0.5rem' }} className="hide-on-print">
-            {plan !== 'free' && (
-              <button onClick={downloadJSON} className="btn btn-outline btn-sm" style={{ display: 'flex', alignItems: 'center', gap: '0.375rem' }}>
-                <Download size={14} /> JSON
-              </button>
-            )}
+          {plan !== 'free' && (
             <button onClick={downloadPDF} disabled={downloadingPdf} className="btn btn-primary btn-sm" style={{ display: 'flex', alignItems: 'center', gap: '0.375rem' }}>
-              {downloadingPdf ? <span className="spinner" style={{ width: 14, height: 14 }} /> : <FileText size={14} />} 
+              {downloadingPdf ? <span className="spinner" style={{ width: 14, height: 14 }} /> : <FileText size={14} />}
               {downloadingPdf ? 'Generating...' : 'Download PDF'}
             </button>
-          </div>
+          )}
         </div>
       </header>
 
@@ -630,15 +620,10 @@ ${watermarkRow}
         <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', paddingTop: '1rem' }} className="hide-on-print">
           <Link href="/dashboard" className="btn btn-outline">← Back to Dashboard</Link>
           {plan !== 'free' && (
-            <>
-              <button onClick={downloadJSON} className="btn btn-outline" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <Download size={16} /> JSON
-              </button>
-              <button onClick={downloadPDF} disabled={downloadingPdf} className="btn btn-primary" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                {downloadingPdf ? <span className="spinner" style={{ width: 16, height: 16 }} /> : <FileText size={16} />}
-                {downloadingPdf ? 'Generating...' : 'Download PDF'}
-              </button>
-            </>
+            <button onClick={downloadPDF} disabled={downloadingPdf} className="btn btn-primary" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              {downloadingPdf ? <span className="spinner" style={{ width: 16, height: 16 }} /> : <FileText size={16} />}
+              {downloadingPdf ? 'Generating...' : 'Download PDF'}
+            </button>
           )}
         </div>
       </main>
