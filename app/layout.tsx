@@ -1,5 +1,6 @@
 import React from 'react';
 import './globals.css';
+import { Analytics } from '@vercel/analytics/next';
 
 export const metadata = {
   title: 'Aura Trend – AI Fashion Forecaster',
@@ -20,6 +21,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <div className="aurora-bg" aria-hidden="true" />
         {children}
+        <Analytics />
       </body>
     </html>
   );
