@@ -126,13 +126,39 @@ export default function LandingPage() {
             Know what will sell before you produce. Save time, reduce risk, and maximize profit with AI forecasts tailored to South Asian markets — from <strong style={{ color: 'var(--text-primary)' }}>৳129 per forecast</strong>.
           </p>
 
-          <div className="animate-fade-up delay-300" style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap', marginBottom: '4rem' }}>
+          <div className="animate-fade-up delay-300" style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap', marginBottom: '2rem' }}>
             <Link href="/signup" className="btn btn-primary btn-lg" style={{ gap: '0.75rem' }}>
               Start Free Today <ArrowRight size={18} />
             </Link>
             <Link href="/signup?plan=ppu" className="btn btn-outline btn-lg">
               Buy 1 Forecast · ৳129
             </Link>
+          </div>
+
+          {/* Feature capsules */}
+          <div className="animate-fade-up delay-400" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.625rem', justifyContent: 'center', marginBottom: '2rem' }}>
+            {[
+              '🎨 Color Forecast',
+              '💗 Silhouette Trends',
+              '🏷️ Material Intelligence',
+              '📈 Demand Analysis',
+              '⚠️ Risk Scoring',
+              '🗺️ South Asia Focus',
+            ].map(tag => (
+              <span key={tag} style={{
+                display: 'inline-flex', alignItems: 'center',
+                background: 'rgba(138,180,248,0.08)',
+                border: '1px solid rgba(138,180,248,0.18)',
+                backdropFilter: 'blur(8px)',
+                color: 'var(--text-secondary)',
+                fontSize: '0.8125rem', fontWeight: 500,
+                padding: '0.4rem 0.875rem', borderRadius: '9999px',
+                transition: 'all 0.2s',
+              }}
+              onMouseEnter={e => { (e.currentTarget as HTMLSpanElement).style.background = 'rgba(138,180,248,0.15)'; (e.currentTarget as HTMLSpanElement).style.color = 'var(--brand)'; }}
+              onMouseLeave={e => { (e.currentTarget as HTMLSpanElement).style.background = 'rgba(138,180,248,0.08)'; (e.currentTarget as HTMLSpanElement).style.color = 'var(--text-secondary)'; }}
+              >{tag}</span>
+            ))}
           </div>
         </div>
       </section>
@@ -207,7 +233,7 @@ export default function LandingPage() {
             </div>
           </Reveal>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))', gap: '1.25rem', alignItems: 'start' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(240px,1fr))', gap: '1.25rem', alignItems: 'stretch' }}>
             {PLANS.map((p, i) => {
               const isFeatured = p.style === 'featured';
               const isGold = p.style === 'gold';
@@ -234,6 +260,7 @@ export default function LandingPage() {
                       : 'var(--shadow-sm)',
                     transform: isFeatured ? 'scale(1.03)' : 'scale(1)',
                     transition: 'all 0.35s ease',
+                    display: 'flex', flexDirection: 'column',
                   }}
                     onMouseEnter={e => { (e.currentTarget as HTMLDivElement).style.transform = isFeatured ? 'scale(1.05)' : 'translateY(-4px)'; }}
                     onMouseLeave={e => { (e.currentTarget as HTMLDivElement).style.transform = isFeatured ? 'scale(1.03)' : ''; }}>
@@ -260,7 +287,7 @@ export default function LandingPage() {
                       </div>
                     </div>
 
-                    <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 2rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                    <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 2rem', display: 'flex', flexDirection: 'column', gap: '0.75rem', flexGrow: 1 }}>
                       {p.features.map(f => (
                         <li key={f} style={{ display: 'flex', alignItems: 'center', gap: '0.625rem', fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
                           <div style={{ width: 18, height: 18, borderRadius: '50%', background: isFeatured ? 'var(--brand-alpha-20)' : isGold ? 'rgba(251,191,36,0.15)' : 'var(--bg-muted)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
@@ -272,7 +299,7 @@ export default function LandingPage() {
                     </ul>
 
                     <Link href={p.href} className={`btn btn-full ${isFeatured ? 'btn-primary' : isGold ? 'btn-gold' : 'btn-outline'}`}
-                      style={{ justifyContent: 'center', gap: '0.5rem' }}>
+                      style={{ justifyContent: 'center', gap: '0.5rem', marginTop: 'auto' }}>
                       {p.cta} <ChevronRight size={16} />
                     </Link>
                   </div>
@@ -292,7 +319,7 @@ export default function LandingPage() {
               Ready to predict the<br /><span className="brand-gradient">future of fashion?</span>
             </h2>
             <p style={{ color: 'var(--text-secondary)', marginBottom: '2.5rem', fontSize: '1.125rem', lineHeight: 1.7 }}>
-              Join 850+ designers & brands already using Aura Trend.<br />Your first forecast is on us.
+              Join forward-thinking designers & brands.<br />Your first forecast is on us.
             </p>
             <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
               <Link href="/signup" className="btn btn-primary btn-lg">Start Free Today <ArrowRight size={18} /></Link>

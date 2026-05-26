@@ -106,25 +106,28 @@ export default function SignupPage() {
     <div style={{ minHeight: '100vh', display: 'flex', fontFamily: 'Inter, sans-serif' }}>
       {/* ── LEFT PANEL ─────────────────────────────────── */}
       <div style={{
-        flex: '0 0 40%', background: 'linear-gradient(135deg, #1e40af 0%, #0d9488 100%)',
+        flex: '0 0 40%',
+        background: 'linear-gradient(160deg, rgba(138,180,248,0.15) 0%, rgba(192,132,252,0.12) 50%, rgba(78,205,196,0.1) 100%)',
+        backdropFilter: 'blur(32px)',
+        borderRight: '1px solid rgba(255,255,255,0.07)',
         display: 'flex', flexDirection: 'column', justifyContent: 'center',
-        padding: '3rem', color: '#fff', position: 'relative', overflow: 'hidden',
+        padding: '3rem', color: 'var(--text-primary)', position: 'relative', overflow: 'hidden',
       }} className="hide-mobile">
-        <div style={{ position: 'absolute', top: '-100px', right: '-100px', width: 380, height: 380, borderRadius: '50%', background: 'rgba(255,255,255,0.06)' }} />
+        <div style={{ position: 'absolute', top: '-80px', right: '-80px', width: 320, height: 320, borderRadius: '50%', background: 'rgba(138,180,248,0.08)', filter: 'blur(40px)' }} />
+        <div style={{ position: 'absolute', bottom: '-60px', left: '-60px', width: 260, height: 260, borderRadius: '50%', background: 'rgba(192,132,252,0.08)', filter: 'blur(40px)' }} />
         <div style={{ position: 'relative' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '2.5rem' }}>
             <TrendingUp size={28} color="#fff" />
             <span style={{ fontSize: '1.5rem', fontWeight: 800 }}>Aura Trend</span>
           </div>
           <h2 style={{ fontSize: '2rem', fontWeight: 800, lineHeight: 1.2, marginBottom: '1rem' }}>
-            Join 850+ designers<br />forecasting with AI
+            Join forward-thinking designers<br />forecasting with AI
           </h2>
           <p style={{ opacity: 0.85, lineHeight: 1.7, fontSize: '1.0625rem' }}>
-            Get started for free. 2 forecasts/month included. No credit card required.
+            Get started for free. 1 forecast/month included. No credit card required.
           </p>
           <div style={{ marginTop: '2rem', padding: '1.25rem', background: 'rgba(255,255,255,0.12)', borderRadius: '0.75rem', backdropFilter: 'blur(4px)' }}>
-            <div style={{ fontSize: '1.25rem', fontWeight: 700, marginBottom: '0.25rem' }}>Free Plan Includes:</div>
-            {['2 forecasts per month', 'Full AI trend reports', 'Color & silhouette data', 'Bangladesh market data'].map(f => (
+            {['1 forecast per month', 'Full AI trend reports', 'Color & silhouette data', 'Bangladesh market data'].map(f => (
               <div key={f} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.9rem', marginTop: '0.5rem', opacity: 0.9 }}>
                 <CheckCircle size={15} /> {f}
               </div>

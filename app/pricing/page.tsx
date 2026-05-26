@@ -1,131 +1,279 @@
+'use client';
 import Link from 'next/link';
-import { Check } from 'lucide-react';
-
+import { Check, Sparkles, ArrowRight, Star } from 'lucide-react';
 
 const PLANS = [
   {
-    name: 'Free', price: '৳0', period: '/month', highlight: false,
-    features: ['2 forecasts/month', 'Full AI trend reports', 'Color & silhouette data', 'Email support'],
-    cta: 'Get Started Free', href: '/signup',
+    name: 'Free',
+    price: '৳0',
+    period: '/month',
+    badge: null,
+    style: 'default',
+    features: [
+      '1 forecast per month',
+      'Full AI trend report',
+      'Color & silhouette data',
+      'South Asia market context',
+      'Email support',
+    ],
+    cta: 'Start Free',
+    href: '/signup',
   },
   {
-    name: 'Pro', price: '৳299', period: '/month', highlight: true, badge: '⭐ Most Popular',
-    features: ['10 forecasts/month', 'Detailed reports', 'PDF export', 'Priority support', 'Saved history', 'Demand forecasting'],
-    cta: 'Upgrade to Pro', href: '/signup?plan=pro',
+    name: 'Pro',
+    price: '৳299',
+    period: '/month',
+    badge: 'Most Popular',
+    style: 'featured',
+    features: [
+      '3 forecasts per month',
+      'Full detailed reports',
+      'PDF export',
+      'Priority support',
+      'Forecast history',
+      'Demand & risk analysis',
+    ],
+    cta: 'Upgrade to Pro',
+    href: '/signup?plan=pro',
   },
   {
-    name: 'Studio', price: '৳699', period: '/month', highlight: false,
-    features: ['Unlimited forecasts', '5 team members', 'Competitor analysis', 'Custom reports', 'API access', 'Phone support'],
-    cta: 'Contact Sales', href: 'mailto:sales@fashionai.com',
+    name: 'Studio',
+    price: '৳699',
+    period: '/month',
+    badge: 'Best Value',
+    style: 'gold',
+    features: [
+      'Unlimited forecasts',
+      'Team access (5 users)',
+      'Multi-source trend intel',
+      'Custom branded reports',
+      'API access',
+      'Dedicated support',
+    ],
+    cta: 'Get Studio',
+    href: '/signup?plan=studio',
+  },
+  {
+    name: 'Pay Per Use',
+    price: '৳129',
+    period: '/forecast',
+    badge: 'Flexible',
+    style: 'ppu',
+    features: [
+      'No subscription needed',
+      'Pay only when you need',
+      'Full AI report included',
+      'Valid for 30 days',
+      'Instant access',
+    ],
+    cta: 'Buy a Forecast',
+    href: '/signup?plan=ppu',
   },
 ];
 
 const COMPARISON = [
-  { feature: 'Forecasts/month', free: '2', pro: '10', studio: 'Unlimited' },
-  { feature: 'Basic reports', free: '✓', pro: '✓', studio: '✓' },
-  { feature: 'Detailed reports', free: '—', pro: '✓', studio: '✓' },
+  { feature: 'Forecasts per month', free: '1', pro: '3', studio: 'Unlimited' },
+  { feature: 'Full AI trend reports', free: '✓', pro: '✓', studio: '✓' },
+  { feature: 'Color & silhouette data', free: '✓', pro: '✓', studio: '✓' },
   { feature: 'PDF export', free: '—', pro: '✓', studio: '✓' },
-  { feature: 'Demand forecast', free: '—', pro: '✓', studio: '✓' },
-  { feature: 'Competitor data', free: '—', pro: '—', studio: '✓' },
+  { feature: 'Demand forecasting', free: '—', pro: '✓', studio: '✓' },
+  { feature: 'Risk analysis', free: '—', pro: '✓', studio: '✓' },
+  { feature: 'Forecast history', free: '—', pro: '✓', studio: '✓' },
+  { feature: 'Custom reports', free: '—', pro: '—', studio: '✓' },
   { feature: 'API access', free: '—', pro: '—', studio: '✓' },
-  { feature: 'Team members', free: '—', pro: '—', studio: '5 users' },
-  { feature: 'Phone support', free: '—', pro: '—', studio: '✓' },
+  { feature: 'Team members', free: '1', pro: '1', studio: '5 users' },
 ];
 
 const FAQ = [
-  { q: 'Can I cancel anytime?', a: 'Yes, no lock-in contracts. Cancel anytime from your settings.' },
-  { q: 'Is there a free trial?', a: 'The Free plan is your trial — 2 forecasts/month with full AI reports included.' },
-  { q: 'Do you offer annual discounts?', a: 'Yes! Contact us at support@fashionai.com for annual pricing.' },
-  { q: 'What markets are supported?', a: 'Bangladesh, India, Pakistan, and Global market presets are included.' },
+  { q: 'Can I cancel anytime?', a: 'Yes. No lock-in contracts. Cancel anytime from your account settings.' },
+  { q: 'What does Pay Per Use mean?', a: 'Buy a single forecast for ৳129 with no subscription. The report is valid for 30 days.' },
+  { q: 'Do you offer annual discounts?', a: 'Yes! Contact us at support@auratrend.com for annual pricing.' },
+  { q: 'What markets are covered?', a: 'Bangladesh, India, Pakistan, and Global market presets are built in with local context.' },
+  { q: 'Is the free plan really free?', a: 'Yes — 1 full AI report per month, forever. No credit card required.' },
 ];
-
-export const metadata = { title: 'Pricing – Aura Trend', description: 'Simple, transparent pricing for AI fashion trend forecasting.' };
 
 export default function PricingPage() {
   return (
-      <div style={{ background: 'var(--bg-base)', minHeight: '100vh' }}>
-      <nav style={{ background: 'var(--bg-base)', borderBottom: '1px solid var(--border)', padding: '0 1.5rem', height: '4rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Link href="/" className="brand-gradient" style={{ fontWeight: 800, fontSize: '1.25rem', textDecoration: 'none' }}>Aura Trend</Link>
-        <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
+    <div style={{ position: 'relative', zIndex: 1, minHeight: '100vh' }}>
 
-            <Link href="/login" style={{ color: 'var(--brand)', fontWeight: 600, textDecoration: 'none', padding: '0.5rem 1rem', fontSize: '0.9rem' }}>Log In</Link>
-            <Link href="/signup" className="btn btn-primary btn-sm">Get Started</Link>
-          </div>
+      {/* Nav */}
+      <nav style={{
+        position: 'sticky', top: 0, zIndex: 100,
+        background: 'rgba(7,8,16,0.85)', backdropFilter: 'blur(24px) saturate(180%)',
+        borderBottom: '1px solid var(--border)', height: '4.5rem',
+        display: 'flex', alignItems: 'center', padding: '0 1.5rem',
+        justifyContent: 'space-between',
+      }}>
+        <Link href="/" className="brand-gradient" style={{ fontWeight: 900, fontSize: '1.375rem', textDecoration: 'none', letterSpacing: '-0.02em' }}>Aura Trend</Link>
+        <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
+          <Link href="/login" style={{ color: 'var(--text-secondary)', fontWeight: 600, textDecoration: 'none', fontSize: '0.9rem', padding: '0.5rem 0.875rem', transition: 'color .15s' }}
+            onMouseEnter={e => (e.currentTarget.style.color = 'var(--brand)')}
+            onMouseLeave={e => (e.currentTarget.style.color = 'var(--text-secondary)')}>Sign In</Link>
+          <Link href="/signup" className="btn btn-primary btn-sm">Get Started <ArrowRight size={14} /></Link>
+        </div>
       </nav>
 
-      <div style={{ maxWidth: 1100, margin: '0 auto', padding: '4rem 1.5rem' }}>
+      <div style={{ maxWidth: 1200, margin: '0 auto', padding: '5rem 1.5rem' }}>
+
         {/* Heading */}
-        <div style={{ textAlign: 'center', marginBottom: '3.5rem' }}>
-          <h1 style={{ fontSize: '2.25rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '0.75rem' }}>Simple, Transparent Pricing</h1>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '1.0625rem' }}>Choose the plan that fits your needs. No lock-in contracts. Cancel anytime.</p>
+        <div style={{ textAlign: 'center', marginBottom: '4rem' }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(251,191,36,0.1)', border: '1px solid rgba(251,191,36,0.25)', color: 'var(--accent-gold)', fontSize: '0.75rem', fontWeight: 700, padding: '0.375rem 1rem', borderRadius: '9999px', marginBottom: '1.25rem', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+            <Sparkles size={12} /> Simple Pricing
+          </div>
+          <h1 style={{ fontSize: 'clamp(2rem,4vw,3rem)', fontWeight: 800, color: 'var(--text-primary)', letterSpacing: '-0.02em', marginBottom: '0.875rem' }}>
+            Transparent pricing.<br /><span className="brand-gradient">No hidden fees.</span>
+          </h1>
+          <p style={{ color: 'var(--text-secondary)', fontSize: '1.0625rem', maxWidth: 480, margin: '0 auto' }}>
+            Start free, scale as you grow. Or just pay per forecast at ৳129.
+          </p>
         </div>
 
-        {/* Plan cards */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(280px,1fr))', gap: '1.5rem', marginBottom: '4rem', alignItems: 'start' }}>
-          {PLANS.map(p => (
-            <div key={p.name} style={{
-              background: p.highlight ? 'linear-gradient(135deg,#1e40af,#1d4ed8)' : 'var(--bg-card)',
-              color: p.highlight ? '#fff' : 'var(--text-primary)',
-              borderRadius: '1rem', padding: '2rem',
-              border: p.highlight ? 'none' : '1px solid var(--border)',
-              boxShadow: p.highlight ? '0 20px 40px rgba(30,64,175,0.3)' : 'var(--shadow-sm)',
-              position: 'relative',
-              transform: p.highlight ? 'scale(1.03)' : undefined,
-            }}>
-              {p.badge && <span style={{ position: 'absolute', top: -12, left: '50%', transform: 'translateX(-50%)', background: '#ea580c', color: '#fff', fontSize: '0.75rem', fontWeight: 700, padding: '0.25rem 1rem', borderRadius: 9999 }}>{p.badge}</span>}
-              <div style={{ marginBottom: '1.5rem' }}>
-                <div style={{ fontSize: '0.875rem', fontWeight: 700, opacity: 0.7, marginBottom: '0.25rem' }}>{p.name}</div>
-                <div style={{ fontSize: '2.5rem', fontWeight: 800 }}>{p.price}<span style={{ fontSize: '1rem', fontWeight: 500, opacity: 0.7 }}>{p.period}</span></div>
+        {/* Plan cards — equal-height grid */}
+        <div style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+          gap: '1.25rem',
+          marginBottom: '5rem',
+          alignItems: 'stretch',          /* every card stretches to same height */
+        }}>
+          {PLANS.map((p) => {
+            const isFeatured = p.style === 'featured';
+            const isGold = p.style === 'gold';
+            const isPpu = p.style === 'ppu';
+
+            const borderColor = isFeatured
+              ? 'rgba(138,180,248,0.35)'
+              : isGold
+              ? 'rgba(251,191,36,0.35)'
+              : 'var(--border)';
+
+            const bg = isFeatured
+              ? 'linear-gradient(160deg, rgba(138,180,248,0.12) 0%, rgba(192,132,252,0.1) 100%)'
+              : isGold
+              ? 'linear-gradient(160deg, rgba(251,191,36,0.1) 0%, rgba(245,158,11,0.07) 100%)'
+              : isPpu
+              ? 'linear-gradient(160deg, rgba(78,205,196,0.08) 0%, rgba(52,211,153,0.06) 100%)'
+              : 'var(--bg-card-glass)';
+
+            const checkColor = isFeatured ? 'var(--brand)' : isGold ? 'var(--accent-gold)' : isPpu ? 'var(--brand-teal)' : 'var(--success)';
+
+            return (
+              <div key={p.name} style={{
+                position: 'relative',
+                padding: '2rem',
+                borderRadius: '1.5rem',
+                background: bg,
+                backdropFilter: 'blur(24px)',
+                WebkitBackdropFilter: 'blur(24px)',
+                border: `1px solid ${borderColor}`,
+                boxShadow: isFeatured
+                  ? '0 20px 60px rgba(138,180,248,0.12), 0 0 0 1px rgba(138,180,248,0.08)'
+                  : isGold
+                  ? '0 20px 60px rgba(251,191,36,0.08)'
+                  : 'var(--shadow-sm)',
+                display: 'flex',
+                flexDirection: 'column',  /* column flex so button stays at bottom */
+                transition: 'transform 0.3s ease, box-shadow 0.3s ease',
+              }}
+                onMouseEnter={e => {
+                  (e.currentTarget as HTMLDivElement).style.transform = 'translateY(-6px)';
+                  (e.currentTarget as HTMLDivElement).style.boxShadow = isFeatured ? '0 32px 80px rgba(138,180,248,0.2)' : isGold ? '0 32px 80px rgba(251,191,36,0.15)' : '0 16px 48px rgba(0,0,0,0.5)';
+                }}
+                onMouseLeave={e => {
+                  (e.currentTarget as HTMLDivElement).style.transform = '';
+                  (e.currentTarget as HTMLDivElement).style.boxShadow = isFeatured ? '0 20px 60px rgba(138,180,248,0.12)' : isGold ? '0 20px 60px rgba(251,191,36,0.08)' : 'var(--shadow-sm)';
+                }}
+              >
+                {/* Badge */}
+                {p.badge && (
+                  <div style={{
+                    position: 'absolute', top: -12, left: '50%', transform: 'translateX(-50%)',
+                    background: isFeatured
+                      ? 'linear-gradient(135deg,var(--brand),var(--accent))'
+                      : isGold
+                      ? 'linear-gradient(135deg,#FBBF24,#F59E0B)'
+                      : isPpu
+                      ? 'linear-gradient(135deg,var(--brand-teal),var(--brand))'
+                      : 'var(--bg-muted)',
+                    color: isGold ? '#0a0a0a' : '#fff',
+                    fontSize: '0.7rem', fontWeight: 800, padding: '0.3rem 1rem',
+                    borderRadius: 9999, letterSpacing: '0.08em', textTransform: 'uppercase',
+                    whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: '0.3rem',
+                  }}>
+                    {isFeatured && <Star size={10} fill="currentColor" />} {p.badge}
+                  </div>
+                )}
+
+                {/* Price header */}
+                <div style={{ marginBottom: '1.5rem' }}>
+                  <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-muted)', marginBottom: '0.5rem', textTransform: 'uppercase', letterSpacing: '0.08em' }}>{p.name}</div>
+                  <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.25rem' }}>
+                    <span style={{
+                      fontSize: '2.5rem', fontWeight: 900, letterSpacing: '-0.03em',
+                      color: isGold ? 'var(--accent-gold)' : isFeatured ? 'var(--brand)' : isPpu ? 'var(--brand-teal)' : 'var(--text-primary)',
+                    }}>{p.price}</span>
+                    <span style={{ color: 'var(--text-muted)', fontSize: '0.875rem', fontWeight: 500 }}>{p.period}</span>
+                  </div>
+                </div>
+
+                {/* Features — flex-grow so button is pushed to bottom */}
+                <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 2rem', display: 'flex', flexDirection: 'column', gap: '0.75rem', flexGrow: 1 }}>
+                  {p.features.map(f => (
+                    <li key={f} style={{ display: 'flex', alignItems: 'center', gap: '0.625rem', fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
+                      <div style={{ width: 18, height: 18, borderRadius: '50%', background: `${checkColor}18`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                        <Check size={11} color={checkColor} strokeWidth={3} />
+                      </div>
+                      {f}
+                    </li>
+                  ))}
+                </ul>
+
+                {/* CTA always at bottom */}
+                <Link href={p.href} className={`btn btn-full ${isFeatured ? 'btn-primary' : isGold ? 'btn-gold' : isPpu ? 'btn-teal' : 'btn-outline'}`}
+                  style={{ justifyContent: 'center', gap: '0.5rem', marginTop: 'auto' }}>
+                  {p.cta} <ArrowRight size={15} />
+                </Link>
               </div>
-              <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 2rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-                {p.features.map(f => (
-                  <li key={f} style={{ display: 'flex', alignItems: 'center', gap: '0.625rem', fontSize: '0.875rem' }}>
-                    <Check size={16} color={p.highlight ? '#86efac' : '#10b981'} style={{ flexShrink: 0 }} /> {f}
-                  </li>
-                ))}
-              </ul>
-              <Link href={p.href} style={{
-                display: 'block', textAlign: 'center', padding: '0.75rem', borderRadius: '0.625rem',
-                fontWeight: 700, textDecoration: 'none',
-                background: p.highlight ? '#fff' : '#1e40af',
-                color: p.highlight ? '#1e40af' : '#fff',
-              }}>{p.cta}</Link>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
         {/* Comparison table */}
-        <div style={{ background: 'var(--bg-card)', borderRadius: '1rem', border: '1px solid var(--border)', overflow: 'hidden', marginBottom: '4rem' }}>
-          <div style={{ padding: '1.5rem', borderBottom: '1px solid var(--border)' }}>
-            <h2 style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--text-primary)' }}>Feature Comparison</h2>
+        <div style={{ background: 'var(--bg-card-glass)', backdropFilter: 'blur(20px)', borderRadius: '1.25rem', border: '1px solid var(--border)', overflow: 'hidden', marginBottom: '5rem' }}>
+          <div style={{ padding: '1.5rem 1.75rem', borderBottom: '1px solid var(--border)' }}>
+            <h2 style={{ fontSize: '1.125rem', fontWeight: 800, color: 'var(--text-primary)' }}>Full Feature Comparison</h2>
           </div>
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-            <thead>
-              <tr style={{ background: 'var(--bg-surface)' }}>
-                {['Feature', 'Free', 'Pro', 'Studio'].map(h => (
-                  <th key={h} style={{ padding: '0.875rem 1.25rem', textAlign: h === 'Feature' ? 'left' : 'center', fontSize: '0.8125rem', fontWeight: 700, color: 'var(--text-secondary)', borderBottom: '1px solid var(--border)' }}>{h}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {COMPARISON.map((row, i) => (
-                <tr key={row.feature} style={{ background: i % 2 ? 'var(--bg-surface)' : 'var(--bg-card)' }}>
-                  <td style={{ padding: '0.875rem 1.25rem', fontSize: '0.875rem', color: 'var(--text-primary)', fontWeight: 500, borderBottom: '1px solid var(--border)' }}>{row.feature}</td>
-                  {[row.free, row.pro, row.studio].map((v, j) => (
-                    <td key={j} style={{ padding: '0.875rem 1.25rem', textAlign: 'center', fontSize: '0.875rem', color: v === '—' ? 'var(--border)' : v === '✓' ? 'var(--success)' : 'var(--text-primary)', fontWeight: v === '✓' ? 700 : 500, borderBottom: '1px solid var(--border)' }}>{v}</td>
+          <div style={{ overflowX: 'auto' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+              <thead>
+                <tr style={{ background: 'rgba(255,255,255,0.02)' }}>
+                  {['Feature', 'Free', 'Pro', 'Studio'].map(h => (
+                    <th key={h} style={{ padding: '0.875rem 1.25rem', textAlign: h === 'Feature' ? 'left' : 'center', fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-muted)', borderBottom: '1px solid var(--border)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{h}</th>
                   ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {COMPARISON.map((row, i) => (
+                  <tr key={row.feature} style={{ background: i % 2 ? 'rgba(255,255,255,0.015)' : 'transparent' }}>
+                    <td style={{ padding: '0.875rem 1.25rem', fontSize: '0.875rem', color: 'var(--text-primary)', fontWeight: 500, borderBottom: '1px solid var(--border)' }}>{row.feature}</td>
+                    {[row.free, row.pro, row.studio].map((v, j) => (
+                      <td key={j} style={{ padding: '0.875rem 1.25rem', textAlign: 'center', fontSize: '0.875rem', color: v === '—' ? 'var(--text-muted)' : v === '✓' ? 'var(--success)' : 'var(--text-primary)', fontWeight: v === '✓' ? 700 : 500, borderBottom: '1px solid var(--border)' }}>{v}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
 
         {/* FAQ */}
-        <div style={{ maxWidth: 680, margin: '0 auto' }}>
-          <h2 style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '1.5rem', textAlign: 'center' }}>Frequently Asked Questions</h2>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <div style={{ maxWidth: 720, margin: '0 auto', marginBottom: '5rem' }}>
+          <h2 style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '1.75rem', textAlign: 'center' }}>Frequently Asked Questions</h2>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.875rem' }}>
             {FAQ.map(f => (
-              <div key={f.q} style={{ background: 'var(--bg-card)', borderRadius: '0.75rem', padding: '1.25rem 1.5rem', border: '1px solid var(--border)' }}>
+              <div key={f.q} style={{ background: 'var(--bg-card-glass)', backdropFilter: 'blur(16px)', borderRadius: '1rem', padding: '1.375rem 1.5rem', border: '1px solid var(--border)', transition: 'border-color 0.2s' }}
+                onMouseEnter={e => (e.currentTarget.style.borderColor = 'var(--border-bright)')}
+                onMouseLeave={e => (e.currentTarget.style.borderColor = 'var(--border)')}>
                 <div style={{ fontWeight: 700, color: 'var(--text-primary)', marginBottom: '0.5rem' }}>{f.q}</div>
                 <div style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', lineHeight: 1.7 }}>{f.a}</div>
               </div>
@@ -134,17 +282,32 @@ export default function PricingPage() {
         </div>
 
         {/* CTA */}
-        <div style={{ textAlign: 'center', marginTop: '4rem', background: 'linear-gradient(135deg,#1e40af,#0d9488)', borderRadius: '1rem', padding: '3rem 2rem', color: '#fff' }}>
-          <h2 style={{ fontSize: '1.75rem', fontWeight: 800, marginBottom: '0.75rem' }}>Ready to start forecasting?</h2>
-          <p style={{ opacity: 0.85, marginBottom: '1.75rem' }}>Join 850+ designers already using Aura Trend.</p>
-          <Link href="/signup" style={{ display: 'inline-block', background: '#fff', color: '#1e40af', padding: '0.875rem 2.5rem', borderRadius: '0.625rem', fontWeight: 700, textDecoration: 'none' }}>
-            Get Started Free →
-          </Link>
+        <div style={{ textAlign: 'center', background: 'var(--bg-card-glass)', backdropFilter: 'blur(24px)', border: '1px solid var(--border)', borderRadius: '1.5rem', padding: '3.5rem 2rem', position: 'relative', overflow: 'hidden' }}>
+          <div aria-hidden="true" style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%,-50%)', width: 600, height: 300, background: 'radial-gradient(ellipse, rgba(138,180,248,0.1) 0%, transparent 70%)', filter: 'blur(40px)', pointerEvents: 'none' }} />
+          <h2 style={{ fontSize: '1.875rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '0.75rem', position: 'relative' }}>
+            Ready to forecast with confidence?
+          </h2>
+          <p style={{ color: 'var(--text-secondary)', marginBottom: '2rem', fontSize: '1.0625rem', position: 'relative' }}>
+            Start free today. Your first AI trend report is on us.
+          </p>
+          <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap', position: 'relative' }}>
+            <Link href="/signup" className="btn btn-primary btn-lg">Start Free Today <ArrowRight size={18} /></Link>
+            <Link href="/signup?plan=ppu" className="btn btn-outline btn-lg">Try for ৳129</Link>
+          </div>
         </div>
       </div>
 
-      <footer style={{ background: 'var(--bg-surface)', borderTop: '1px solid var(--border)', padding: '1.5rem', textAlign: 'center', fontSize: '0.875rem' }}>
-        <span style={{ color: 'var(--text-muted)' }}>© 2026 Aura Trend · <a href="#" style={{ color: 'var(--text-muted)' }}>Privacy</a> · <a href="#" style={{ color: 'var(--text-muted)' }}>Terms</a></span>
+      {/* Footer */}
+      <footer style={{ background: 'rgba(7,8,16,0.95)', borderTop: '1px solid var(--border)', padding: '2rem 1.5rem', marginTop: '3rem' }}>
+        <div style={{ maxWidth: 1200, margin: '0 auto', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '1rem' }}>
+          <span className="brand-gradient" style={{ fontWeight: 900, fontSize: '1.125rem' }}>Aura Trend</span>
+          <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap' }}>
+            <Link href="/" style={{ color: 'var(--text-muted)', textDecoration: 'none', fontSize: '0.875rem' }}>Home</Link>
+            <Link href="/login" style={{ color: 'var(--text-muted)', textDecoration: 'none', fontSize: '0.875rem' }}>Sign In</Link>
+            <Link href="/signup" style={{ color: 'var(--text-muted)', textDecoration: 'none', fontSize: '0.875rem' }}>Sign Up</Link>
+          </div>
+          <span style={{ color: 'var(--text-muted)', fontSize: '0.8125rem' }}>© 2026 Aura Trend</span>
+        </div>
       </footer>
     </div>
   );

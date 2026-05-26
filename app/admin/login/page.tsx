@@ -5,10 +5,12 @@ import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { Eye, EyeOff, Lock, Mail, ShieldCheck, Sparkles } from 'lucide-react';
 
+// Only this email is allowed into the admin panel.
+const ADMIN_EMAIL = 'anuragbarua771@gmail.com';
+
 export default function AdminLoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [isSignUp, setIsSignUp] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [successMsg, setSuccessMsg] = useState('');
@@ -22,26 +24,18 @@ export default function AdminLoginPage() {
     setSuccessMsg('');
 
     try {
-      if (isSignUp) {
-        const { data, error } = await supabase.auth.signUp({ email, password });
-        if (error) { setError(error.message); return; }
-        if (data.session && data.user) {
-          await supabase.from('profiles').update({ plan: 'pro', forecasts_limit: 100 }).eq('id', data.user.id);
-          router.push('/dashboard');
-          router.refresh();
-        } else {
-          setSuccessMsg('Registration successful! Check your email to confirm your address.');
-          setIsSignUp(false);
-          setPassword('');
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) { setError(error.message); return; }
+      if (data.session && data.user) {
+        // Hard gate — only the owner can access this panel.
+        if (data.user.email?.toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
+          await supabase.auth.signOut();
+          setError('Access denied. This panel is restricted.');
+          return;
         }
-      } else {
-        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) { setError(error.message); return; }
-        if (data.session && data.user) {
-          await supabase.from('profiles').update({ plan: 'pro', forecasts_limit: 100 }).eq('id', data.user.id);
-          router.push('/dashboard');
-          router.refresh();
-        }
+        await supabase.from('profiles').update({ plan: 'studio', forecasts_limit: 9999 }).eq('id', data.user.id);
+        router.push('/dashboard');
+        router.refresh();
       }
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'An error occurred');
@@ -126,12 +120,10 @@ export default function AdminLoginPage() {
           }} />
 
           <h2 style={{ fontSize: '1.125rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '0.375rem' }}>
-            {isSignUp ? 'Create Admin Account' : 'Sign In to Dashboard'}
+            Sign In to Dashboard
           </h2>
           <p style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', marginBottom: '2rem' }}>
-            {isSignUp
-              ? 'Register a new administrator account.'
-              : 'Restricted access. Authorised personnel only.'}
+            Restricted access. Authorised personnel only.
           </p>
 
           <form onSubmit={handleAuth} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
@@ -169,7 +161,7 @@ export default function AdminLoginPage() {
                 <input
                   id="password"
                   type={showPassword ? 'text' : 'password'}
-                  autoComplete={isSignUp ? 'new-password' : 'current-password'}
+                  autoComplete="current-password"
                   required
                   value={password}
                   onChange={e => setPassword(e.target.value)}
@@ -221,31 +213,11 @@ export default function AdminLoginPage() {
             >
               {loading ? (
                 <><span className="spinner" /> Processing…</>
-              ) : isSignUp ? (
-                <><ShieldCheck size={18} /> Create Admin Account</>
               ) : (
                 <><Lock size={18} /> Authorize Access</>
               )}
             </button>
           </form>
-
-          {/* Toggle sign-up / login */}
-          <div style={{ marginTop: '1.75rem', textAlign: 'center', borderTop: '1px solid var(--border)', paddingTop: '1.5rem' }}>
-            <button
-              onClick={() => { setIsSignUp(!isSignUp); setError(''); setSuccessMsg(''); }}
-              style={{
-                background: 'none', border: 'none', cursor: 'pointer',
-                fontSize: '0.8125rem', color: 'var(--text-muted)',
-                transition: 'color 0.15s', fontFamily: 'inherit',
-              }}
-              onMouseEnter={e => (e.currentTarget.style.color = 'var(--brand)')}
-              onMouseLeave={e => (e.currentTarget.style.color = 'var(--text-muted)')}
-            >
-              {isSignUp
-                ? 'Already have an admin account? Sign in →'
-                : 'Need an admin account? Register one →'}
-            </button>
-          </div>
         </div>
 
         {/* Footer note */}
