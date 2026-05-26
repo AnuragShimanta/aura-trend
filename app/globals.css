@@ -190,13 +190,14 @@ body {
 
 /* ── Navigation ──────────────────────────────────────────── */
 .glass-header {
-  background: var(--nav-bg) !important;
+  background: rgba(7, 8, 16, 0.85) !important;
   backdrop-filter: blur(24px) saturate(180%) !important;
   -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
-  border-bottom: 1px solid var(--border) !important;
+  border-bottom: 1px solid rgba(255,255,255,0.08) !important;
   position: sticky !important;
   top: 0 !important;
   z-index: 999 !important;
+  box-shadow: 0 1px 40px rgba(0,0,0,0.4) !important;
 }
 
 /* ── Buttons ─────────────────────────────────────────────── */
