@@ -4,7 +4,6 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { TrendingUp, Plus, History, Settings, LogOut, ChevronRight, Trash2, Eye, AlertCircle, Sparkles, User, Building2 } from 'lucide-react';
-import { ThemeToggle } from '@/components/ThemeToggle';
 
 interface Profile {
   full_name: string;
@@ -26,6 +25,7 @@ interface Forecast {
   forecast_results?: { overall_confidence: number; dominant_color: string; hero_silhouette: string }[];
 }
 
+const PLAN_LIMITS: Record<string, number> = { free: 1, pro: 3, studio: 999 };
 const SEASONS = ['Summer 2026', 'Fall 2026', 'Winter 2026', 'Spring 2027', 'Summer 2027', 'Fall 2027', 'Winter 2027'];
 const REGIONS = ['Bangladesh', 'India', 'Pakistan', 'Global'];
 const SEGMENTS = [{ v: 'mass-market', l: 'Mass-Market' }, { v: 'premium', l: 'Premium' }, { v: 'luxury', l: 'Luxury' }];
@@ -309,9 +309,9 @@ function SettingsTab({ profile, forecasts }: { profile: Profile; forecasts: Fore
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div>
             <div style={{ fontWeight: 600, color: 'var(--text-primary)', fontSize: '0.9375rem' }}>Theme</div>
-            <div style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)', marginTop: '0.2rem' }}>Toggle between light and dark mode</div>
+            <div style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)', marginTop: '0.2rem' }}>Aurora dark theme — always on.</div>
           </div>
-          <ThemeToggle showLabel />
+          <span style={{ fontSize: '0.8125rem', color: 'var(--brand)', fontWeight: 600, background: 'var(--brand-alpha-10)', padding: '0.35rem 0.875rem', borderRadius: '9999px', border: '1px solid var(--brand-alpha-20)' }}>🌌 Aurora Dark</span>
         </div>
       </div>
 
@@ -416,22 +416,23 @@ export default function DashboardPage() {
     <div style={{ minHeight: '100vh', background: 'var(--bg-surface)' }}>
       {/* Header */}
       <header className="glass-header">
-        <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 1.5rem', height: '4rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-            <TrendingUp size={22} color="var(--brand)" />
-            <span className="brand-gradient" style={{ fontWeight: 800, fontSize: '1.125rem' }}>Aura Trend</span>
-            <span style={{ color: 'var(--border)' }}>|</span>
-            <span style={{ color: 'var(--text-secondary)', fontWeight: 500 }}>Dashboard</span>
+        <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 1.5rem', height: '4.5rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.875rem' }}>
+            <div style={{ width: 34, height: 34, borderRadius: '0.625rem', background: 'linear-gradient(135deg,var(--brand),var(--accent))', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <TrendingUp size={18} color="#fff" />
+            </div>
+            <span className="brand-gradient" style={{ fontWeight: 900, fontSize: '1.25rem', letterSpacing: '-0.02em' }}>Aura Trend</span>
+            <span style={{ color: 'var(--border)', fontSize: '1.25rem', lineHeight: 1 }}>|</span>
+            <span style={{ color: 'var(--text-muted)', fontWeight: 500, fontSize: '0.9rem' }}>Dashboard</span>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-            <ThemeToggle showLabel />
-            <span style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+            <span style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', background: 'var(--bg-muted)', padding: '0.375rem 0.875rem', borderRadius: '9999px', border: '1px solid var(--border)' }}>
               {profile?.full_name || profile?.email}
             </span>
             <button
               onClick={async () => { await supabase.auth.signOut(); router.push('/'); }}
               className="btn btn-ghost btn-sm"
-              style={{ display: 'flex', alignItems: 'center', gap: '0.375rem' }}
+              style={{ display: 'flex', alignItems: 'center', gap: '0.375rem', color: 'var(--text-muted)' }}
             >
               <LogOut size={15} /> Sign Out
             </button>

@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { ArrowLeft, Download, TrendingUp, FileText } from 'lucide-react';
-import { ThemeToggle } from '@/components/ThemeToggle';
+
 
 interface ForecastData {
   metadata: { season: string; region: string; segment: string; overall_confidence: number; generated_at: string };
@@ -127,7 +127,7 @@ export default function ForecastReportPage({ params }: { params: Promise<{ id: s
               <span style={{ fontWeight: 700, fontSize: '0.9375rem', color: 'var(--text-primary)' }}>{data.metadata.season} · {data.metadata.region}</span>
               <span style={{ fontSize: '0.75rem', background: 'var(--brand-alpha-15)', color: 'var(--brand)', padding: '0.15rem 0.625rem', borderRadius: 9999, fontWeight: 600, textTransform: 'capitalize' }}>{data.metadata.segment}</span>
             </div>
-            <ThemeToggle showLabel />
+
           </div>
           {plan !== 'free' && (
             <div style={{ display: 'flex', gap: '0.5rem' }} className="hide-on-print">

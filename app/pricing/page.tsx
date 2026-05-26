@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Check } from 'lucide-react';
-import { ThemeToggle } from '@/components/ThemeToggle';
+
 
 const PLANS = [
   {
@@ -47,7 +47,7 @@ export default function PricingPage() {
       <nav style={{ background: 'var(--bg-base)', borderBottom: '1px solid var(--border)', padding: '0 1.5rem', height: '4rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <Link href="/" className="brand-gradient" style={{ fontWeight: 800, fontSize: '1.25rem', textDecoration: 'none' }}>Aura Trend</Link>
         <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
-            <ThemeToggle showLabel />
+
             <Link href="/login" style={{ color: 'var(--brand)', fontWeight: 600, textDecoration: 'none', padding: '0.5rem 1rem', fontSize: '0.9rem' }}>Log In</Link>
             <Link href="/signup" className="btn btn-primary btn-sm">Get Started</Link>
           </div>

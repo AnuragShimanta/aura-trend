@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { Eye, EyeOff, TrendingUp, Check } from 'lucide-react';
-import { ThemeToggle } from '@/components/ThemeToggle';
+
 
 const FEATURES = [
   'AI-powered trend forecasting',
@@ -53,7 +53,7 @@ export default function LoginPage() {
         full_name: data.user.user_metadata?.full_name || '',
         company_name: data.user.user_metadata?.company_name || '',
         plan: 'free',
-        forecasts_limit: 2,
+        forecasts_limit: 1,
         forecasts_used_this_month: 0,
       }, { onConflict: 'id', ignoreDuplicates: true });
     }
@@ -109,10 +109,7 @@ export default function LoginPage() {
 
       {/* ── RIGHT PANEL ─── */}
       <div className="auth-panel" style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem', position: 'relative' }}>
-        {/* Theme toggle top-right */}
-        <div style={{ position: 'absolute', top: '1.25rem', right: '1.25rem' }}>
-          <ThemeToggle showLabel />
-        </div>
+
 
         <div style={{ width: '100%', maxWidth: 400 }}>
           {/* Mobile logo */}
@@ -196,7 +193,7 @@ export default function LoginPage() {
           {/* Quick help box */}
           <div className="alert-info" style={{ fontSize: '0.8125rem' }}>
             <div style={{ fontWeight: 700, marginBottom: '0.5rem' }}>🆕 New here?</div>
-            <div style={{ marginBottom: '0.5rem' }}>Sign up takes 30 seconds and your first 2 forecasts are <strong>free</strong>.</div>
+            <div style={{ marginBottom: '0.5rem' }}>Sign up free and get your first forecast instantly. Just <strong>৳129</strong> per extra forecast.</div>
             <Link
               href="/signup"
               className="btn btn-primary btn-sm"

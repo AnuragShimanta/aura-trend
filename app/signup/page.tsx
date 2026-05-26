@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { Eye, EyeOff, TrendingUp, CheckCircle } from 'lucide-react';
-import { ThemeToggle } from '@/components/ThemeToggle';
+
 
 function PasswordStrength({ password }: { password: string }) {
   const checks = [
@@ -136,8 +136,7 @@ export default function SignupPage() {
       {/* ── RIGHT PANEL ────────────────────────────────── */}
       <div className="auth-panel" style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem', overflowY: 'auto', position: 'relative' }}>
         <div style={{ width: '100%', maxWidth: 420 }}>
-          {/* Theme toggle */}
-          <div style={{ position: 'absolute', top: '1.25rem', right: '1.25rem' }}><ThemeToggle showLabel /></div>
+
           <h1 style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '0.375rem' }}>Create Account</h1>
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.9375rem', marginBottom: '1.75rem' }}>
             Already have an account? <Link href="/login" style={{ color: 'var(--brand)', fontWeight: 600, textDecoration: 'none' }}>Sign in</Link>

@@ -1,214 +1,339 @@
 'use client';
 import Link from 'next/link';
-import { useState, useEffect } from 'react';
-import { Sparkles, Target, Zap, TrendingUp, Shield, Globe, ChevronRight, Check, Menu, X } from 'lucide-react';
-import { ThemeToggle } from '@/components/ThemeToggle';
+import { useEffect, useRef, useState } from 'react';
+import { Sparkles, Target, Zap, TrendingUp, Shield, Globe, ChevronRight, Check, Menu, X, ArrowRight, Star } from 'lucide-react';
+
+/* ── Scroll reveal hook ── */
+function useReveal() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setVisible(true); obs.disconnect(); } }, { threshold: 0.15 });
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+  return { ref, visible };
+}
+
+function Reveal({ children, delay = 0, className = '' }: { children: React.ReactNode; delay?: number; className?: string }) {
+  const { ref, visible } = useReveal();
+  return (
+    <div ref={ref} className={className} style={{ opacity: visible ? 1 : 0, transform: visible ? 'translateY(0)' : 'translateY(36px)', transition: `opacity 0.75s ${delay}ms cubic-bezier(.4,0,.2,1), transform 0.75s ${delay}ms cubic-bezier(.4,0,.2,1)` }}>
+      {children}
+    </div>
+  );
+}
 
 const FEATURES = [
-  { icon: Sparkles, title: 'AI-Powered Insights', desc: 'Accurate trend predictions powered by Gemini AI, trained on global runway data and social signals.', c: '#1e40af', bg: 'rgba(30, 64, 175, 0.12)' },
-  { icon: Target, title: 'Region-Specific', desc: 'Forecasts tailored to Bangladesh, India, and Pakistan — local context, festivals, and price points.', c: '#0d9488', bg: 'rgba(13, 148, 136, 0.12)' },
-  { icon: Zap, title: 'Instant Reports', desc: 'Colors, silhouettes, materials, pricing strategy and demand forecasts generated in seconds.', c: '#ea580c', bg: 'rgba(234, 88, 12, 0.12)' },
-  { icon: TrendingUp, title: 'Demand Forecasting', desc: 'Monthly unit forecasts with revenue potential so you order the right inventory before the season.', c: '#7c3aed', bg: 'rgba(124, 58, 237, 0.12)' },
-  { icon: Shield, title: 'Risk Assessment', desc: 'Every forecast includes risk analysis and mitigation strategies so you go to market confidently.', c: '#db2777', bg: 'rgba(219, 39, 119, 0.12)' },
-  { icon: Globe, title: 'Market Intelligence', desc: 'Competitor analysis, cultural event calendars, economic data, and price benchmarks baked in.', c: '#059669', bg: 'rgba(5, 150, 105, 0.12)' },
+  { icon: Sparkles, title: 'Gemini AI Engine', desc: 'Powered by Gemini 2.5 Flash — the most advanced reasoning model for fashion intelligence.', color: '#8AB4F8', glow: 'rgba(138,180,248,0.15)' },
+  { icon: Target, title: 'Region-Specific', desc: 'Forecasts built for Bangladesh, India & Pakistan — local festivals, pricing & cultural context baked in.', color: '#C084FC', glow: 'rgba(192,132,252,0.15)' },
+  { icon: Zap, title: 'Instant Reports', desc: 'Full trend reports in under 60 seconds — colors, silhouettes, materials, pricing & demand.', color: '#4ECDC4', glow: 'rgba(78,205,196,0.15)' },
+  { icon: TrendingUp, title: 'Demand Forecasting', desc: 'Monthly unit projections with revenue potential so you order right before the season hits.', color: '#FBBF24', glow: 'rgba(251,191,36,0.15)' },
+  { icon: Shield, title: 'Risk Intelligence', desc: 'Every forecast includes probability-scored risks and data-backed mitigation strategies.', color: '#F472B6', glow: 'rgba(244,114,182,0.15)' },
+  { icon: Globe, title: 'Multi-Source Data', desc: 'Aggregates WGSN, Pantone, Vogue, Reddit & social signals into one coherent forecast.', color: '#34D399', glow: 'rgba(52,211,153,0.15)' },
 ];
 
 const PLANS = [
-  { name: 'Free', price: '৳0', period: '/month', highlight: false, features: ['2 forecasts/month','Basic trend report','Color & silhouette data','Email support'], cta: 'Get Started Free', href: '/signup' },
-  { name: 'Pro', price: '৳299', period: '/month', highlight: true, badge: '⭐ Most Popular', features: ['10 forecasts/month','Full detailed reports','PDF export','Priority support','Saved history','Demand forecasting'], cta: 'Upgrade to Pro', href: '/signup?plan=pro' },
-  { name: 'Studio', price: '৳699', period: '/month', highlight: false, features: ['Unlimited forecasts','Team access (5 users)','Competitor analysis','Custom reports','API access','Phone support'], cta: 'Contact Sales', href: 'mailto:sales@auratrend.ai' },
+  {
+    name: 'Free', price: '৳0', period: '/month', badge: null,
+    features: ['1 forecast per month', 'Full AI trend report', 'Color & silhouette data', 'Email support'],
+    cta: 'Start Free', href: '/signup', style: 'default',
+  },
+  {
+    name: 'Pro', price: '৳299', period: '/month', badge: 'Most Popular',
+    features: ['3 forecasts per month', 'Full detailed reports', 'PDF export', 'Priority support', 'Forecast history', 'Demand & risk analysis'],
+    cta: 'Upgrade to Pro', href: '/signup?plan=pro', style: 'featured',
+  },
+  {
+    name: 'Studio', price: '৳699', period: '/month', badge: 'Best Value',
+    features: ['Unlimited forecasts', 'Team access (5 users)', 'Multi-source trend intel', 'Custom reports', 'API access', 'Dedicated support'],
+    cta: 'Get Studio', href: '/signup?plan=studio', style: 'gold',
+  },
+  {
+    name: 'Pay Per Use', price: '৳129', period: '/forecast', badge: 'Flexible',
+    features: ['No subscription needed', 'Pay only when you need', 'Full report included', 'Valid for 30 days'],
+    cta: 'Buy a Forecast', href: '/signup?plan=ppu', style: 'default',
+  },
 ];
 
 const STATS = [
-  { label: 'Trend Forecasts Generated', value: '12,000+' },
-  { label: 'Designer Brands Served', value: '850+' },
-  { label: 'Forecast Accuracy', value: '92%' },
-  { label: 'Markets Covered', value: '4' },
+  { value: '12,000+', label: 'Forecasts Generated' },
+  { value: '850+', label: 'Designer Brands' },
+  { value: '92%', label: 'Forecast Accuracy' },
+  { value: '৳129', label: 'Per Forecast' },
+];
+
+const STEPS = [
+  { n: '01', title: 'Set Parameters', desc: 'Choose season, region, segment, age group & occasion in seconds.' },
+  { n: '02', title: 'AI Analyzes', desc: 'Our 6-agent pipeline enriches context, pulls live data, calls Gemini.' },
+  { n: '03', title: 'Get Your Report', desc: 'Receive colors, silhouettes, pricing strategy, demand & risk analysis.' },
 ];
 
 export default function LandingPage() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-
   useEffect(() => {
-    const h = () => setScrolled(window.scrollY > 20);
+    const h = () => setScrolled(window.scrollY > 30);
     window.addEventListener('scroll', h);
     return () => window.removeEventListener('scroll', h);
   }, []);
 
+  const navStyle: React.CSSProperties = {
+    position: 'sticky', top: 0, zIndex: 100,
+    background: scrolled ? 'rgba(7,8,16,0.85)' : 'transparent',
+    backdropFilter: scrolled ? 'blur(24px) saturate(180%)' : 'none',
+    borderBottom: scrolled ? '1px solid rgba(255,255,255,0.07)' : '1px solid transparent',
+    transition: 'all 0.3s ease',
+  };
+
   return (
-    <div>
-      {/* ── NAV ─── */}
-      <nav style={{
-        position: 'sticky', top: 0, zIndex: 100,
-        background: scrolled ? 'var(--nav-bg)' : 'transparent',
-        backdropFilter: scrolled ? 'blur(12px)' : 'none',
-        borderBottom: scrolled ? '1px solid var(--border)' : '1px solid transparent',
-        transition: 'all 0.25s',
-      }}>
-        <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 1.5rem', height: '4rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <span className="brand-gradient" style={{ fontSize: '1.375rem', fontWeight: 800 }}>Aura Trend</span>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '2rem' }} className="hide-mobile">
-            {['Features','Pricing'].map(l => (
-              <a key={l} href={`#${l.toLowerCase()}`} style={{ color: 'var(--text-secondary)', fontWeight: 500, textDecoration: 'none', fontSize: '0.9rem', transition: 'color 0.15s' }}
+    <div style={{ position: 'relative', zIndex: 1 }}>
+
+      {/* ── NAV ── */}
+      <nav style={navStyle}>
+        <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 1.5rem', height: '4.5rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <span className="brand-gradient" style={{ fontSize: '1.5rem', fontWeight: 900, letterSpacing: '-0.02em' }}>Aura Trend</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '2.5rem' }} className="hide-mobile">
+            {['Features', 'Pricing'].map(l => (
+              <a key={l} href={`#${l.toLowerCase()}`} style={{ color: 'var(--text-secondary)', fontWeight: 500, textDecoration: 'none', fontSize: '0.9375rem', transition: 'color 0.15s' }}
                 onMouseEnter={e => (e.currentTarget.style.color = 'var(--text-primary)')}
                 onMouseLeave={e => (e.currentTarget.style.color = 'var(--text-secondary)')}>{l}</a>
             ))}
           </div>
-          <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-            <ThemeToggle />
-            <Link href="/login" style={{ color: 'var(--brand)', fontWeight: 600, textDecoration: 'none', fontSize: '0.9rem', padding: '0.5rem 1rem' }}>Log In</Link>
-            <Link href="/signup" className="btn btn-primary">Get Started Free</Link>
-            <button onClick={() => setMenuOpen(!menuOpen)} style={{ display: 'none', border: 'none', background: 'none', cursor: 'pointer', color: 'var(--text-primary)', padding: '0.25rem' }} className="show-mobile">
+          <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
+            <Link href="/login" style={{ color: 'var(--text-secondary)', fontWeight: 600, textDecoration: 'none', fontSize: '0.9rem', padding: '0.5rem 1rem', transition: 'color .15s' }}
+              onMouseEnter={e => (e.currentTarget.style.color = 'var(--brand)')}
+              onMouseLeave={e => (e.currentTarget.style.color = 'var(--text-secondary)')}>Sign In</Link>
+            <Link href="/signup" className="btn btn-primary" style={{ padding: '0.625rem 1.375rem' }}>Get Started <ArrowRight size={15} /></Link>
+            <button onClick={() => setMenuOpen(!menuOpen)} className="show-mobile" style={{ border: 'none', background: 'none', cursor: 'pointer', color: 'var(--text-primary)', padding: '0.25rem' }}>
               {menuOpen ? <X size={22} /> : <Menu size={22} />}
             </button>
           </div>
         </div>
       </nav>
 
-      {/* ── HERO ─── */}
-      <section style={{ background: 'linear-gradient(135deg, #1e40af 0%, #0d9488 100%)', padding: '6rem 1.5rem 5rem', textAlign: 'center', position: 'relative', overflow: 'hidden' }}>
-        <div style={{ position: 'absolute', top: -80, right: -80, width: 320, height: 320, borderRadius: '50%', background: 'rgba(255,255,255,0.05)' }} />
-        <div style={{ position: 'absolute', bottom: -60, left: -60, width: 240, height: 240, borderRadius: '50%', background: 'rgba(255,255,255,0.06)' }} />
-        <div style={{ position: 'relative', maxWidth: 800, margin: '0 auto' }}>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(255,255,255,0.15)', backdropFilter: 'blur(8px)', padding: '0.375rem 1rem', borderRadius: '9999px', color: '#fff', fontSize: '0.8125rem', fontWeight: 600, marginBottom: '1.5rem', border: '1px solid rgba(255,255,255,0.2)' }}>
-            <Sparkles size={14} /> AI-Powered Fashion Intelligence
-          </span>
-          <h1 style={{ fontSize: 'clamp(2rem,5vw,3.5rem)', fontWeight: 800, color: '#fff', lineHeight: 1.15, marginBottom: '1.25rem' }}>
-            Predict Fashion Trends<br /><span style={{ opacity: 0.9 }}>Before the Season Hits</span>
+      {/* ── HERO ── */}
+      <section style={{ minHeight: '95vh', display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: '8rem 1.5rem 6rem', position: 'relative' }}>
+        {/* Centered glow */}
+        <div aria-hidden="true" style={{ position: 'absolute', top: '30%', left: '50%', transform: 'translate(-50%,-50%)', width: 700, height: 700, borderRadius: '50%', background: 'radial-gradient(circle, rgba(138,180,248,0.12) 0%, rgba(192,132,252,0.08) 40%, transparent 70%)', filter: 'blur(60px)', pointerEvents: 'none' }} />
+
+        <div style={{ position: 'relative', maxWidth: 860, margin: '0 auto' }}>
+          <div className="animate-fade-up" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(138,180,248,0.1)', backdropFilter: 'blur(8px)', padding: '0.5rem 1.25rem', borderRadius: '9999px', color: 'var(--brand)', fontSize: '0.8125rem', fontWeight: 600, marginBottom: '2rem', border: '1px solid rgba(138,180,248,0.2)' }}>
+            <Sparkles size={14} /> AI-Powered Fashion Intelligence · Gemini 2.5 Flash
+          </div>
+
+          <h1 className="animate-fade-up delay-100" style={{ fontSize: 'clamp(2.75rem, 7vw, 5.5rem)', fontWeight: 900, lineHeight: 1.08, letterSpacing: '-0.03em', marginBottom: '1.75rem', color: 'var(--text-primary)' }}>
+            Predict Fashion Trends<br />
+            <span className="brand-gradient">Before the Season Hits</span>
           </h1>
-          <p style={{ fontSize: '1.125rem', color: 'rgba(255,255,255,0.85)', maxWidth: 560, margin: '0 auto 2.5rem', lineHeight: 1.7 }}>
-            Know what will sell before you produce. Save time, reduce risk, and maximize profit with AI forecasts tailored to South Asian markets.
+
+          <p className="animate-fade-up delay-200" style={{ fontSize: 'clamp(1.0625rem, 2.5vw, 1.25rem)', color: 'var(--text-secondary)', maxWidth: 600, margin: '0 auto 3rem', lineHeight: 1.75 }}>
+            Know what will sell before you produce. Save time, reduce risk, and maximize profit with AI forecasts tailored to South Asian markets — from <strong style={{ color: 'var(--text-primary)' }}>৳129 per forecast</strong>.
           </p>
-          <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
-            <Link href="/signup" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', background: '#fff', color: '#1e40af', padding: '0.875rem 2rem', borderRadius: '0.625rem', fontWeight: 700, fontSize: '1rem', textDecoration: 'none', boxShadow: '0 4px 16px rgba(0,0,0,0.15)', transition: 'transform 0.15s, box-shadow 0.15s' }}
-              onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 8px 24px rgba(0,0,0,0.2)'; }}
-              onMouseLeave={e => { e.currentTarget.style.transform = ''; e.currentTarget.style.boxShadow = '0 4px 16px rgba(0,0,0,0.15)'; }}>
-              Start Free <ChevronRight size={18} />
+
+          <div className="animate-fade-up delay-300" style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap', marginBottom: '4rem' }}>
+            <Link href="/signup" className="btn btn-primary btn-lg" style={{ gap: '0.75rem' }}>
+              Start Free Today <ArrowRight size={18} />
             </Link>
-            <Link href="/login" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(255,255,255,0.15)', color: '#fff', padding: '0.875rem 2rem', borderRadius: '0.625rem', fontWeight: 600, fontSize: '1rem', textDecoration: 'none', border: '1px solid rgba(255,255,255,0.3)', backdropFilter: 'blur(4px)' }}>
-              Sign In
+            <Link href="/signup?plan=ppu" className="btn btn-outline btn-lg">
+              Buy 1 Forecast · ৳129
             </Link>
+          </div>
+
+          {/* Stats row */}
+          <div className="animate-fade-up delay-400" style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: '1px', maxWidth: 700, margin: '0 auto', background: 'var(--border)', borderRadius: '1rem', overflow: 'hidden', border: '1px solid var(--border)' }}>
+            {STATS.map(s => (
+              <div key={s.label} style={{ background: 'rgba(18,20,31,0.8)', backdropFilter: 'blur(12px)', padding: '1.25rem 0.75rem', textAlign: 'center' }}>
+                <div className="brand-gradient" style={{ fontSize: '1.625rem', fontWeight: 800, lineHeight: 1 }}>{s.value}</div>
+                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.375rem', fontWeight: 500 }}>{s.label}</div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* ── STATS ─── */}
-      <section style={{ background: 'var(--bg-surface)', borderBottom: '1px solid var(--border)', padding: '2rem 1.5rem' }}>
-        <div style={{ maxWidth: 1280, margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(160px,1fr))', gap: '1.5rem', textAlign: 'center' }}>
-          {STATS.map(s => (
-            <div key={s.label}>
-              <div className="brand-gradient" style={{ fontSize: '1.875rem', fontWeight: 800 }}>{s.value}</div>
-              <div style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)', fontWeight: 500, marginTop: '0.25rem' }}>{s.label}</div>
+      {/* ── FEATURES ── */}
+      <section id="features" style={{ padding: '7rem 1.5rem', position: 'relative' }}>
+        <div style={{ maxWidth: 1200, margin: '0 auto' }}>
+          <Reveal>
+            <div style={{ textAlign: 'center', marginBottom: '4rem' }}>
+              <div style={{ display: 'inline-block', background: 'var(--accent-alpha-10)', border: '1px solid var(--accent-alpha-20)', color: 'var(--accent)', fontSize: '0.75rem', fontWeight: 700, padding: '0.375rem 1rem', borderRadius: '9999px', marginBottom: '1.25rem', letterSpacing: '0.08em', textTransform: 'uppercase' }}>Features</div>
+              <h2 style={{ fontSize: 'clamp(2rem,4vw,3rem)', fontWeight: 800, color: 'var(--text-primary)', letterSpacing: '-0.02em', marginBottom: '0.875rem' }}>
+                Everything you need to<br /><span className="brand-gradient">forecast with confidence</span>
+              </h2>
+              <p style={{ color: 'var(--text-secondary)', fontSize: '1.0625rem', maxWidth: 520, margin: '0 auto', lineHeight: 1.7 }}>A complete AI intelligence platform built for the South Asian fashion industry.</p>
             </div>
-          ))}
-        </div>
-      </section>
+          </Reveal>
 
-      {/* ── FEATURES ─── */}
-      <section id="features" style={{ padding: '5rem 1.5rem', background: 'var(--bg-base)' }}>
-        <div style={{ maxWidth: 1280, margin: '0 auto' }}>
-          <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
-            <h2 style={{ fontSize: '2rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '0.75rem' }}>Everything you need to forecast trends</h2>
-            <p style={{ fontSize: '1.0625rem', color: 'var(--text-secondary)', maxWidth: 500, margin: '0 auto' }}>A complete AI-powered intelligence platform built for the South Asian fashion industry.</p>
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(280px,1fr))', gap: '1.5rem' }}>
-            {FEATURES.map(f => (
-              <div key={f.title} className="card" style={{ padding: '1.75rem', transition: 'all 0.2s', cursor: 'default' }}
-                onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-3px)'; e.currentTarget.style.boxShadow = 'var(--shadow-md)'; }}
-                onMouseLeave={e => { e.currentTarget.style.transform = ''; e.currentTarget.style.boxShadow = ''; }}>
-                <div style={{ width: 44, height: 44, borderRadius: '0.625rem', background: f.bg, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1rem' }}>
-                  <f.icon size={22} color={f.c} />
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(320px,1fr))', gap: '1.25rem' }}>
+            {FEATURES.map((f, i) => (
+              <Reveal key={f.title} delay={i * 80}>
+                <div className="card" style={{ padding: '2rem', height: '100%', cursor: 'default' }}>
+                  <div style={{ width: 52, height: 52, borderRadius: '0.875rem', background: f.glow, border: `1px solid ${f.color}30`, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1.25rem', boxShadow: `0 0 24px ${f.glow}` }}>
+                    <f.icon size={24} color={f.color} />
+                  </div>
+                  <h3 style={{ fontSize: '1.0625rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '0.625rem' }}>{f.title}</h3>
+                  <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', lineHeight: 1.75 }}>{f.desc}</p>
                 </div>
-                <h3 style={{ fontSize: '1.0625rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '0.5rem' }}>{f.title}</h3>
-                <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', lineHeight: 1.7 }}>{f.desc}</p>
-              </div>
+              </Reveal>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ── HOW IT WORKS ─── */}
-      <section style={{ background: 'var(--bg-surface)', padding: '5rem 1.5rem' }}>
-        <div style={{ maxWidth: 900, margin: '0 auto', textAlign: 'center' }}>
-          <h2 style={{ fontSize: '2rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '0.75rem' }}>How it works</h2>
-          <p style={{ color: 'var(--text-secondary)', marginBottom: '3rem' }}>Three simple steps from parameters to profit-ready forecast.</p>
+      {/* ── HOW IT WORKS ── */}
+      <section style={{ padding: '7rem 1.5rem', position: 'relative' }}>
+        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, transparent, rgba(138,180,248,0.03) 50%, transparent)', pointerEvents: 'none' }} />
+        <div style={{ maxWidth: 900, margin: '0 auto', textAlign: 'center', position: 'relative' }}>
+          <Reveal>
+            <div style={{ display: 'inline-block', background: 'var(--brand-alpha-10)', border: '1px solid var(--brand-alpha-20)', color: 'var(--brand)', fontSize: '0.75rem', fontWeight: 700, padding: '0.375rem 1rem', borderRadius: '9999px', marginBottom: '1.25rem', letterSpacing: '0.08em', textTransform: 'uppercase' }}>How It Works</div>
+            <h2 style={{ fontSize: 'clamp(2rem,4vw,3rem)', fontWeight: 800, color: 'var(--text-primary)', letterSpacing: '-0.02em', marginBottom: '0.875rem' }}>
+              From parameters to<br /><span className="brand-gradient">profit-ready forecast</span>
+            </h2>
+            <p style={{ color: 'var(--text-secondary)', marginBottom: '4rem', fontSize: '1.0625rem' }}>Three steps. Under 60 seconds.</p>
+          </Reveal>
+
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))', gap: '2rem' }}>
-            {[
-              { step: '01', title: 'Set Parameters', desc: 'Choose season, region, segment, age group, and occasion.' },
-              { step: '02', title: 'AI Generates Forecast', desc: 'Our 6-agent pipeline enriches context and calls Gemini AI.' },
-              { step: '03', title: 'Get Actionable Report', desc: 'Receive colors, silhouettes, pricing, demand, and risks.' },
-            ].map(s => (
-              <div key={s.step}>
-                <div className="brand-gradient" style={{ fontSize: '3rem', fontWeight: 800, lineHeight: 1, marginBottom: '0.75rem', opacity: 0.25 }}>{s.step}</div>
-                <h3 style={{ fontSize: '1.0625rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '0.5rem' }}>{s.title}</h3>
-                <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', lineHeight: 1.7 }}>{s.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── PRICING ─── */}
-      <section id="pricing" style={{ padding: '5rem 1.5rem', background: 'var(--bg-base)' }}>
-        <div style={{ maxWidth: 1100, margin: '0 auto' }}>
-          <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
-            <h2 style={{ fontSize: '2rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '0.75rem' }}>Simple, Transparent Pricing</h2>
-            <p style={{ color: 'var(--text-secondary)' }}>Choose the plan that fits your needs. No lock-in contracts.</p>
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(280px,1fr))', gap: '1.5rem' }}>
-            {PLANS.map(p => (
-              <div key={p.name} style={{
-                background: p.highlight ? 'linear-gradient(135deg,#1e40af,#1d4ed8)' : 'var(--bg-card)',
-                color: p.highlight ? '#fff' : 'var(--text-primary)',
-                borderRadius: '1rem', padding: '2rem',
-                border: p.highlight ? 'none' : '1px solid var(--border)',
-                boxShadow: p.highlight ? '0 20px 40px rgba(30,64,175,0.35)' : 'var(--shadow-sm)',
-                position: 'relative', transform: p.highlight ? 'scale(1.03)' : undefined,
-                transition: 'background 0.25s',
-              }}>
-                {p.badge && <span style={{ position: 'absolute', top: -12, left: '50%', transform: 'translateX(-50%)', background: '#ea580c', color: '#fff', fontSize: '0.75rem', fontWeight: 700, padding: '0.25rem 1rem', borderRadius: 9999 }}>{p.badge}</span>}
-                <div style={{ marginBottom: '1.5rem' }}>
-                  <div style={{ fontSize: '0.875rem', fontWeight: 700, opacity: 0.7, marginBottom: '0.25rem' }}>{p.name}</div>
-                  <div style={{ fontSize: '2.5rem', fontWeight: 800 }}>{p.price}<span style={{ fontSize: '1rem', fontWeight: 500, opacity: 0.7 }}>{p.period}</span></div>
+            {STEPS.map((s, i) => (
+              <Reveal key={s.n} delay={i * 120}>
+                <div style={{ position: 'relative', padding: '2.5rem 1.5rem', background: 'var(--bg-card-glass)', backdropFilter: 'blur(20px)', border: '1px solid var(--border)', borderRadius: '1.5rem', transition: 'all 0.35s ease' }}
+                  onMouseEnter={e => { (e.currentTarget as HTMLDivElement).style.borderColor = 'var(--border-bright)'; (e.currentTarget as HTMLDivElement).style.transform = 'translateY(-6px)'; }}
+                  onMouseLeave={e => { (e.currentTarget as HTMLDivElement).style.borderColor = 'var(--border)'; (e.currentTarget as HTMLDivElement).style.transform = ''; }}>
+                  <div className="brand-gradient" style={{ fontSize: '4rem', fontWeight: 900, lineHeight: 1, marginBottom: '1rem', opacity: 0.2 }}>{s.n}</div>
+                  <h3 style={{ fontSize: '1.125rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '0.625rem' }}>{s.title}</h3>
+                  <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', lineHeight: 1.7 }}>{s.desc}</p>
                 </div>
-                <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 2rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-                  {p.features.map(f => (
-                    <li key={f} style={{ display: 'flex', alignItems: 'center', gap: '0.625rem', fontSize: '0.875rem' }}>
-                      <Check size={16} color={p.highlight ? '#86efac' : 'var(--success)'} style={{ flexShrink: 0 }} />{f}
-                    </li>
-                  ))}
-                </ul>
-                <Link href={p.href} style={{ display: 'block', textAlign: 'center', padding: '0.75rem', borderRadius: '0.625rem', fontWeight: 700, textDecoration: 'none', background: p.highlight ? '#fff' : 'var(--brand)', color: p.highlight ? '#1e40af' : '#fff', transition: 'opacity 0.15s' }}
-                  onMouseEnter={e => (e.currentTarget.style.opacity = '0.9')}
-                  onMouseLeave={e => (e.currentTarget.style.opacity = '1')}>
-                  {p.cta}
-                </Link>
-              </div>
+              </Reveal>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ── CTA ─── */}
-      <section style={{ background: 'linear-gradient(135deg,#1e40af 0%,#0d9488 100%)', padding: '4rem 1.5rem', textAlign: 'center' }}>
-        <h2 style={{ fontSize: '2rem', fontWeight: 800, color: '#fff', marginBottom: '0.75rem' }}>Ready to predict the future of fashion?</h2>
-        <p style={{ color: 'rgba(255,255,255,0.8)', marginBottom: '2rem', fontSize: '1.0625rem' }}>Join 850+ designers already using Aura Trend to stay ahead of the curve.</p>
-        <Link href="/signup" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', background: '#fff', color: '#1e40af', padding: '0.875rem 2.25rem', borderRadius: '0.625rem', fontWeight: 700, fontSize: '1rem', textDecoration: 'none' }}>
-          Start Your Free Forecast <ChevronRight size={18} />
-        </Link>
+      {/* ── PRICING ── */}
+      <section id="pricing" style={{ padding: '7rem 1.5rem', position: 'relative' }}>
+        <div style={{ maxWidth: 1200, margin: '0 auto' }}>
+          <Reveal>
+            <div style={{ textAlign: 'center', marginBottom: '4rem' }}>
+              <div style={{ display: 'inline-block', background: 'rgba(251,191,36,0.1)', border: '1px solid rgba(251,191,36,0.2)', color: 'var(--accent-gold)', fontSize: '0.75rem', fontWeight: 700, padding: '0.375rem 1rem', borderRadius: '9999px', marginBottom: '1.25rem', letterSpacing: '0.08em', textTransform: 'uppercase' }}>Pricing</div>
+              <h2 style={{ fontSize: 'clamp(2rem,4vw,3rem)', fontWeight: 800, color: 'var(--text-primary)', letterSpacing: '-0.02em', marginBottom: '0.875rem' }}>
+                Simple, transparent pricing.<br /><span className="brand-gradient">No hidden fees.</span>
+              </h2>
+              <p style={{ color: 'var(--text-secondary)', fontSize: '1.0625rem' }}>Start free, scale as you grow. Or just pay per forecast.</p>
+            </div>
+          </Reveal>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))', gap: '1.25rem', alignItems: 'start' }}>
+            {PLANS.map((p, i) => {
+              const isFeatured = p.style === 'featured';
+              const isGold = p.style === 'gold';
+              return (
+                <Reveal key={p.name} delay={i * 90}>
+                  <div style={{
+                    position: 'relative', padding: '2rem',
+                    borderRadius: '1.5rem',
+                    background: isFeatured
+                      ? 'linear-gradient(160deg, rgba(138,180,248,0.15) 0%, rgba(192,132,252,0.12) 100%)'
+                      : isGold
+                      ? 'linear-gradient(160deg, rgba(251,191,36,0.1) 0%, rgba(245,158,11,0.08) 100%)'
+                      : 'var(--bg-card-glass)',
+                    backdropFilter: 'blur(24px)',
+                    border: isFeatured
+                      ? '1px solid rgba(138,180,248,0.3)'
+                      : isGold
+                      ? '1px solid rgba(251,191,36,0.3)'
+                      : '1px solid var(--border)',
+                    boxShadow: isFeatured
+                      ? '0 20px 60px rgba(138,180,248,0.15), 0 0 0 1px rgba(138,180,248,0.1)'
+                      : isGold
+                      ? '0 20px 60px rgba(251,191,36,0.1)'
+                      : 'var(--shadow-sm)',
+                    transform: isFeatured ? 'scale(1.03)' : 'scale(1)',
+                    transition: 'all 0.35s ease',
+                  }}
+                    onMouseEnter={e => { (e.currentTarget as HTMLDivElement).style.transform = isFeatured ? 'scale(1.05)' : 'translateY(-4px)'; }}
+                    onMouseLeave={e => { (e.currentTarget as HTMLDivElement).style.transform = isFeatured ? 'scale(1.03)' : ''; }}>
+
+                    {p.badge && (
+                      <div style={{
+                        position: 'absolute', top: -12, left: '50%', transform: 'translateX(-50%)',
+                        background: isFeatured ? 'linear-gradient(135deg,var(--brand),var(--accent))' : isGold ? 'linear-gradient(135deg,#FBBF24,#F59E0B)' : 'var(--bg-muted)',
+                        color: isGold ? '#0a0a0a' : '#fff',
+                        fontSize: '0.7rem', fontWeight: 800, padding: '0.3rem 1rem',
+                        borderRadius: 9999, letterSpacing: '0.08em', textTransform: 'uppercase', whiteSpace: 'nowrap',
+                        boxShadow: isFeatured ? '0 4px 16px rgba(138,180,248,0.4)' : '',
+                        display: 'flex', alignItems: 'center', gap: '0.3rem',
+                      }}>
+                        {isFeatured && <Star size={10} fill="currentColor" />} {p.badge}
+                      </div>
+                    )}
+
+                    <div style={{ marginBottom: '1.5rem' }}>
+                      <div style={{ fontSize: '0.8125rem', fontWeight: 700, color: 'var(--text-muted)', marginBottom: '0.5rem', textTransform: 'uppercase', letterSpacing: '0.08em' }}>{p.name}</div>
+                      <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.25rem' }}>
+                        <span style={{ fontSize: '2.75rem', fontWeight: 900, color: isGold ? 'var(--accent-gold)' : isFeatured ? 'var(--brand)' : 'var(--text-primary)', letterSpacing: '-0.03em' }}>{p.price}</span>
+                        <span style={{ color: 'var(--text-muted)', fontSize: '0.875rem', fontWeight: 500 }}>{p.period}</span>
+                      </div>
+                    </div>
+
+                    <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 2rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                      {p.features.map(f => (
+                        <li key={f} style={{ display: 'flex', alignItems: 'center', gap: '0.625rem', fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
+                          <div style={{ width: 18, height: 18, borderRadius: '50%', background: isFeatured ? 'var(--brand-alpha-20)' : isGold ? 'rgba(251,191,36,0.15)' : 'var(--bg-muted)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                            <Check size={11} color={isGold ? 'var(--accent-gold)' : isFeatured ? 'var(--brand)' : 'var(--success)'} strokeWidth={3} />
+                          </div>
+                          {f}
+                        </li>
+                      ))}
+                    </ul>
+
+                    <Link href={p.href} className={`btn btn-full ${isFeatured ? 'btn-primary' : isGold ? 'btn-gold' : 'btn-outline'}`}
+                      style={{ justifyContent: 'center', gap: '0.5rem' }}>
+                      {p.cta} <ChevronRight size={16} />
+                    </Link>
+                  </div>
+                </Reveal>
+              );
+            })}
+          </div>
+        </div>
       </section>
 
-      {/* ── FOOTER ─── */}
-      <footer style={{ background: 'var(--bg-surface)', borderTop: '1px solid var(--border)', padding: '2rem 1.5rem' }}>
-        <div style={{ maxWidth: 1280, margin: '0 auto', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '1rem' }}>
-          <span className="brand-gradient" style={{ fontWeight: 800, fontSize: '1.125rem' }}>Aura Trend</span>
-          <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap' }}>
-            {['Privacy Policy','Terms of Service','Contact'].map(l => (
-              <a key={l} href="#" style={{ color: 'var(--text-secondary)', textDecoration: 'none', fontSize: '0.875rem' }}>{l}</a>
+      {/* ── CTA ── */}
+      <section style={{ padding: '7rem 1.5rem', textAlign: 'center', position: 'relative' }}>
+        <div aria-hidden="true" style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%,-50%)', width: 800, height: 400, background: 'radial-gradient(ellipse, rgba(138,180,248,0.1) 0%, rgba(192,132,252,0.07) 40%, transparent 70%)', filter: 'blur(60px)', pointerEvents: 'none' }} />
+        <Reveal>
+          <div style={{ position: 'relative', maxWidth: 700, margin: '0 auto' }}>
+            <h2 style={{ fontSize: 'clamp(2rem,4vw,3.25rem)', fontWeight: 900, color: 'var(--text-primary)', letterSpacing: '-0.02em', marginBottom: '1rem', lineHeight: 1.15 }}>
+              Ready to predict the<br /><span className="brand-gradient">future of fashion?</span>
+            </h2>
+            <p style={{ color: 'var(--text-secondary)', marginBottom: '2.5rem', fontSize: '1.125rem', lineHeight: 1.7 }}>
+              Join 850+ designers & brands already using Aura Trend.<br />Your first forecast is on us.
+            </p>
+            <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
+              <Link href="/signup" className="btn btn-primary btn-lg">Start Free Today <ArrowRight size={18} /></Link>
+              <Link href="/signup?plan=ppu" className="btn btn-outline btn-lg">Try for ৳129</Link>
+            </div>
+          </div>
+        </Reveal>
+      </section>
+
+      {/* ── FOOTER ── */}
+      <footer style={{ background: 'rgba(7,8,16,0.95)', borderTop: '1px solid var(--border)', padding: '2.5rem 1.5rem' }}>
+        <div style={{ maxWidth: 1280, margin: '0 auto', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '1.25rem' }}>
+          <div>
+            <span className="brand-gradient" style={{ fontWeight: 900, fontSize: '1.25rem', display: 'block', marginBottom: '0.25rem' }}>Aura Trend</span>
+            <span style={{ color: 'var(--text-muted)', fontSize: '0.8125rem' }}>AI Fashion Intelligence for South Asia</span>
+          </div>
+          <div style={{ display: 'flex', gap: '2rem', flexWrap: 'wrap' }}>
+            {['Privacy Policy', 'Terms of Service', 'Contact'].map(l => (
+              <a key={l} href="#" style={{ color: 'var(--text-muted)', textDecoration: 'none', fontSize: '0.875rem', transition: 'color .15s' }}
+                onMouseEnter={e => (e.currentTarget.style.color = 'var(--text-secondary)')}
+                onMouseLeave={e => (e.currentTarget.style.color = 'var(--text-muted)')}>{l}</a>
             ))}
           </div>
-          <span style={{ color: 'var(--text-muted)', fontSize: '0.875rem' }}>© 2026 Aura Trend. All rights reserved.</span>
+          <span style={{ color: 'var(--text-muted)', fontSize: '0.8125rem' }}>© 2026 Aura Trend</span>
         </div>
       </footer>
     </div>
