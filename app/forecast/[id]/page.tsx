@@ -110,37 +110,263 @@ export default function ForecastReportPage({ params }: { params: Promise<{ id: s
   };
 
   const downloadPDF = async () => {
+    if (!data) return;
     setDownloadingPdf(true);
     try {
-      // Dynamically import so it doesn't break SSR
       const html2pdf = (await import('html2pdf.js')).default;
-      const element = document.getElementById('report-content');
-      if (!element) {
-        console.error('Report content element not found');
-        return;
-      }
-      
-      const opt = {
-        margin:       [0.4, 0.4, 0.8, 0.4] as [number, number, number, number], // Leave room at bottom for watermark
-        filename:     `AuraTrend-Forecast-${id}.pdf`,
-        image:        { type: 'jpeg' as const, quality: 0.98 },
-        html2canvas:  { scale: 2, useCORS: true, logging: false, backgroundColor: '#070810' },
-        jsPDF:        { unit: 'in' as const, format: 'letter' as const, orientation: 'portrait' as const },
-        pagebreak:    { mode: ['avoid-all', 'css', 'legacy'] }
+
+      const generatedAt = new Date(data.metadata.generated_at).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+      const confidence = Math.round(data.metadata.overall_confidence * 100);
+
+      const colorSwatches = data.colors.map(c => `
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+          <div style="width:40px;height:40px;border-radius:8px;background:${c.hex};border:1px solid #e5e7eb;flex-shrink:0;"></div>
+          <div>
+            <div style="font-weight:700;font-size:13px;color:#1a1a2e;">${c.name} <span style="color:#6b7280;font-weight:400;font-size:11px;">${c.hex}</span></div>
+            <div style="font-size:11px;color:#6b7280;">${c.description}</div>
+          </div>
+          <div style="margin-left:auto;font-size:11px;font-weight:600;color:#4f46e5;background:#eef2ff;padding:2px 8px;border-radius:999px;white-space:nowrap;">${Math.round(c.confidence*100)}% confidence</div>
+        </div>`).join('');
+
+      const silhouetteRows = data.silhouettes.map(s => `
+        <div style="border:1px solid #e5e7eb;border-radius:10px;padding:14px;margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;">
+            <div style="font-weight:700;font-size:14px;color:#1a1a2e;">#${s.rank} ${s.name}</div>
+            <span style="font-size:10px;font-weight:600;padding:2px 8px;border-radius:999px;background:${s.manufacturing_difficulty==='easy'?'#dcfce7':s.manufacturing_difficulty==='medium'?'#fef9c3':'#fee2e2'};color:${s.manufacturing_difficulty==='easy'?'#16a34a':s.manufacturing_difficulty==='medium'?'#ca8a04':'#dc2626'}">${s.manufacturing_difficulty}</span>
+          </div>
+          <div style="font-size:12px;color:#6b7280;margin-bottom:6px;">${s.description}</div>
+          <div style="font-size:12px;color:#374151;background:#f9fafb;padding:8px;border-radius:6px;margin-bottom:8px;">💡 ${s.why_will_sell}</div>
+          <div style="display:flex;gap:16px;">
+            <span style="font-size:11px;color:#4f46e5;font-weight:600;">${s.estimated_units_monthly.toLocaleString()} units/mo</span>
+            <span style="font-size:11px;color:#6b7280;">Price: ${s.price_point}</span>
+          </div>
+        </div>`).join('');
+
+      const materialRows = data.materials.map(m => `
+        <div style="border:1px solid #e5e7eb;border-radius:10px;padding:14px;margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+            <div>
+              <div style="font-weight:700;font-size:14px;color:#1a1a2e;">${m.name}</div>
+              <div style="font-size:12px;color:#6b7280;margin-top:4px;">${m.why_trending}</div>
+            </div>
+            <div style="text-align:right;flex-shrink:0;margin-left:12px;">
+              <div style="font-weight:700;font-size:14px;color:#059669;">৳${m.cost_per_meter}/m</div>
+              <div style="font-size:11px;color:#6b7280;">${m.profit_margin_percent}% margin</div>
+            </div>
+          </div>
+          ${m.bangladesh_availability ? '<div style="font-size:11px;color:#16a34a;font-weight:600;margin-top:6px;">✓ Available in Bangladesh</div>' : '<div style="font-size:11px;color:#dc2626;font-weight:600;margin-top:6px;">⚠ Import required</div>'}
+        </div>`).join('');
+
+      const riskRows = data.risks.map(r => `
+        <div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:12px;">
+          <div style="width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;flex-shrink:0;background:${r.probability_percent>50?'#fee2e2':r.probability_percent>25?'#fef9c3':'#dcfce7'};color:${r.probability_percent>50?'#dc2626':r.probability_percent>25?'#ca8a04':'#16a34a'}">${r.probability_percent}%</div>
+          <div>
+            <div style="font-weight:700;font-size:13px;color:#1a1a2e;">${r.risk}</div>
+            <div style="font-size:12px;color:#6b7280;margin-top:3px;">Mitigation: ${r.mitigation}</div>
+          </div>
+        </div>`).join('');
+
+      const oppRows = data.opportunities.map(o => `
+        <div style="border:1px solid #bbf7d0;border-radius:10px;padding:14px;background:#f0fdf4;margin-bottom:10px;">
+          <div style="font-weight:700;font-size:14px;color:#15803d;margin-bottom:4px;">${o.opportunity}</div>
+          <div style="font-size:12px;color:#374151;margin-bottom:6px;">${o.how_to_capitalize}</div>
+          <div style="font-size:12px;font-weight:700;color:#15803d;">Revenue Impact: ${o.revenue_impact}</div>
+        </div>`).join('');
+
+      const recItems = data.recommendations.map((r,i) => `
+        <div style="display:flex;gap:10px;margin-bottom:10px;">
+          <div style="width:22px;height:22px;border-radius:50%;background:#4f46e5;color:white;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${i+1}</div>
+          <div style="font-size:13px;color:#374151;line-height:1.6;">${r}</div>
+        </div>`).join('');
+
+      const confBar = (v: number, color = '#4f46e5') => {
+        const pct = Math.round(v * 100);
+        return `<div style="display:flex;align-items:center;gap:8px;margin-top:6px;">
+          <div style="flex:1;height:6px;background:#e5e7eb;border-radius:999px;overflow:hidden;">
+            <div style="width:${pct}%;height:100%;background:${color};border-radius:999px;"></div>
+          </div>
+          <span style="font-size:11px;font-weight:700;color:${color};">${pct}%</span>
+        </div>`;
       };
-      
-      await (html2pdf().set(opt).from(element).toPdf().get('pdf').then((pdf: any) => {
+
+      const watermarkRow = `
+        <div style="position:fixed;bottom:0;left:0;right:0;height:36px;background:#f8f9ff;border-top:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between;padding:0 32px;font-size:10px;color:#9ca3af;">
+          <span>🌟 Generated by <strong style="color:#4f46e5;">Aura Trend</strong> AI Fashion Forecaster &nbsp;|&nbsp; auratrend.vercel.app</span>
+          <span style="font-size:10px;color:#9ca3af;">CONFIDENTIAL — For internal use only</span>
+        </div>`;
+
+      const html = `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8"/>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: #ffffff; color: #1a1a2e; }
+  .page { padding: 40px 48px 60px; max-width: 780px; margin: 0 auto; }
+  h1 { font-size: 28px; font-weight: 900; color: #4f46e5; letter-spacing: -0.5px; }
+  h2 { font-size: 16px; font-weight: 800; color: #1a1a2e; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 2px solid #e5e7eb; display: flex; align-items: center; gap: 8px; }
+  .section { margin-bottom: 28px; break-inside: avoid; }
+  .badge { display:inline-block; padding:3px 10px; border-radius:999px; font-size:11px; font-weight:700; }
+  .badge-blue { background:#eef2ff; color:#4f46e5; }
+  .badge-green { background:#dcfce7; color:#16a34a; }
+  .stat-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-top: 16px; }
+  .stat-box { border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px; text-align: center; }
+  .stat-box .value { font-size: 18px; font-weight: 800; color: #4f46e5; }
+  .stat-box .label { font-size: 11px; color: #9ca3af; margin-top: 3px; }
+  .header-meta { color: #6b7280; font-size: 12px; margin-top: 4px; }
+  .cover { padding: 60px 48px 40px; border-bottom: 3px solid #4f46e5; margin-bottom: 32px; }
+  @media print {
+    .page { padding: 32px 40px 70px; }
+    @page { margin: 0.5in 0.5in 0.8in; size: A4; }
+    body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- COVER -->
+  <div class="cover">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+      <div>
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:#4f46e5;margin-bottom:8px;">✦ Aura Trend AI Intelligence Report</div>
+        <h1>${data.theme.name}</h1>
+        <div style="font-size:18px;font-weight:600;color:#374151;margin-top:8px;">${data.metadata.season} · ${data.metadata.region}</div>
+        <div class="header-meta" style="margin-top:12px;">Generated ${generatedAt} &nbsp;|&nbsp; Segment: <strong>${data.metadata.segment}</strong> &nbsp;|&nbsp; Confidence: <strong style="color:#4f46e5">${confidence}%</strong></div>
+      </div>
+      <div style="text-align:center;background:linear-gradient(135deg,#4f46e5,#7c3aed);border-radius:16px;padding:20px 24px;color:white;min-width:100px;">
+        <div style="font-size:36px;font-weight:900;">${confidence}%</div>
+        <div style="font-size:11px;font-weight:600;opacity:0.85;margin-top:4px;">AI Confidence</div>
+      </div>
+    </div>
+    <div style="margin-top:20px;padding:16px;background:#f8f9ff;border-radius:12px;border-left:4px solid #4f46e5;">
+      <div style="font-size:13px;color:#374151;line-height:1.7;">${data.theme.description}</div>
+    </div>
+    <div style="margin-top:14px;font-size:12px;color:#6b7280;font-style:italic;">${data.overall_strategy}</div>
+    
+    <!-- Key Metrics -->
+    <div class="stat-grid" style="margin-top:20px;">
+      <div class="stat-box"><div class="value">${(data.demand.estimated_units_monthly/1000).toFixed(0)}K</div><div class="label">Units/Month</div></div>
+      <div class="stat-box"><div class="value">৳${(data.demand.revenue_potential/1000000).toFixed(1)}M</div><div class="label">Revenue Potential</div></div>
+      <div class="stat-box"><div class="value">${data.demand.total_season_units.toLocaleString()}</div><div class="label">Season Total</div></div>
+      <div class="stat-box"><div class="value">${Math.round(data.demand.repeat_purchase_rate*100)}%</div><div class="label">Repeat Purchase</div></div>
+    </div>
+  </div>
+
+  <!-- COLOR PALETTE -->
+  <div class="section">
+    <h2>🎨 Color Palette</h2>
+    ${colorSwatches}
+  </div>
+
+  <!-- SILHOUETTES -->
+  <div class="section">
+    <h2>👗 Recommended Silhouettes</h2>
+    ${silhouetteRows}
+  </div>
+
+  <!-- MATERIALS -->
+  <div class="section">
+    <h2>🧵 Materials & Fabrics</h2>
+    ${materialRows}
+  </div>
+
+  <!-- PRICING -->
+  <div class="section">
+    <h2>💰 Pricing Strategy</h2>
+    <div style="border:1px solid #e5e7eb;border-radius:10px;padding:16px;">
+      <div style="display:flex;gap:24px;flex-wrap:wrap;">
+        <div>
+          <div style="font-size:28px;font-weight:900;color:#4f46e5;">৳${data.pricing.recommended_retail.toLocaleString()}</div>
+          <div style="font-size:12px;color:#6b7280;">Recommended Retail Price</div>
+        </div>
+        <div>
+          <div style="font-size:18px;font-weight:700;color:#059669;">৳${data.pricing.seasonal_variation.peak_price.toLocaleString()}</div>
+          <div style="font-size:12px;color:#6b7280;">Peak Season (${data.pricing.seasonal_variation.peak_months.join(', ')})</div>
+        </div>
+        <div>
+          <div style="font-size:18px;font-weight:700;color:#ca8a04;">৳${data.pricing.seasonal_variation.off_season_price.toLocaleString()}</div>
+          <div style="font-size:12px;color:#6b7280;">Off-Season</div>
+        </div>
+      </div>
+      <div style="margin-top:12px;font-size:12px;color:#374151;">${data.pricing.why_this_price}</div>
+      <div style="margin-top:8px;font-size:11px;color:#6b7280;">Positioning: <strong>${data.pricing.market_positioning}</strong> &nbsp;|&nbsp; Sustainability Premium: <strong>৳${data.pricing.sustainability_premium}</strong></div>
+      ${confBar(data.pricing.confidence, '#4f46e5')}
+    </div>
+  </div>
+
+  <!-- RISKS -->
+  <div class="section">
+    <h2>⚠️ Risks & Mitigations</h2>
+    ${riskRows}
+  </div>
+
+  <!-- OPPORTUNITIES -->
+  <div class="section">
+    <h2>💡 Opportunities</h2>
+    ${oppRows}
+  </div>
+
+  <!-- RECOMMENDATIONS -->
+  <div class="section">
+    <h2>✅ Strategic Recommendations</h2>
+    ${recItems}
+  </div>
+
+  <!-- DESIGN DETAILS -->
+  <div class="section">
+    <h2>🎯 Design Details</h2>
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;">
+      <div style="border:1px solid #e5e7eb;border-radius:8px;padding:12px;"><div style="font-size:11px;color:#9ca3af;font-weight:600;">Primary Print</div><div style="font-weight:700;color:#1a1a2e;margin-top:3px;">${data.design_details.primary_print}</div></div>
+      <div style="border:1px solid #e5e7eb;border-radius:8px;padding:12px;"><div style="font-size:11px;color:#9ca3af;font-weight:600;">Embroidery Trend</div><div style="font-weight:700;color:#1a1a2e;margin-top:3px;">${data.design_details.embroidery_trend}</div></div>
+      <div style="border:1px solid #e5e7eb;border-radius:8px;padding:12px;"><div style="font-size:11px;color:#9ca3af;font-weight:600;">Embellishment</div><div style="font-weight:700;color:#1a1a2e;margin-top:3px;">${data.design_details.embellishment_level}</div></div>
+      <div style="border:1px solid #e5e7eb;border-radius:8px;padding:12px;"><div style="font-size:11px;color:#9ca3af;font-weight:600;">Cost Impact</div><div style="font-weight:700;color:#dc2626;margin-top:3px;">+${data.design_details.cost_impact_percent}%</div></div>
+    </div>
+    ${data.design_details.cultural_elements?.length > 0 ? `<div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;">${data.design_details.cultural_elements.map(e=>`<span style="background:#eef2ff;color:#4f46e5;padding:3px 12px;border-radius:999px;font-size:12px;font-weight:600;">${e}</span>`).join('')}</div>` : ''}
+  </div>
+
+</div>
+${watermarkRow}
+</body>
+</html>`;
+
+      const container = document.createElement('div');
+      container.style.cssText = 'position:fixed;left:-9999px;top:0;width:780px;background:white;';
+      container.innerHTML = html;
+      document.body.appendChild(container);
+
+      const opt = {
+        margin:      [0, 0, 0.5, 0] as [number, number, number, number],
+        filename:    `AuraTrend-${data.metadata.season.replace(/\s+/g,'-')}-Report.pdf`,
+        image:       { type: 'jpeg' as const, quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true, logging: false, backgroundColor: '#ffffff', width: 780 },
+        jsPDF:       { unit: 'in' as const, format: 'a4' as const, orientation: 'portrait' as const },
+        pagebreak:   { mode: ['avoid-all', 'css', 'legacy'] }
+      };
+
+      await (html2pdf().set(opt).from(container).toPdf().get('pdf').then((pdf: any) => {
         const totalPages = pdf.internal.getNumberOfPages();
+        const pageW = pdf.internal.pageSize.getWidth();
+        const pageH = pdf.internal.pageSize.getHeight();
         for (let i = 1; i <= totalPages; i++) {
           pdf.setPage(i);
-          pdf.setFontSize(10);
-          pdf.setTextColor(150);
-          // Left watermark
-          pdf.text('Generated by Aura Trend Fashion Forecaster', 0.4, pdf.internal.pageSize.getHeight() - 0.4);
-          // Right page number
-          pdf.text(`Page ${i} of ${totalPages}`, pdf.internal.pageSize.getWidth() - 1.0, pdf.internal.pageSize.getHeight() - 0.4);
+          // Watermark background strip
+          pdf.setFillColor(248, 249, 255);
+          pdf.rect(0, pageH - 0.45, pageW, 0.45, 'F');
+          // Top border line
+          pdf.setDrawColor(229, 231, 235);
+          pdf.line(0.3, pageH - 0.45, pageW - 0.3, pageH - 0.45);
+          // Left: branding
+          pdf.setFontSize(8.5);
+          pdf.setTextColor(156, 163, 175);
+          pdf.text('✦ Generated by Aura Trend AI Fashion Forecaster  |  auratrend.vercel.app  |  CONFIDENTIAL', 0.35, pageH - 0.2);
+          // Right: page number
+          pdf.setFontSize(8.5);
+          pdf.text(`Page ${i} of ${totalPages}`, pageW - 0.35, pageH - 0.2, { align: 'right' });
         }
       }) as any).save();
+
+      document.body.removeChild(container);
     } catch (err) {
       console.error('Failed to generate PDF', err);
     } finally {
