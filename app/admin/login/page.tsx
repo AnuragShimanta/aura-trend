@@ -16,6 +16,7 @@ export default function AdminLoginPage() {
   const [successMsg, setSuccessMsg] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [resetMode, setResetMode] = useState(false);
+  const [magicLinkMode, setMagicLinkMode] = useState(false);
   const [isSettingNewPassword, setIsSettingNewPassword] = useState(false);
   const router = useRouter();
 
@@ -50,6 +51,20 @@ export default function AdminLoginPage() {
         router.push('/dashboard');
         router.refresh();
       }, 1500);
+      return;
+    }
+
+    if (magicLinkMode) {
+      const { error } = await supabase.auth.signInWithOtp({
+        email: ADMIN_EMAIL,
+        options: {
+          emailRedirectTo: `${window.location.origin}/auth/callback?next=/dashboard`,
+        },
+      });
+      setLoading(false);
+      if (error) { setError(error.message); return; }
+      setSuccessMsg('Magic link sent to ' + ADMIN_EMAIL + '. Click the link to instantly login.');
+      setMagicLinkMode(false);
       return;
     }
 
@@ -186,10 +201,10 @@ export default function AdminLoginPage() {
           }} />
 
           <h2 style={{ fontSize: '1.125rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '0.375rem' }}>
-            {isSettingNewPassword ? 'Set New Password' : resetMode ? 'Reset Credentials' : 'Sign In to Dashboard'}
+            {isSettingNewPassword ? 'Set New Password' : resetMode ? 'Reset Credentials' : magicLinkMode ? 'Magic Link Login' : 'Sign In to Dashboard'}
           </h2>
           <p style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', marginBottom: '2rem' }}>
-            {isSettingNewPassword ? 'Enter a new password for the console.' : resetMode ? 'A recovery link will be sent to the owner address.' : 'Restricted access. Authorised personnel only.'}
+            {isSettingNewPassword ? 'Enter a new password for the console.' : resetMode ? 'A recovery link will be sent to the owner address.' : magicLinkMode ? 'Receive a secure login link via email.' : 'Restricted access. Authorised personnel only.'}
           </p>
 
           <form onSubmit={handleAuth} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
@@ -218,8 +233,8 @@ export default function AdminLoginPage() {
             </div>
             )}
 
-            {/* Password — hidden when requesting reset, but shown when setting new password */}
-            {(!resetMode || isSettingNewPassword) && (
+            {/* Password — hidden when requesting reset or magic link, but shown when setting new password */}
+            {(!resetMode && !magicLinkMode || isSettingNewPassword) && (
             <div>
               <label htmlFor="password" className="input-label">{isSettingNewPassword ? 'New Password' : 'Password'}</label>
               <div style={{ position: 'relative' }}>
@@ -282,28 +297,40 @@ export default function AdminLoginPage() {
               style={{ marginTop: '0.25rem' }}
             >
               {loading ? (
-                <><span className="spinner" /> {isSettingNewPassword ? 'Updating…' : resetMode ? 'Sending reset email…' : 'Processing…'}</>
+                <><span className="spinner" /> {isSettingNewPassword ? 'Updating…' : resetMode || magicLinkMode ? 'Sending email…' : 'Processing…'}</>
               ) : isSettingNewPassword ? (
                 <><Lock size={18} /> Update Password</>
               ) : resetMode ? (
                 <><Sparkles size={18} /> Send Password Reset Email</>
+              ) : magicLinkMode ? (
+                <><Sparkles size={18} /> Send Magic Link</>
               ) : (
                 <><Lock size={18} /> Authorize Access</>
               )}
             </button>
           </form>
 
-          {/* Forgot password toggle */}
+          {/* Forgot password / Magic link toggle */}
           {!isSettingNewPassword && (
-          <div style={{ marginTop: '1.5rem', textAlign: 'center', borderTop: '1px solid var(--border)', paddingTop: '1.25rem' }}>
+          <div style={{ marginTop: '1.5rem', textAlign: 'center', borderTop: '1px solid var(--border)', paddingTop: '1.25rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
             <button
-              onClick={() => { setResetMode(!resetMode); setError(''); setSuccessMsg(''); }}
+              onClick={() => { setMagicLinkMode(!magicLinkMode); setResetMode(false); setError(''); setSuccessMsg(''); }}
               style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '0.8125rem', color: 'var(--text-muted)', transition: 'color 0.15s', fontFamily: 'inherit' }}
               onMouseEnter={e => (e.currentTarget.style.color = 'var(--brand)')}
               onMouseLeave={e => (e.currentTarget.style.color = 'var(--text-muted)')}
             >
-              {resetMode ? '← Back to sign in' : 'Forgot password? Reset via email →'}
+              {magicLinkMode ? '← Back to password sign in' : 'No password? Send a Magic Link ✨'}
             </button>
+            {!magicLinkMode && (
+              <button
+                onClick={() => { setResetMode(!resetMode); setMagicLinkMode(false); setError(''); setSuccessMsg(''); }}
+                style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '0.8125rem', color: 'var(--text-muted)', transition: 'color 0.15s', fontFamily: 'inherit' }}
+                onMouseEnter={e => (e.currentTarget.style.color = 'var(--brand)')}
+                onMouseLeave={e => (e.currentTarget.style.color = 'var(--text-muted)')}
+              >
+                {resetMode ? '← Back to sign in' : 'Forgot password? Reset via email →'}
+              </button>
+            )}
           </div>
           )}
         </div>
