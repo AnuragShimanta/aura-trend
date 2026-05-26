@@ -73,6 +73,13 @@ export default function SignupPage() {
 
     if (authErr) { setError(authErr.message); return; }
 
+    const urlParams = new URLSearchParams(window.location.search);
+    const planParam = urlParams.get('plan');
+    let plan = 'free';
+    let limit = 2;
+    if (planParam === 'pro') { plan = 'pro'; limit = 5; }
+    else if (planParam === 'studio') { plan = 'studio'; limit = 9999; }
+
     if (data.session) {
       // Create profile row immediately (no email confirmation required)
       await supabase.from('profiles').upsert({
@@ -80,8 +87,8 @@ export default function SignupPage() {
         email: form.email,
         full_name: form.fullName,
         company_name: form.companyName,
-        plan: 'free',
-        forecasts_limit: 2,
+        plan: plan,
+        forecasts_limit: limit,
         forecasts_used_this_month: 0,
         total_forecasts_created: 0,
       }, { onConflict: 'id', ignoreDuplicates: false });
@@ -93,8 +100,8 @@ export default function SignupPage() {
         email: form.email,
         full_name: form.fullName,
         company_name: form.companyName,
-        plan: 'free',
-        forecasts_limit: 2,
+        plan: plan,
+        forecasts_limit: limit,
         forecasts_used_this_month: 0,
         total_forecasts_created: 0,
       }, { onConflict: 'id', ignoreDuplicates: false });
