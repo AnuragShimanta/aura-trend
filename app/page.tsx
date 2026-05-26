@@ -66,19 +66,14 @@ const STEPS = [
 
 export default function LandingPage() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  useEffect(() => {
-    const h = () => setScrolled(window.scrollY > 30);
-    window.addEventListener('scroll', h);
-    return () => window.removeEventListener('scroll', h);
-  }, []);
 
   const navStyle: React.CSSProperties = {
-    position: 'sticky', top: 0, zIndex: 100,
-    background: scrolled ? 'rgba(7,8,16,0.85)' : 'transparent',
-    backdropFilter: scrolled ? 'blur(24px) saturate(180%)' : 'none',
-    borderBottom: scrolled ? '1px solid rgba(255,255,255,0.07)' : '1px solid transparent',
-    transition: 'all 0.3s ease',
+    position: 'sticky', top: 0, zIndex: 999,
+    background: 'rgba(20, 8, 50, 0.45)',
+    backdropFilter: 'blur(28px) saturate(200%)',
+    WebkitBackdropFilter: 'blur(28px) saturate(200%)',
+    borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
+    boxShadow: 'inset 0 1px 0 0 rgba(255,255,255,0.12), inset 0 -1px 0 0 rgba(0,0,0,0.1), 0 8px 40px rgba(0,0,0,0.55), 0 0 0 0.5px rgba(190,100,255,0.1)',
   };
 
   return (
@@ -135,31 +130,7 @@ export default function LandingPage() {
             </Link>
           </div>
 
-          {/* Feature capsules */}
-          <div className="animate-fade-up delay-400" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.625rem', justifyContent: 'center', marginBottom: '2rem' }}>
-            {[
-              '🎨 Color Forecast',
-              '💗 Silhouette Trends',
-              '🏷️ Material Intelligence',
-              '📈 Demand Analysis',
-              '⚠️ Risk Scoring',
-              '🗺️ South Asia Focus',
-            ].map(tag => (
-              <span key={tag} style={{
-                display: 'inline-flex', alignItems: 'center',
-                background: 'rgba(138,180,248,0.08)',
-                border: '1px solid rgba(138,180,248,0.18)',
-                backdropFilter: 'blur(8px)',
-                color: 'var(--text-secondary)',
-                fontSize: '0.8125rem', fontWeight: 500,
-                padding: '0.4rem 0.875rem', borderRadius: '9999px',
-                transition: 'all 0.2s',
-              }}
-              onMouseEnter={e => { (e.currentTarget as HTMLSpanElement).style.background = 'rgba(138,180,248,0.15)'; (e.currentTarget as HTMLSpanElement).style.color = 'var(--brand)'; }}
-              onMouseLeave={e => { (e.currentTarget as HTMLSpanElement).style.background = 'rgba(138,180,248,0.08)'; (e.currentTarget as HTMLSpanElement).style.color = 'var(--text-secondary)'; }}
-              >{tag}</span>
-            ))}
-          </div>
+
         </div>
       </section>
 
@@ -179,7 +150,25 @@ export default function LandingPage() {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(320px,1fr))', gap: '1.25rem' }}>
             {FEATURES.map((f, i) => (
               <Reveal key={f.title} delay={i * 80}>
-                <div className="card" style={{ padding: '2rem', height: '100%', cursor: 'default' }}>
+                <div className="liquid-glass" style={{
+                  padding: '2rem', height: '100%', cursor: 'default',
+                  borderColor: `${f.color}22`,
+                  boxShadow: `inset 0 2px 0 0 rgba(255,255,255,0.18), inset 1px 0 0 0 rgba(255,255,255,0.07), inset 0 -1px 0 0 rgba(0,0,0,0.25), 0 8px 40px rgba(0,0,0,0.55), 0 0 0 0.5px ${f.color}20`,
+                }}
+                  onMouseEnter={e => {
+                    const el = e.currentTarget as HTMLDivElement;
+                    el.style.transform = 'translateY(-5px)';
+                    el.style.borderColor = `${f.color}55`;
+                    el.style.boxShadow = `inset 0 2px 0 0 rgba(255,255,255,0.22), inset 1px 0 0 0 rgba(255,255,255,0.1), inset 0 -1px 0 0 rgba(0,0,0,0.25), 0 16px 60px rgba(0,0,0,0.65), 0 0 0 0.5px ${f.color}40, 0 0 60px ${f.glow}`;
+                  }}
+                  onMouseLeave={e => {
+                    const el = e.currentTarget as HTMLDivElement;
+                    el.style.transform = '';
+                    el.style.borderColor = `${f.color}22`;
+                    el.style.boxShadow = `inset 0 2px 0 0 rgba(255,255,255,0.18), inset 1px 0 0 0 rgba(255,255,255,0.07), inset 0 -1px 0 0 rgba(0,0,0,0.25), 0 8px 40px rgba(0,0,0,0.55), 0 0 0 0.5px ${f.color}20`;
+                  }}>
+                  {/* Colored top shimmer */}
+                  <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 1, background: `linear-gradient(90deg, transparent, ${f.color}50, transparent)`, pointerEvents: 'none', zIndex: 2 }} />
                   <div style={{ width: 52, height: 52, borderRadius: '0.875rem', background: f.glow, border: `1px solid ${f.color}30`, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1.25rem', boxShadow: `0 0 24px ${f.glow}` }}>
                     <f.icon size={24} color={f.color} />
                   </div>
@@ -207,9 +196,10 @@ export default function LandingPage() {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))', gap: '2rem' }}>
             {STEPS.map((s, i) => (
               <Reveal key={s.n} delay={i * 120}>
-                <div style={{ position: 'relative', padding: '2.5rem 1.5rem', background: 'var(--bg-card-glass)', backdropFilter: 'blur(20px)', border: '1px solid var(--border)', borderRadius: '1.5rem', transition: 'all 0.35s ease' }}
-                  onMouseEnter={e => { (e.currentTarget as HTMLDivElement).style.borderColor = 'var(--border-bright)'; (e.currentTarget as HTMLDivElement).style.transform = 'translateY(-6px)'; }}
-                  onMouseLeave={e => { (e.currentTarget as HTMLDivElement).style.borderColor = 'var(--border)'; (e.currentTarget as HTMLDivElement).style.transform = ''; }}>
+                <div className="liquid-glass" style={{ padding: '2.5rem 1.5rem' }}
+                  onMouseEnter={e => { (e.currentTarget as HTMLDivElement).style.transform = 'translateY(-6px)'; }}
+                  onMouseLeave={e => { (e.currentTarget as HTMLDivElement).style.transform = ''; }}>
+                  <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 1, background: 'linear-gradient(90deg, transparent, rgba(190,100,255,0.5), transparent)', pointerEvents: 'none', zIndex: 2 }} />
                   <div className="brand-gradient" style={{ fontSize: '4rem', fontWeight: 900, lineHeight: 1, marginBottom: '1rem', opacity: 0.2 }}>{s.n}</div>
                   <h3 style={{ fontSize: '1.125rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '0.625rem' }}>{s.title}</h3>
                   <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', lineHeight: 1.7 }}>{s.desc}</p>
@@ -239,30 +229,42 @@ export default function LandingPage() {
               const isGold = p.style === 'gold';
               return (
                 <Reveal key={p.name} delay={i * 90} className="" style={{ height: '100%' }}>
-                  <div style={{
-                    position: 'relative', padding: '2rem',
+                  <div className="liquid-glass" style={{
+                    padding: '2rem',
                     borderRadius: '1.5rem', height: '100%',
-                    background: isFeatured
-                      ? 'linear-gradient(160deg, rgba(138,180,248,0.15) 0%, rgba(192,132,252,0.12) 100%)'
+                    borderColor: isFeatured
+                      ? 'rgba(138,180,248,0.28)'
                       : isGold
-                      ? 'linear-gradient(160deg, rgba(251,191,36,0.1) 0%, rgba(245,158,11,0.08) 100%)'
-                      : 'var(--bg-card-glass)',
-                    backdropFilter: 'blur(24px)',
-                    border: isFeatured
-                      ? '1px solid rgba(138,180,248,0.3)'
-                      : isGold
-                      ? '1px solid rgba(251,191,36,0.3)'
-                      : '1px solid var(--border)',
+                      ? 'rgba(251,191,36,0.28)'
+                      : 'rgba(255,255,255,0.1)',
                     boxShadow: isFeatured
-                      ? '0 20px 60px rgba(138,180,248,0.15), 0 0 0 1px rgba(138,180,248,0.1)'
+                      ? 'inset 0 2px 0 0 rgba(255,255,255,0.2), inset 1px 0 0 0 rgba(255,255,255,0.08), inset 0 -1px 0 0 rgba(0,0,0,0.25), 0 8px 40px rgba(0,0,0,0.55), 0 0 60px rgba(138,180,248,0.12), 0 0 0 0.5px rgba(138,180,248,0.2)'
                       : isGold
-                      ? '0 20px 60px rgba(251,191,36,0.1)'
-                      : 'var(--shadow-sm)',
-                    transition: 'all 0.35s ease',
+                      ? 'inset 0 2px 0 0 rgba(255,255,255,0.2), inset 1px 0 0 0 rgba(255,255,255,0.08), inset 0 -1px 0 0 rgba(0,0,0,0.25), 0 8px 40px rgba(0,0,0,0.55), 0 0 60px rgba(251,191,36,0.1), 0 0 0 0.5px rgba(251,191,36,0.2)'
+                      : 'inset 0 2px 0 0 rgba(255,255,255,0.18), inset 1px 0 0 0 rgba(255,255,255,0.07), inset 0 -1px 0 0 rgba(0,0,0,0.25), 0 8px 40px rgba(0,0,0,0.55), 0 0 0 0.5px rgba(190,100,255,0.12)',
                     display: 'flex', flexDirection: 'column',
                   }}
-                    onMouseEnter={e => { (e.currentTarget as HTMLDivElement).style.transform = 'translateY(-4px)'; }}
-                    onMouseLeave={e => { (e.currentTarget as HTMLDivElement).style.transform = ''; }}>
+                    onMouseEnter={e => {
+                      const el = e.currentTarget as HTMLDivElement;
+                      el.style.transform = 'translateY(-5px)';
+                      el.style.boxShadow = isFeatured
+                        ? 'inset 0 2px 0 0 rgba(255,255,255,0.25), inset 1px 0 0 0 rgba(255,255,255,0.1), inset 0 -1px 0 0 rgba(0,0,0,0.25), 0 20px 64px rgba(0,0,0,0.65), 0 0 80px rgba(138,180,248,0.2), 0 0 0 0.5px rgba(138,180,248,0.35)'
+                        : isGold
+                        ? 'inset 0 2px 0 0 rgba(255,255,255,0.25), inset 1px 0 0 0 rgba(255,255,255,0.1), inset 0 -1px 0 0 rgba(0,0,0,0.25), 0 20px 64px rgba(0,0,0,0.65), 0 0 80px rgba(251,191,36,0.15), 0 0 0 0.5px rgba(251,191,36,0.35)'
+                        : 'inset 0 2px 0 0 rgba(255,255,255,0.22), inset 1px 0 0 0 rgba(255,255,255,0.1), inset 0 -1px 0 0 rgba(0,0,0,0.25), 0 20px 64px rgba(0,0,0,0.65), 0 0 60px rgba(190,100,255,0.1), 0 0 0 0.5px rgba(190,100,255,0.2)';
+                    }}
+                    onMouseLeave={e => {
+                      const el = e.currentTarget as HTMLDivElement;
+                      el.style.transform = '';
+                      el.style.boxShadow = isFeatured
+                        ? 'inset 0 2px 0 0 rgba(255,255,255,0.2), inset 1px 0 0 0 rgba(255,255,255,0.08), inset 0 -1px 0 0 rgba(0,0,0,0.25), 0 8px 40px rgba(0,0,0,0.55), 0 0 60px rgba(138,180,248,0.12), 0 0 0 0.5px rgba(138,180,248,0.2)'
+                        : isGold
+                        ? 'inset 0 2px 0 0 rgba(255,255,255,0.2), inset 1px 0 0 0 rgba(255,255,255,0.08), inset 0 -1px 0 0 rgba(0,0,0,0.25), 0 8px 40px rgba(0,0,0,0.55), 0 0 60px rgba(251,191,36,0.1), 0 0 0 0.5px rgba(251,191,36,0.2)'
+                        : 'inset 0 2px 0 0 rgba(255,255,255,0.18), inset 1px 0 0 0 rgba(255,255,255,0.07), inset 0 -1px 0 0 rgba(0,0,0,0.25), 0 8px 40px rgba(0,0,0,0.55), 0 0 0 0.5px rgba(190,100,255,0.12)';
+                    }}>
+
+                    {/* Top shimmer line */}
+                    <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 1, background: isFeatured ? 'linear-gradient(90deg, transparent, rgba(138,180,248,0.5), transparent)' : isGold ? 'linear-gradient(90deg, transparent, rgba(251,191,36,0.5), transparent)' : 'linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent)', pointerEvents: 'none' }} />
 
                     {p.badge && (
                       <div style={{

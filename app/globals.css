@@ -6,11 +6,11 @@
 ═══════════════════════════════════════════════════════════ */
 
 :root {
-  --bg-base:        #070810;
-  --bg-surface:     #0d0e1a;
-  --bg-card:        #12141f;
-  --bg-input:       #0a0b14;
-  --bg-muted:       #1a1d2e;
+  --bg-base:        #06050f;
+  --bg-surface:     #0a0914;
+  --bg-card:        #100e1c;
+  --bg-input:       #09080f;
+  --bg-muted:       #181528;
   --border:         rgba(255,255,255,0.07);
   --border-bright:  rgba(138,180,248,0.25);
   --border-focus:   rgba(138,180,248,0.55);
@@ -32,11 +32,11 @@
   --warning:        #FBBF24;
   --error:          #F87171;
 
-  /* Aurora orb colors */
-  --orb-blue:   rgba(99,140,255,0.3);
-  --orb-purple: rgba(168,85,247,0.25);
-  --orb-teal:   rgba(45,212,191,0.2);
-  --orb-pink:   rgba(236,72,153,0.18);
+  /* Liquid Glass orb palette — deeper purple, magenta-pink, less teal */
+  --orb-blue:   rgba(70, 30, 220, 0.4);
+  --orb-purple: rgba(130, 10, 240, 0.48);
+  --orb-teal:   rgba(40, 180, 180, 0.1);
+  --orb-pink:   rgba(210, 40, 190, 0.35);
 
   --shadow-sm: 0 4px 24px rgba(0,0,0,0.5);
   --shadow-md: 0 8px 40px rgba(0,0,0,0.6);
@@ -87,7 +87,7 @@ body {
   overflow-x: hidden;
 }
 
-/* ── Aurora Animated Background ─────────────────────────── */
+/* ── Aurora Animated Background — visionOS organic blobs ─── */
 .aurora-bg {
   position: fixed;
   inset: 0;
@@ -95,55 +95,113 @@ body {
   overflow: hidden;
   pointer-events: none;
 }
+/* Layer 1: Large soft blob fills */
 .aurora-bg::before {
   content: '';
   position: absolute;
   width: 200%; height: 200%;
   top: -50%; left: -50%;
   background:
-    radial-gradient(ellipse 70% 50% at 20% 15%, var(--orb-blue) 0%, transparent 55%),
-    radial-gradient(ellipse 60% 45% at 80% 25%, var(--orb-purple) 0%, transparent 55%),
-    radial-gradient(ellipse 55% 65% at 55% 80%, var(--orb-teal) 0%, transparent 55%),
-    radial-gradient(ellipse 50% 40% at 10% 65%, var(--orb-pink) 0%, transparent 50%);
-  animation: aurora-a 20s ease-in-out infinite alternate;
-  filter: blur(50px);
+    radial-gradient(ellipse 90% 70% at 12% 78%, rgba(80, 12, 170, 0.7) 0%, transparent 52%),
+    radial-gradient(ellipse 70% 90% at 88% 22%, rgba(115, 8, 210, 0.65) 0%, transparent 52%),
+    radial-gradient(ellipse 80% 55% at 48% 10%, rgba(55, 6, 140, 0.55) 0%, transparent 55%),
+    radial-gradient(ellipse 60% 50% at 25% 40%, rgba(180, 25, 180, 0.3) 0%, transparent 50%);
+  animation: aurora-a 22s ease-in-out infinite alternate;
+  filter: blur(55px);
 }
+/* Layer 2: Neon edge highlights — sharp so outlines stay crisp */
 .aurora-bg::after {
   content: '';
   position: absolute;
   width: 200%; height: 200%;
   top: -50%; left: -50%;
   background:
-    radial-gradient(ellipse 80% 45% at 75% 5%,  var(--orb-purple) 0%, transparent 55%),
-    radial-gradient(ellipse 55% 75% at 10% 55%, var(--orb-teal) 0%, transparent 55%),
-    radial-gradient(ellipse 70% 40% at 85% 75%, var(--orb-blue) 0%, transparent 55%);
-  animation: aurora-b 26s ease-in-out infinite alternate;
-  filter: blur(60px);
+    /* Pink-purple neon rim on bottom-left blob */
+    radial-gradient(ellipse 90% 70% at 12% 78%, transparent 48%, rgba(200, 70, 255, 0.45) 50%, rgba(200, 70, 255, 0.08) 53%, transparent 56%),
+    /* Magenta neon rim on top-right blob */
+    radial-gradient(ellipse 70% 90% at 88% 22%, transparent 50%, rgba(230, 50, 210, 0.4) 52%, rgba(230, 50, 210, 0.07) 55%, transparent 58%),
+    /* Deep mid-tone fill for depth */
+    radial-gradient(ellipse 65% 55% at 50% 55%, rgba(40, 5, 110, 0.25) 0%, transparent 55%);
+  animation: aurora-a 22s ease-in-out infinite alternate;
+  filter: blur(4px);
 }
 @keyframes aurora-a {
   0%   { transform: translate(0%,   0%)   scale(1);    }
-  33%  { transform: translate(4%,   6%)   scale(1.06); }
-  66%  { transform: translate(-5%,  3%)   scale(0.96); }
-  100% { transform: translate(3%,  -5%)   scale(1.04); }
+  33%  { transform: translate(5%,   7%)   scale(1.07); }
+  66%  { transform: translate(-6%,  4%)   scale(0.95); }
+  100% { transform: translate(4%,  -6%)   scale(1.05); }
 }
 @keyframes aurora-b {
   0%   { transform: translate(0%,   0%)   scale(1);    }
-  33%  { transform: translate(-6%, -4%)   scale(1.05); }
-  66%  { transform: translate(4%,   7%)   scale(0.95); }
-  100% { transform: translate(-3%,  3%)   scale(1.03); }
+  33%  { transform: translate(-7%, -5%)   scale(1.06); }
+  66%  { transform: translate(5%,   8%)   scale(0.94); }
+  100% { transform: translate(-4%,  4%)   scale(1.04); }
 }
 
-/* ── Glassmorphism Cards ─────────────────────────────────── */
-.card {
-  background: var(--bg-card-glass);
+/* ── Liquid Glass — Apple visionOS style ────────────────── */
+.liquid-glass {
+  /* Near-invisible tint — content behind shows through clearly */
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(28px) saturate(200%);
+  -webkit-backdrop-filter: blur(28px) saturate(200%);
+  border: 1px solid rgba(255, 255, 255, 0.13);
   border-radius: 1.25rem;
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255,255,255,0.04);
+  /* Multi-layer shadow = glass refraction illusion */
+  box-shadow:
+    inset 0 2px 0 0 rgba(255, 255, 255, 0.18),  /* top specular (light catch) */
+    inset 1px 0 0 0 rgba(255, 255, 255, 0.07),  /* left specular */
+    inset 0 -1px 0 0 rgba(0, 0, 0, 0.25),       /* bottom inner shadow */
+    0 8px 40px rgba(0, 0, 0, 0.55),              /* drop shadow */
+    0 0 0 0.5px rgba(190, 100, 255, 0.15);       /* purple rim glow */
+  position: relative;
+  overflow: hidden;
   transition: transform 0.35s cubic-bezier(.4,0,.2,1),
               box-shadow 0.35s cubic-bezier(.4,0,.2,1),
               border-color 0.35s ease;
-  backdrop-filter: blur(24px) saturate(160%);
-  -webkit-backdrop-filter: blur(24px) saturate(160%);
+}
+/* Glass gradient sheen — diagonal highlight like real curved glass */
+.liquid-glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    135deg,
+    rgba(255,255,255,0.10) 0%,
+    rgba(255,255,255,0.03) 35%,
+    transparent 60%,
+    rgba(0, 0, 0, 0.06) 100%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+.liquid-glass > * { position: relative; z-index: 1; }
+.liquid-glass:hover {
+  transform: translateY(-5px);
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow:
+    inset 0 2px 0 0 rgba(255, 255, 255, 0.22),
+    inset 1px 0 0 0 rgba(255, 255, 255, 0.1),
+    inset 0 -1px 0 0 rgba(0, 0, 0, 0.25),
+    0 16px 60px rgba(0, 0, 0, 0.65),
+    0 0 0 0.5px rgba(200, 120, 255, 0.25),
+    0 0 60px rgba(150, 60, 255, 0.12);
+}
+
+/* ── Card (legacy alias — keep dashboard working) ──────── */
+.card {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 1.25rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 0 2px 0 0 rgba(255, 255, 255, 0.12),
+    inset 0 -1px 0 0 rgba(0, 0, 0, 0.2),
+    0 8px 32px rgba(0, 0, 0, 0.5);
+  transition: transform 0.35s cubic-bezier(.4,0,.2,1),
+              box-shadow 0.35s cubic-bezier(.4,0,.2,1),
+              border-color 0.35s ease;
+  backdrop-filter: blur(28px) saturate(200%);
+  -webkit-backdrop-filter: blur(28px) saturate(200%);
   position: relative;
   overflow: hidden;
 }
@@ -152,13 +210,18 @@ body {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: linear-gradient(135deg, rgba(255,255,255,0.04) 0%, transparent 60%);
+  background: linear-gradient(135deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.02) 35%, transparent 60%);
   pointer-events: none;
+  z-index: 0;
 }
 .card:hover {
   transform: translateY(-4px);
-  box-shadow: var(--shadow-md), var(--shadow-glow-blue), inset 0 1px 0 rgba(255,255,255,0.07);
-  border-color: var(--border-bright);
+  box-shadow:
+    inset 0 2px 0 0 rgba(255, 255, 255, 0.16),
+    inset 0 -1px 0 0 rgba(0, 0, 0, 0.2),
+    0 16px 48px rgba(0, 0, 0, 0.65),
+    0 0 0 0.5px rgba(190, 100, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.18);
 }
 
 /* ── Brand Gradient Text (animated) ─────────────────────── */
@@ -188,12 +251,32 @@ body {
   background-clip: text;
 }
 
-/* ── Navigation ──────────────────────────────────────────── */
+/* ── Navigation — Liquid Glass nav bar ──────────────────── */
+.glass-nav {
+  position: sticky;
+  top: 0;
+  z-index: 999;
+  background: rgba(20, 8, 50, 0.45);
+  backdrop-filter: blur(28px) saturate(200%);
+  -webkit-backdrop-filter: blur(28px) saturate(200%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.12),
+    inset 0 -1px 0 0 rgba(0, 0, 0, 0.1),
+    0 8px 40px rgba(0, 0, 0, 0.55),
+    0 0 0 0.5px rgba(190, 100, 255, 0.1);
+}
+
+/* Legacy alias used by forecast page */
 .glass-header {
-  background: rgba(255, 255, 255, 0.04) !important;
-  backdrop-filter: blur(28px) saturate(200%) brightness(1.1) !important;
-  -webkit-backdrop-filter: blur(28px) saturate(200%) brightness(1.1) !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
+  background: rgba(20, 8, 50, 0.45) !important;
+  backdrop-filter: blur(28px) saturate(200%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(200%) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.12),
+    inset 0 -1px 0 0 rgba(0, 0, 0, 0.1),
+    0 8px 40px rgba(0, 0, 0, 0.55) !important;
   position: sticky !important;
   top: 0 !important;
   z-index: 999 !important;

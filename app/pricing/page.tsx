@@ -98,9 +98,13 @@ export default function PricingPage() {
 
       {/* Nav */}
       <nav style={{
-        position: 'sticky', top: 0, zIndex: 100,
-        background: 'rgba(7,8,16,0.85)', backdropFilter: 'blur(24px) saturate(180%)',
-        borderBottom: '1px solid var(--border)', height: '4.5rem',
+        position: 'sticky', top: 0, zIndex: 999,
+        background: 'rgba(20, 8, 50, 0.45)',
+        backdropFilter: 'blur(28px) saturate(200%)',
+        WebkitBackdropFilter: 'blur(28px) saturate(200%)',
+        borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
+        boxShadow: 'inset 0 1px 0 0 rgba(255,255,255,0.12), inset 0 -1px 0 0 rgba(0,0,0,0.1), 0 8px 40px rgba(0,0,0,0.55), 0 0 0 0.5px rgba(190,100,255,0.1)',
+        height: '4.5rem',
         display: 'flex', alignItems: 'center', padding: '0 1.5rem',
         justifyContent: 'space-between',
       }}>

@@ -392,13 +392,6 @@ export default function DashboardPage() {
   const [forecasts, setForecasts] = useState<Forecast[]>([]);
   const [tab, setTab] = useState<Tab>('new');
   const [loading, setLoading] = useState(true);
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 10);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
 
   const loadData = useCallback(async () => {
     const { data: { user }, error: userErr } = await supabase.auth.getUser();
@@ -464,14 +457,14 @@ export default function DashboardPage() {
 
   return (
     <div style={{ minHeight: '100vh', background: 'var(--bg-surface)' }}>
-      {/* Header — iOS-style glass blurs in on scroll */}
+      {/* Header — iOS-style frosted glass, always on */}
       <header style={{
-        position: 'sticky', top: 0, zIndex: 50,
-        background: scrolled ? 'rgba(255, 255, 255, 0.04)' : 'transparent',
-        backdropFilter: scrolled ? 'blur(28px) saturate(200%) brightness(1.1)' : 'none',
-        WebkitBackdropFilter: scrolled ? 'blur(28px) saturate(200%) brightness(1.1)' : 'none',
-        borderBottom: scrolled ? '1px solid rgba(255,255,255,0.07)' : '1px solid transparent',
-        transition: 'background 0.4s ease, backdrop-filter 0.4s ease, border-color 0.4s ease',
+        position: 'sticky', top: 0, zIndex: 999,
+        background: 'rgba(20, 8, 50, 0.45)',
+        backdropFilter: 'blur(28px) saturate(200%)',
+        WebkitBackdropFilter: 'blur(28px) saturate(200%)',
+        borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
+        boxShadow: 'inset 0 1px 0 0 rgba(255,255,255,0.12), inset 0 -1px 0 0 rgba(0,0,0,0.1), 0 8px 40px rgba(0,0,0,0.55), 0 0 0 0.5px rgba(190,100,255,0.1)',
       }}>
         <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 1.5rem', height: '4.5rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.875rem' }}>
