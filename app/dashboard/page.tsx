@@ -135,9 +135,14 @@ function NewForecastTab({ profile, historyCount, onCreated }: { profile: Profile
         </div>
       )}
 
-      <div style={{ marginBottom: '2rem' }}>
-        <h2 style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '0.5rem' }}>Create New Forecast</h2>
-        <p style={{ color: 'var(--text-secondary)' }}>Configure your parameters and our AI will generate a comprehensive trend report.</p>
+      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '2rem', flexWrap: 'wrap', gap: '1rem' }}>
+        <div>
+          <h2 style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '0.5rem' }}>Create New Forecast</h2>
+          <p style={{ color: 'var(--text-secondary)' }}>Configure your parameters and our AI will generate a comprehensive trend report.</p>
+        </div>
+        <Link href="/forecast/demo" className="btn btn-outline" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'var(--brand-alpha-10)' }}>
+          <Eye size={16} /> View Sample Report
+        </Link>
       </div>
 
       {!canUse && (
