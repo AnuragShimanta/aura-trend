@@ -241,7 +241,7 @@ function HistoryTab({ forecasts, onDelete, onView }: { forecasts: Forecast[]; on
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           {/* Demo Forecast Card */}
-          <div className="card" style={{ padding: '1.25rem 1.5rem', display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap', border: '1px solid var(--brand-alpha-30)', background: 'linear-gradient(135deg, var(--bg-card) 0%, rgba(138,180,248,0.05) 100%)' }}>
+          <div className="card" style={{ padding: '1.25rem 1.5rem', display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap', borderColor: 'var(--brand-alpha-30)' }}>
             <div style={{ width: 12, height: 44, borderRadius: '0.375rem', background: 'var(--brand)', flexShrink: 0 }} />
             <div style={{ flex: 1, minWidth: 200 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.375rem', flexWrap: 'wrap' }}>

@@ -59,7 +59,7 @@ function ConfBar({ v }: { v: number }) {
 
 function Section({ title, icon, children }: { title: string; icon: string; children: React.ReactNode }) {
   return (
-    <div style={{ background: 'var(--bg-card)', borderRadius: '.875rem', border: '1px solid var(--border)', padding: '1.75rem', marginBottom: '1.5rem', boxShadow: 'var(--shadow-sm)' }}>
+    <div className="card" style={{ padding: '1.75rem', marginBottom: '1.5rem' }}>
       <h2 style={{ fontSize: '1.125rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '1.25rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
         {icon} {title}
       </h2>

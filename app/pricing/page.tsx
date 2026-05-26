@@ -145,49 +145,56 @@ export default function PricingPage() {
             const isGold = p.style === 'gold';
             const isPpu = p.style === 'ppu';
 
-            const borderColor = isFeatured
-              ? 'rgba(138,180,248,0.35)'
-              : isGold
-              ? 'rgba(251,191,36,0.35)'
-              : 'var(--border)';
-
-            const bg = isFeatured
-              ? 'linear-gradient(160deg, rgba(138,180,248,0.12) 0%, rgba(192,132,252,0.1) 100%)'
-              : isGold
-              ? 'linear-gradient(160deg, rgba(251,191,36,0.1) 0%, rgba(245,158,11,0.07) 100%)'
-              : isPpu
-              ? 'linear-gradient(160deg, rgba(78,205,196,0.08) 0%, rgba(52,211,153,0.06) 100%)'
-              : 'var(--bg-card-glass)';
-
             const checkColor = isFeatured ? 'var(--brand)' : isGold ? 'var(--accent-gold)' : isPpu ? 'var(--brand-teal)' : 'var(--success)';
 
             return (
-              <div key={p.name} style={{
+              <div key={p.name} className="liquid-glass" style={{
                 position: 'relative',
                 padding: '2rem',
                 borderRadius: '1.5rem',
-                background: bg,
-                backdropFilter: 'blur(24px)',
-                WebkitBackdropFilter: 'blur(24px)',
-                border: `1px solid ${borderColor}`,
-                boxShadow: isFeatured
-                  ? '0 20px 60px rgba(138,180,248,0.12), 0 0 0 1px rgba(138,180,248,0.08)'
+                borderColor: isFeatured
+                  ? 'rgba(138,180,248,0.28)'
                   : isGold
-                  ? '0 20px 60px rgba(251,191,36,0.08)'
-                  : 'var(--shadow-sm)',
+                  ? 'rgba(251,191,36,0.28)'
+                  : isPpu
+                  ? 'rgba(78,205,196,0.25)'
+                  : 'rgba(255,255,255,0.1)',
+                boxShadow: isFeatured
+                  ? 'inset 0 2px 0 0 rgba(255,255,255,0.2), inset 1px 0 0 0 rgba(255,255,255,0.08), inset 0 -1px 0 0 rgba(0,0,0,0.25), 0 8px 40px rgba(0,0,0,0.55), 0 0 60px rgba(138,180,248,0.12), 0 0 0 0.5px rgba(138,180,248,0.2)'
+                  : isGold
+                  ? 'inset 0 2px 0 0 rgba(255,255,255,0.2), inset 1px 0 0 0 rgba(255,255,255,0.08), inset 0 -1px 0 0 rgba(0,0,0,0.25), 0 8px 40px rgba(0,0,0,0.55), 0 0 60px rgba(251,191,36,0.1), 0 0 0 0.5px rgba(251,191,36,0.2)'
+                  : isPpu
+                  ? 'inset 0 2px 0 0 rgba(255,255,255,0.2), inset 1px 0 0 0 rgba(255,255,255,0.08), inset 0 -1px 0 0 rgba(0,0,0,0.25), 0 8px 40px rgba(0,0,0,0.55), 0 0 60px rgba(78,205,196,0.1), 0 0 0 0.5px rgba(78,205,196,0.2)'
+                  : 'inset 0 2px 0 0 rgba(255,255,255,0.18), inset 1px 0 0 0 rgba(255,255,255,0.07), inset 0 -1px 0 0 rgba(0,0,0,0.25), 0 8px 40px rgba(0,0,0,0.55), 0 0 0 0.5px rgba(190,100,255,0.12)',
                 display: 'flex',
                 flexDirection: 'column',  /* column flex so button stays at bottom */
-                transition: 'transform 0.3s ease, box-shadow 0.3s ease',
+                overflow: 'visible',
               }}
                 onMouseEnter={e => {
-                  (e.currentTarget as HTMLDivElement).style.transform = 'translateY(-6px)';
-                  (e.currentTarget as HTMLDivElement).style.boxShadow = isFeatured ? '0 32px 80px rgba(138,180,248,0.2)' : isGold ? '0 32px 80px rgba(251,191,36,0.15)' : '0 16px 48px rgba(0,0,0,0.5)';
+                  const el = e.currentTarget as HTMLDivElement;
+                  el.style.transform = 'translateY(-5px)';
+                  el.style.boxShadow = isFeatured
+                    ? 'inset 0 2px 0 0 rgba(255,255,255,0.25), inset 1px 0 0 0 rgba(255,255,255,0.1), inset 0 -1px 0 0 rgba(0,0,0,0.25), 0 20px 64px rgba(0,0,0,0.65), 0 0 80px rgba(138,180,248,0.2), 0 0 0 0.5px rgba(138,180,248,0.35)'
+                    : isGold
+                    ? 'inset 0 2px 0 0 rgba(255,255,255,0.25), inset 1px 0 0 0 rgba(255,255,255,0.1), inset 0 -1px 0 0 rgba(0,0,0,0.25), 0 20px 64px rgba(0,0,0,0.65), 0 0 80px rgba(251,191,36,0.15), 0 0 0 0.5px rgba(251,191,36,0.35)'
+                    : isPpu
+                    ? 'inset 0 2px 0 0 rgba(255,255,255,0.25), inset 1px 0 0 0 rgba(255,255,255,0.1), inset 0 -1px 0 0 rgba(0,0,0,0.25), 0 20px 64px rgba(0,0,0,0.65), 0 0 80px rgba(78,205,196,0.2), 0 0 0 0.5px rgba(78,205,196,0.35)'
+                    : 'inset 0 2px 0 0 rgba(255,255,255,0.22), inset 1px 0 0 0 rgba(255,255,255,0.1), inset 0 -1px 0 0 rgba(0,0,0,0.25), 0 20px 64px rgba(0,0,0,0.65), 0 0 60px rgba(190,100,255,0.1), 0 0 0 0.5px rgba(190,100,255,0.2)';
                 }}
                 onMouseLeave={e => {
-                  (e.currentTarget as HTMLDivElement).style.transform = '';
-                  (e.currentTarget as HTMLDivElement).style.boxShadow = isFeatured ? '0 20px 60px rgba(138,180,248,0.12)' : isGold ? '0 20px 60px rgba(251,191,36,0.08)' : 'var(--shadow-sm)';
+                  const el = e.currentTarget as HTMLDivElement;
+                  el.style.transform = '';
+                  el.style.boxShadow = isFeatured
+                    ? 'inset 0 2px 0 0 rgba(255,255,255,0.2), inset 1px 0 0 0 rgba(255,255,255,0.08), inset 0 -1px 0 0 rgba(0,0,0,0.25), 0 8px 40px rgba(0,0,0,0.55), 0 0 60px rgba(138,180,248,0.12), 0 0 0 0.5px rgba(138,180,248,0.2)'
+                    : isGold
+                    ? 'inset 0 2px 0 0 rgba(255,255,255,0.2), inset 1px 0 0 0 rgba(255,255,255,0.08), inset 0 -1px 0 0 rgba(0,0,0,0.25), 0 8px 40px rgba(0,0,0,0.55), 0 0 60px rgba(251,191,36,0.1), 0 0 0 0.5px rgba(251,191,36,0.2)'
+                    : isPpu
+                    ? 'inset 0 2px 0 0 rgba(255,255,255,0.2), inset 1px 0 0 0 rgba(255,255,255,0.08), inset 0 -1px 0 0 rgba(0,0,0,0.25), 0 8px 40px rgba(0,0,0,0.55), 0 0 60px rgba(78,205,196,0.1), 0 0 0 0.5px rgba(78,205,196,0.2)'
+                    : 'inset 0 2px 0 0 rgba(255,255,255,0.18), inset 1px 0 0 0 rgba(255,255,255,0.07), inset 0 -1px 0 0 rgba(0,0,0,0.25), 0 8px 40px rgba(0,0,0,0.55), 0 0 0 0.5px rgba(190,100,255,0.12)';
                 }}
               >
+                {/* Top shimmer line */}
+                <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 1, background: isFeatured ? 'linear-gradient(90deg, transparent, rgba(138,180,248,0.5), transparent)' : isGold ? 'linear-gradient(90deg, transparent, rgba(251,191,36,0.5), transparent)' : isPpu ? 'linear-gradient(90deg, transparent, rgba(78,205,196,0.5), transparent)' : 'linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent)', pointerEvents: 'none' }} />
                 {/* Badge */}
                 {p.badge && (
                   <div style={{
