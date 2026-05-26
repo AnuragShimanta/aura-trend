@@ -10,7 +10,7 @@ function useReveal() {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const obs = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setVisible(true); obs.disconnect(); } }, { threshold: 0.15 });
+    const obs = new IntersectionObserver(([e]) => { setVisible(e.isIntersecting); }, { threshold: 0.15 });
     obs.observe(el);
     return () => obs.disconnect();
   }, []);
@@ -27,12 +27,12 @@ function Reveal({ children, delay = 0, className = '' }: { children: React.React
 }
 
 const FEATURES = [
-  { icon: Sparkles, title: 'Gemini AI Engine', desc: 'Powered by Gemini 2.5 Flash — the most advanced reasoning model for fashion intelligence.', color: '#8AB4F8', glow: 'rgba(138,180,248,0.15)' },
+  { icon: Sparkles, title: 'Advanced AI Engine', desc: 'Powered by our proprietary AI reasoning model for unparalleled fashion intelligence.', color: '#8AB4F8', glow: 'rgba(138,180,248,0.15)' },
   { icon: Target, title: 'Region-Specific', desc: 'Forecasts built for Bangladesh, India & Pakistan — local festivals, pricing & cultural context baked in.', color: '#C084FC', glow: 'rgba(192,132,252,0.15)' },
   { icon: Zap, title: 'Instant Reports', desc: 'Full trend reports in under 60 seconds — colors, silhouettes, materials, pricing & demand.', color: '#4ECDC4', glow: 'rgba(78,205,196,0.15)' },
   { icon: TrendingUp, title: 'Demand Forecasting', desc: 'Monthly unit projections with revenue potential so you order right before the season hits.', color: '#FBBF24', glow: 'rgba(251,191,36,0.15)' },
   { icon: Shield, title: 'Risk Intelligence', desc: 'Every forecast includes probability-scored risks and data-backed mitigation strategies.', color: '#F472B6', glow: 'rgba(244,114,182,0.15)' },
-  { icon: Globe, title: 'Multi-Source Data', desc: 'Aggregates WGSN, Pantone, Vogue, Reddit & social signals into one coherent forecast.', color: '#34D399', glow: 'rgba(52,211,153,0.15)' },
+  { icon: Globe, title: 'Multi-Source Data', desc: 'Aggregates global trend signals, color directions & social sentiment into one coherent forecast.', color: '#34D399', glow: 'rgba(52,211,153,0.15)' },
 ];
 
 const PLANS = [
@@ -58,16 +58,9 @@ const PLANS = [
   },
 ];
 
-const STATS = [
-  { value: '12,000+', label: 'Forecasts Generated' },
-  { value: '850+', label: 'Designer Brands' },
-  { value: '92%', label: 'Forecast Accuracy' },
-  { value: '৳129', label: 'Per Forecast' },
-];
-
 const STEPS = [
   { n: '01', title: 'Set Parameters', desc: 'Choose season, region, segment, age group & occasion in seconds.' },
-  { n: '02', title: 'AI Analyzes', desc: 'Our 6-agent pipeline enriches context, pulls live data, calls Gemini.' },
+  { n: '02', title: 'AI Analyzes', desc: 'Our 6-agent pipeline enriches context, pulls live data, calls advanced AI.' },
   { n: '03', title: 'Get Your Report', desc: 'Receive colors, silhouettes, pricing strategy, demand & risk analysis.' },
 ];
 
@@ -121,10 +114,10 @@ export default function LandingPage() {
 
         <div style={{ position: 'relative', maxWidth: 860, margin: '0 auto' }}>
           <div className="animate-fade-up" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(138,180,248,0.1)', backdropFilter: 'blur(8px)', padding: '0.5rem 1.25rem', borderRadius: '9999px', color: 'var(--brand)', fontSize: '0.8125rem', fontWeight: 600, marginBottom: '2rem', border: '1px solid rgba(138,180,248,0.2)' }}>
-            <Sparkles size={14} /> AI-Powered Fashion Intelligence · Gemini 2.5 Flash
+            <Sparkles size={14} /> AI-Powered Fashion Intelligence
           </div>
 
-          <h1 className="animate-fade-up delay-100" style={{ fontSize: 'clamp(2.75rem, 7vw, 5.5rem)', fontWeight: 900, lineHeight: 1.08, letterSpacing: '-0.03em', marginBottom: '1.75rem', color: 'var(--text-primary)' }}>
+          <h1 className="animate-fade-up delay-100" style={{ fontSize: 'clamp(2.5rem, 6vw, 4.5rem)', fontWeight: 800, lineHeight: 1.15, letterSpacing: '-0.02em', marginBottom: '1.5rem', color: 'var(--text-primary)' }}>
             Predict Fashion Trends<br />
             <span className="brand-gradient">Before the Season Hits</span>
           </h1>
@@ -140,16 +133,6 @@ export default function LandingPage() {
             <Link href="/signup?plan=ppu" className="btn btn-outline btn-lg">
               Buy 1 Forecast · ৳129
             </Link>
-          </div>
-
-          {/* Stats row */}
-          <div className="animate-fade-up delay-400" style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: '1px', maxWidth: 700, margin: '0 auto', background: 'var(--border)', borderRadius: '1rem', overflow: 'hidden', border: '1px solid var(--border)' }}>
-            {STATS.map(s => (
-              <div key={s.label} style={{ background: 'rgba(18,20,31,0.8)', backdropFilter: 'blur(12px)', padding: '1.25rem 0.75rem', textAlign: 'center' }}>
-                <div className="brand-gradient" style={{ fontSize: '1.625rem', fontWeight: 800, lineHeight: 1 }}>{s.value}</div>
-                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.375rem', fontWeight: 500 }}>{s.label}</div>
-              </div>
-            ))}
           </div>
         </div>
       </section>
