@@ -195,7 +195,7 @@ export default function LoginPage() {
           {/* Quick help box */}
           <div className="alert-info" style={{ fontSize: '0.8125rem' }}>
             <div style={{ fontWeight: 700, marginBottom: '0.5rem' }}>🆕 New here?</div>
-            <div style={{ marginBottom: '0.5rem' }}>Sign up free and get your first forecast instantly. Just <strong>৳129</strong> per extra forecast.</div>
+            <div style={{ marginBottom: '0.5rem' }}>Sign up free and get your first forecast instantly. Just <strong>৳79</strong> per extra forecast.</div>
             <Link
               href="/signup"
               className="btn btn-primary btn-sm"

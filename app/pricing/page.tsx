@@ -10,7 +10,7 @@ const PLANS = [
     badge: null,
     style: 'default',
     features: [
-      '1 forecast per month',
+      '2 forecasts per month',
       'Full AI trend report',
       'Color & silhouette data',
       'South Asia market context',
@@ -26,7 +26,7 @@ const PLANS = [
     badge: 'Most Popular',
     style: 'featured',
     features: [
-      '3 forecasts per month',
+      '5 forecasts per month',
       'Full detailed reports',
       'PDF export',
       'Priority support',
@@ -55,7 +55,7 @@ const PLANS = [
   },
   {
     name: 'Pay Per Use',
-    price: '৳129',
+    price: '৳79',
     period: '/forecast',
     badge: 'Flexible',
     style: 'ppu',
@@ -72,7 +72,7 @@ const PLANS = [
 ];
 
 const COMPARISON = [
-  { feature: 'Forecasts per month', free: '1', pro: '3', studio: 'Unlimited' },
+  { feature: 'Forecasts per month', free: '2', pro: '5', studio: 'Unlimited' },
   { feature: 'Full AI trend reports', free: '✓', pro: '✓', studio: '✓' },
   { feature: 'Color & silhouette data', free: '✓', pro: '✓', studio: '✓' },
   { feature: 'PDF export', free: '—', pro: '✓', studio: '✓' },
@@ -86,10 +86,10 @@ const COMPARISON = [
 
 const FAQ = [
   { q: 'Can I cancel anytime?', a: 'Yes. No lock-in contracts. Cancel anytime from your account settings.' },
-  { q: 'What does Pay Per Use mean?', a: 'Buy a single forecast for ৳129 with no subscription. The report is valid for 30 days.' },
+  { q: 'What does Pay Per Use mean?', a: 'Buy a single forecast for ৳79 with no subscription. The report is valid for 30 days.' },
   { q: 'Do you offer annual discounts?', a: 'Yes! Contact us at support@auratrend.com for annual pricing.' },
   { q: 'What markets are covered?', a: 'Bangladesh, India, Pakistan, and Global market presets are built in with local context.' },
-  { q: 'Is the free plan really free?', a: 'Yes — 1 full AI report per month, forever. No credit card required.' },
+  { q: 'Is the free plan really free?', a: 'Yes — 2 full AI reports per month, forever. No credit card required.' },
 ];
 
 export default function PricingPage() {
@@ -124,7 +124,7 @@ export default function PricingPage() {
             Transparent pricing.<br /><span className="brand-gradient">No hidden fees.</span>
           </h1>
           <p style={{ color: 'var(--text-secondary)', fontSize: '1.0625rem', maxWidth: 480, margin: '0 auto' }}>
-            Start free, scale as you grow. Or just pay per forecast at ৳129.
+            Start free, scale as you grow. Or just pay per forecast at ৳79.
           </p>
         </div>
 
@@ -292,7 +292,7 @@ export default function PricingPage() {
           </p>
           <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap', position: 'relative' }}>
             <Link href="/signup" className="btn btn-primary btn-lg">Start Free Today <ArrowRight size={18} /></Link>
-            <Link href="/signup?plan=ppu" className="btn btn-outline btn-lg">Try for ৳129</Link>
+            <Link href="/signup?plan=ppu" className="btn btn-outline btn-lg">Try for ৳79</Link>
           </div>
         </div>
       </div>

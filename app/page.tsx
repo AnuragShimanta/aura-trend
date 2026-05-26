@@ -322,7 +322,7 @@ export default function LandingPage() {
             </p>
             <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
               <Link href="/signup" className="btn btn-primary btn-lg">Start Free Today <ArrowRight size={18} /></Link>
-              <Link href="/signup?plan=ppu" className="btn btn-outline btn-lg">Try for ৳129</Link>
+              <Link href="/signup?plan=ppu" className="btn btn-outline btn-lg">Try for ৳79</Link>
             </div>
           </div>
         </Reveal>
