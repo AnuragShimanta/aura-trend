@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
-import { Sparkles, Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff, Lock, Mail, ShieldCheck, Sparkles } from 'lucide-react';
 
 export default function AdminLoginPage() {
   const [email, setEmail] = useState('');
@@ -23,154 +23,235 @@ export default function AdminLoginPage() {
 
     try {
       if (isSignUp) {
-        const { data, error } = await supabase.auth.signUp({
-          email,
-          password,
-        });
-
-        if (error) {
-          setError(error.message);
-          return;
-        }
-        
+        const { data, error } = await supabase.auth.signUp({ email, password });
+        if (error) { setError(error.message); return; }
         if (data.session && data.user) {
-          // Automatically grant PRO access to users who sign up via the admin portal
           await supabase.from('profiles').update({ plan: 'pro', forecasts_limit: 100 }).eq('id', data.user.id);
           router.push('/dashboard');
           router.refresh();
         } else {
-          setSuccessMsg('Registration successful! Please check your email inbox to confirm your address before logging in.');
+          setSuccessMsg('Registration successful! Check your email to confirm your address.');
           setIsSignUp(false);
           setPassword('');
         }
       } else {
-        const { data, error } = await supabase.auth.signInWithPassword({
-          email,
-          password,
-        });
-
-        if (error) {
-          setError(error.message);
-          return;
-        }
-
+        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) { setError(error.message); return; }
         if (data.session && data.user) {
-          // Automatically grant PRO access to users who log in via the admin portal
           await supabase.from('profiles').update({ plan: 'pro', forecasts_limit: 100 }).eq('id', data.user.id);
           router.push('/dashboard');
           router.refresh();
         }
       }
     } catch (err: unknown) {
-      if (err instanceof Error) {
-        setError(err.message);
-      } else {
-        setError('An error occurred during authentication');
-      }
+      setError(err instanceof Error ? err.message : 'An error occurred');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="flex min-h-screen flex-col justify-center py-12 sm:px-6 lg:px-8 bg-[#0D0D0D] font-sans">
-      <div className="sm:mx-auto sm:w-full sm:max-w-md">
-        <h2 className="mt-6 text-center text-3xl font-serif tracking-tight text-[#E0D8D0]">
-          System Login
-        </h2>
-        <p className="mt-2 text-center text-[10px] uppercase tracking-[0.2em] font-bold text-[#C5A267]">
-          Restricted Access Console
-        </p>
+    <div style={{
+      minHeight: '100vh',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      padding: '2rem 1rem',
+      position: 'relative',
+      zIndex: 1,
+    }}>
+
+      {/* Extra local aurora orbs for the login page */}
+      <div aria-hidden="true" style={{
+        position: 'fixed', inset: 0, zIndex: 0, pointerEvents: 'none', overflow: 'hidden',
+      }}>
+        <div style={{
+          position: 'absolute', top: '10%', left: '15%',
+          width: 500, height: 500, borderRadius: '50%',
+          background: 'radial-gradient(circle, rgba(138,180,248,0.18) 0%, transparent 70%)',
+          filter: 'blur(60px)',
+          animation: 'aurora-drift 18s ease-in-out infinite alternate',
+        }} />
+        <div style={{
+          position: 'absolute', bottom: '15%', right: '10%',
+          width: 420, height: 420, borderRadius: '50%',
+          background: 'radial-gradient(circle, rgba(197,138,249,0.18) 0%, transparent 70%)',
+          filter: 'blur(60px)',
+          animation: 'aurora-drift-2 22s ease-in-out infinite alternate',
+        }} />
       </div>
 
-      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-[480px]">
-        <div className="bg-[#1A1A1A] px-6 py-12 border border-[#2A2A2A] sm:px-12">
-          <form className="space-y-6" onSubmit={handleAuth}>
+      {/* Card */}
+      <div style={{
+        position: 'relative', zIndex: 1,
+        width: '100%', maxWidth: 460,
+      }}>
+
+        {/* Logo / Brand */}
+        <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
+          <div style={{
+            display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+            width: 60, height: 60, borderRadius: '1rem', marginBottom: '1rem',
+            background: 'linear-gradient(135deg, rgba(138,180,248,0.2), rgba(197,138,249,0.2))',
+            border: '1px solid rgba(138,180,248,0.3)',
+            backdropFilter: 'blur(12px)',
+          }}>
+            <ShieldCheck size={28} color="var(--brand)" />
+          </div>
+          <h1 className="brand-gradient" style={{ fontSize: '1.75rem', fontWeight: 800, marginBottom: '0.375rem' }}>
+            Aura Trend
+          </h1>
+          <p style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', letterSpacing: '0.12em', textTransform: 'uppercase', fontWeight: 600 }}>
+            Admin Console
+          </p>
+        </div>
+
+        {/* Glass panel */}
+        <div style={{
+          background: 'var(--bg-card-glass)',
+          backdropFilter: 'blur(32px) saturate(180%)',
+          WebkitBackdropFilter: 'blur(32px) saturate(180%)',
+          border: '1px solid var(--border)',
+          borderRadius: '1.5rem',
+          padding: '2.5rem',
+          boxShadow: 'var(--shadow-lg), inset 0 1px 0 rgba(255,255,255,0.06)',
+          position: 'relative', overflow: 'hidden',
+        }}>
+          {/* Subtle inner glow */}
+          <div aria-hidden="true" style={{
+            position: 'absolute', top: -60, right: -60,
+            width: 200, height: 200, borderRadius: '50%',
+            background: 'radial-gradient(circle, rgba(138,180,248,0.12) 0%, transparent 70%)',
+            pointerEvents: 'none',
+          }} />
+
+          <h2 style={{ fontSize: '1.125rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '0.375rem' }}>
+            {isSignUp ? 'Create Admin Account' : 'Sign In to Dashboard'}
+          </h2>
+          <p style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', marginBottom: '2rem' }}>
+            {isSignUp
+              ? 'Register a new administrator account.'
+              : 'Restricted access. Authorised personnel only.'}
+          </p>
+
+          <form onSubmit={handleAuth} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+
+            {/* Email */}
             <div>
-              <label htmlFor="email" className="block text-[10px] uppercase tracking-[0.2em] font-bold text-[#E0D8D0]">
-                Email Address
-              </label>
-              <div className="mt-2">
+              <label htmlFor="email" className="input-label">Email Address</label>
+              <div style={{ position: 'relative' }}>
+                <Mail size={16} color="var(--text-muted)" style={{
+                  position: 'absolute', left: 14, top: '50%',
+                  transform: 'translateY(-50%)', pointerEvents: 'none',
+                }} />
                 <input
                   id="email"
-                  name="email"
                   type="email"
                   autoComplete="email"
                   required
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="block w-full border-0 bg-[#0D0D0D] py-3 text-[#E0D8D0] shadow-sm ring-1 ring-inset ring-[#2A2A2A] placeholder:text-gray-500 focus:ring-2 focus:ring-inset focus:ring-[#C5A267] sm:text-sm sm:leading-6 pl-4"
+                  onChange={e => setEmail(e.target.value)}
+                  className="input-base"
                   placeholder="admin@example.com"
+                  style={{ paddingLeft: '2.5rem' }}
                 />
               </div>
             </div>
 
+            {/* Password */}
             <div>
-              <label htmlFor="password" className="block text-[10px] uppercase tracking-[0.2em] font-bold text-[#E0D8D0]">
-                Password
-              </label>
-              <div className="mt-2 relative">
+              <label htmlFor="password" className="input-label">Password</label>
+              <div style={{ position: 'relative' }}>
+                <Lock size={16} color="var(--text-muted)" style={{
+                  position: 'absolute', left: 14, top: '50%',
+                  transform: 'translateY(-50%)', pointerEvents: 'none',
+                }} />
                 <input
                   id="password"
-                  name="password"
-                  type={showPassword ? "text" : "password"}
-                  autoComplete={isSignUp ? "new-password" : "current-password"}
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete={isSignUp ? 'new-password' : 'current-password'}
                   required
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="block w-full border-0 bg-[#0D0D0D] py-3 text-[#E0D8D0] shadow-sm ring-1 ring-inset ring-[#2A2A2A] placeholder:text-gray-500 focus:ring-2 focus:ring-inset focus:ring-[#C5A267] sm:text-sm sm:leading-6 pl-4 pr-12"
-                  placeholder="••••••••"
+                  onChange={e => setPassword(e.target.value)}
+                  className="input-base"
+                  placeholder="••••••••••"
+                  style={{ paddingLeft: '2.5rem', paddingRight: '3rem' }}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 flex items-center pr-3 text-[#E0D8D0]/50 hover:text-[#E0D8D0]"
+                  style={{
+                    position: 'absolute', right: 14, top: '50%',
+                    transform: 'translateY(-50%)',
+                    background: 'none', border: 'none', cursor: 'pointer',
+                    color: 'var(--text-muted)', display: 'flex', alignItems: 'center',
+                    transition: 'color 0.15s',
+                  }}
+                  onMouseEnter={e => (e.currentTarget.style.color = 'var(--text-primary)')}
+                  onMouseLeave={e => (e.currentTarget.style.color = 'var(--text-muted)')}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
-                  {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
               </div>
             </div>
 
+            {/* Error */}
             {error && (
-              <div className="text-red-500 text-xs bg-red-500/10 p-3 border border-red-500/20">
-                {error}
-              </div>
-            )}
-            
-            {successMsg && (
-              <div className="bg-[#141414] p-4 border border-green-900/50 flex">
-                <Sparkles className="h-5 w-5 text-green-500 mr-3 flex-shrink-0" />
-                <div>
-                  <h3 className="text-xs font-bold uppercase tracking-wide text-green-500">Success</h3>
-                  <p className="mt-2 text-sm text-green-400">{successMsg}</p>
-                </div>
+              <div className="alert-error" style={{ display: 'flex', alignItems: 'flex-start', gap: '0.5rem' }}>
+                <span style={{ fontSize: '1rem', flexShrink: 0 }}>⚠️</span>
+                <span>{error}</span>
               </div>
             )}
 
-            <div>
-              <button
-                type="submit"
-                disabled={loading}
-                className="flex w-full justify-center bg-[#C5A267] px-3 py-4 text-[10px] uppercase tracking-[0.2em] font-bold text-black hover:bg-[#D4AF37] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A267] disabled:opacity-50 transition-all"
-              >
-                {loading ? 'Processing...' : isSignUp ? 'Register Admin' : 'Authorize Access'}
-              </button>
-            </div>
-          </form>
-          
-          <div className="mt-6 text-center">
+            {/* Success */}
+            {successMsg && (
+              <div className="alert-success" style={{ display: 'flex', alignItems: 'flex-start', gap: '0.5rem' }}>
+                <Sparkles size={16} style={{ flexShrink: 0, marginTop: 2 }} />
+                <span>{successMsg}</span>
+              </div>
+            )}
+
+            {/* Submit */}
             <button
-              onClick={() => {
-                setIsSignUp(!isSignUp);
-                setError('');
-                setSuccessMsg('');
-              }}
-              className="text-[#E0D8D0]/60 hover:text-[#C5A267] text-[10px] uppercase tracking-widest transition-colors font-bold"
+              type="submit"
+              disabled={loading}
+              className="btn btn-primary btn-lg btn-full"
+              style={{ marginTop: '0.25rem' }}
             >
-              {isSignUp ? 'Already have an admin account? Login instead' : 'Need an admin account? Register one now'}
+              {loading ? (
+                <><span className="spinner" /> Processing…</>
+              ) : isSignUp ? (
+                <><ShieldCheck size={18} /> Create Admin Account</>
+              ) : (
+                <><Lock size={18} /> Authorize Access</>
+              )}
+            </button>
+          </form>
+
+          {/* Toggle sign-up / login */}
+          <div style={{ marginTop: '1.75rem', textAlign: 'center', borderTop: '1px solid var(--border)', paddingTop: '1.5rem' }}>
+            <button
+              onClick={() => { setIsSignUp(!isSignUp); setError(''); setSuccessMsg(''); }}
+              style={{
+                background: 'none', border: 'none', cursor: 'pointer',
+                fontSize: '0.8125rem', color: 'var(--text-muted)',
+                transition: 'color 0.15s', fontFamily: 'inherit',
+              }}
+              onMouseEnter={e => (e.currentTarget.style.color = 'var(--brand)')}
+              onMouseLeave={e => (e.currentTarget.style.color = 'var(--text-muted)')}
+            >
+              {isSignUp
+                ? 'Already have an admin account? Sign in →'
+                : 'Need an admin account? Register one →'}
             </button>
           </div>
         </div>
+
+        {/* Footer note */}
+        <p style={{ textAlign: 'center', marginTop: '1.5rem', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+          © 2026 Aura Trend · Restricted Console
+        </p>
       </div>
     </div>
   );
