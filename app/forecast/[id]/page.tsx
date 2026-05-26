@@ -121,7 +121,7 @@ export default function ForecastReportPage({ params }: { params: Promise<{ id: s
       }
       
       const opt = {
-        margin:       [0.4, 0.4, 0.8, 0.4], // Leave room at bottom for watermark
+        margin:       [0.4, 0.4, 0.8, 0.4] as [number, number, number, number], // Leave room at bottom for watermark
         filename:     `AuraTrend-Forecast-${id}.pdf`,
         image:        { type: 'jpeg' as const, quality: 0.98 },
         html2canvas:  { scale: 2, useCORS: true, logging: false, backgroundColor: '#070810' },
@@ -129,7 +129,7 @@ export default function ForecastReportPage({ params }: { params: Promise<{ id: s
         pagebreak:    { mode: ['avoid-all', 'css', 'legacy'] }
       };
       
-      await html2pdf().set(opt).from(element).toPdf().get('pdf').then((pdf: any) => {
+      await (html2pdf().set(opt).from(element).toPdf().get('pdf').then((pdf: any) => {
         const totalPages = pdf.internal.getNumberOfPages();
         for (let i = 1; i <= totalPages; i++) {
           pdf.setPage(i);
@@ -140,7 +140,7 @@ export default function ForecastReportPage({ params }: { params: Promise<{ id: s
           // Right page number
           pdf.text(`Page ${i} of ${totalPages}`, pdf.internal.pageSize.getWidth() - 1.0, pdf.internal.pageSize.getHeight() - 0.4);
         }
-      }).save();
+      }) as any).save();
     } catch (err) {
       console.error('Failed to generate PDF', err);
     } finally {
