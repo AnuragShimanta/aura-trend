@@ -21,6 +21,29 @@ interface ForecastData {
   overall_strategy: string;
 }
 
+const DEMO_DATA: ForecastData = {
+  metadata: { season: 'Summer 2027', region: 'Bangladesh', segment: 'premium', overall_confidence: 0.88, generated_at: new Date().toISOString() },
+  theme: { name: 'Techno-Natural Fusion', description: 'A seamless blend of high-performance technical fabrics with organic, nature-inspired silhouettes designed for the modern urban climate.', why_now: 'Rising temperatures combined with urban return-to-office mandates are driving demand for breathable, tech-forward apparel.', regional_interpretation: 'Adapting traditional South Asian lightweight layers using cooling polymers.', confidence: 0.92 },
+  colors: [
+    { rank: 1, name: 'Bioluminescent Teal', hex: '#4ECDC4', description: 'Vibrant, digital-first teal that transitions perfectly from screen to street.', usage: 'Primary base color for dresses and lightweight outerwear.', cultural_significance: 'Resonates with oceanic and monsoon themes in South Asia.', confidence: 0.89 },
+    { rank: 2, name: 'Sunbaked Terracotta', hex: '#E07A5F', description: 'Warm, grounding earth tone providing contrast to technical brights.', usage: 'Accent pieces and breathable cotton blends.', cultural_significance: 'Deeply rooted in traditional craftsmanship and pottery.', confidence: 0.85 }
+  ],
+  silhouettes: [
+    { rank: 1, name: 'Modular Cargo Skirt', description: 'Transformable midi-to-maxi skirt with hidden utility pockets and drawstring toggles.', why_will_sell: 'Versatility is key for budget-conscious premium buyers wanting multiple looks from one piece.', estimated_units_monthly: 12500, price_point: '৳2,800', manufacturing_difficulty: 'medium', confidence: 0.88 }
+  ],
+  materials: [
+    { rank: 1, name: 'Cooling Cupro Blend', cost_per_meter: 450, why_trending: 'Silk-like feel with advanced moisture wicking, perfect for high humidity.', profit_margin_percent: 65, bangladesh_availability: true, confidence: 0.91 }
+  ],
+  design_details: { primary_print: 'Digital Watermark Gradients', embroidery_trend: 'Tonal geometric threadwork', embellishment_level: 'minimal', cost_impact_percent: 8, cultural_elements: ['Jamdani-inspired motifs'], confidence: 0.84 },
+  pricing: { recommended_retail: 2800, why_this_price: 'Positioned just above fast fashion but below luxury, hitting the sweet spot for young urban professionals.', market_positioning: 'accessible premium', seasonal_variation: { peak_months: ['April', 'May'], peak_price: 3200, off_season_price: 2400 }, sustainability_premium: 300, confidence: 0.87 },
+  demand: { estimated_units_monthly: 45000, total_season_units: 180000, revenue_potential: 126000000, repeat_purchase_rate: 0.28, monthly_breakdown: [{ month: 'April', units: 45000 }, { month: 'May', units: 52000 }, { month: 'June', units: 38000 }], confidence: 0.86 },
+  risks: [{ risk: 'Supply chain delays for specialized Cupro fabrics', probability_percent: 35, mitigation: 'Secure local alternatives like treated Viscose blends 3 months in advance.' }],
+  opportunities: [{ opportunity: 'Direct-to-consumer pre-orders', how_to_capitalize: 'Launch a waitlist campaign using 3D renders before manufacturing begins.', revenue_impact: '+15% upfront cash flow' }],
+  recommendations: ['Prioritize breathable materials over complex constructions', 'Stock heavily on Teal variations for early season launch'],
+  overall_strategy: 'Focus on versatile, climate-adaptive garments that justify a premium price point through visible utility and cooling technologies.'
+};
+
+
 function ConfBar({ v }: { v: number }) {
   const pct = Math.round(v * 100);
   const color = pct >= 85 ? 'var(--success)' : pct >= 70 ? 'var(--warning)' : 'var(--error)';
@@ -61,6 +84,12 @@ export default function ForecastReportPage({ params }: { params: Promise<{ id: s
       
       const { data: profile } = await supabase.from('profiles').select('plan').eq('id', user.id).single();
       if (profile) setPlan(profile.plan);
+
+      if (id === 'demo') {
+        setData(DEMO_DATA);
+        setLoading(false);
+        return;
+      }
 
       const { data: result } = await supabase
         .from('forecast_results')
@@ -260,6 +289,17 @@ export default function ForecastReportPage({ params }: { params: Promise<{ id: s
         </Section>
 
         {/* Demand Chart */}
+        <div style={{ position: 'relative' }}>
+          {plan === 'free' && (
+            <div style={{ position: 'absolute', inset: 0, zIndex: 10, background: 'rgba(7,8,16,0.6)', backdropFilter: 'blur(8px)', borderRadius: '0.875rem', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '2rem', textAlign: 'center', border: '1px solid var(--border)' }}>
+              <div style={{ width: 48, height: 48, background: 'linear-gradient(135deg, var(--warning), var(--accent-gold))', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1rem' }}>
+                <TrendingUp size={24} color="#000" />
+              </div>
+              <h3 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#fff', marginBottom: '0.5rem' }}>Pro Feature: Demand Analytics</h3>
+              <p style={{ color: 'var(--text-secondary)', marginBottom: '1.5rem', maxWidth: 300 }}>Upgrade to see exact unit projections, revenue potential, and month-by-month demand curves.</p>
+              <Link href="/pricing" className="btn btn-gold">Upgrade to Pro</Link>
+            </div>
+          )}
         <Section title="Demand Forecast" icon="📊">
           {data.demand.monthly_breakdown && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.625rem', marginBottom: '1rem' }}>
@@ -276,6 +316,7 @@ export default function ForecastReportPage({ params }: { params: Promise<{ id: s
           )}
           <ConfBar v={data.demand.confidence} />
         </Section>
+        </div>
 
         {/* Design Details */}
         <Section title="Design Details" icon="🎯">
@@ -302,6 +343,14 @@ export default function ForecastReportPage({ params }: { params: Promise<{ id: s
         </Section>
 
         {/* Risks */}
+        <div style={{ position: 'relative' }}>
+          {plan === 'free' && (
+            <div style={{ position: 'absolute', inset: 0, zIndex: 10, background: 'rgba(7,8,16,0.6)', backdropFilter: 'blur(8px)', borderRadius: '0.875rem', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '2rem', textAlign: 'center', border: '1px solid var(--border)' }}>
+              <h3 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#fff', marginBottom: '0.5rem' }}>Pro Feature: Risk & Opportunities</h3>
+              <p style={{ color: 'var(--text-secondary)', marginBottom: '1.5rem', maxWidth: 300 }}>Identify supply chain risks and hidden market opportunities to maximize profit.</p>
+              <Link href="/pricing" className="btn btn-primary">Upgrade to Pro</Link>
+            </div>
+          )}
         <Section title="Risks & Mitigations" icon="⚠️">
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
             {data.risks.map((r, i) => (
@@ -330,6 +379,7 @@ export default function ForecastReportPage({ params }: { params: Promise<{ id: s
             ))}
           </div>
         </Section>
+        </div>
 
         {/* Recommendations */}
         <Section title="Recommendations" icon="✅">

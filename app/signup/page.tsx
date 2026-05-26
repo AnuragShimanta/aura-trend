@@ -81,7 +81,7 @@ export default function SignupPage() {
         full_name: form.fullName,
         company_name: form.companyName,
         plan: 'free',
-        forecasts_limit: 1,
+        forecasts_limit: 2,
         forecasts_used_this_month: 0,
         total_forecasts_created: 0,
       }, { onConflict: 'id', ignoreDuplicates: false });
@@ -94,7 +94,7 @@ export default function SignupPage() {
         full_name: form.fullName,
         company_name: form.companyName,
         plan: 'free',
-        forecasts_limit: 1,
+        forecasts_limit: 2,
         forecasts_used_this_month: 0,
         total_forecasts_created: 0,
       }, { onConflict: 'id', ignoreDuplicates: false });

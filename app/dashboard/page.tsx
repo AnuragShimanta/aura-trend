@@ -223,16 +223,37 @@ function HistoryTab({ forecasts, onDelete, onView }: { forecasts: Forecast[]; on
         />
       </div>
 
-      {forecasts.length === 0 ? (
+      {forecasts.length === 0 && (
         <div style={{ textAlign: 'center', padding: '4rem 1rem' }}>
           <History size={48} color="var(--border)" style={{ margin: '0 auto 1rem' }} />
           <h3 style={{ fontWeight: 700, color: 'var(--text-primary)', marginBottom: '0.5rem' }}>No forecasts yet</h3>
           <p style={{ color: 'var(--text-secondary)', marginBottom: '1.5rem' }}>Create your first AI forecast to see it here.</p>
         </div>
-      ) : filtered.length === 0 ? (
+      )}
+
+      {filtered.length === 0 && forecasts.length > 0 ? (
         <p style={{ color: 'var(--text-secondary)', textAlign: 'center', padding: '3rem 1rem' }}>No forecasts match your search.</p>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+          {/* Demo Forecast Card */}
+          <div className="card" style={{ padding: '1.25rem 1.5rem', display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap', border: '1px solid var(--brand-alpha-30)', background: 'linear-gradient(135deg, var(--bg-card) 0%, rgba(138,180,248,0.05) 100%)' }}>
+            <div style={{ width: 12, height: 44, borderRadius: '0.375rem', background: 'var(--brand)', flexShrink: 0 }} />
+            <div style={{ flex: 1, minWidth: 200 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.375rem', flexWrap: 'wrap' }}>
+                <span style={{ fontWeight: 700, fontSize: '1rem', color: 'var(--text-primary)' }}>Sample Forecast Report</span>
+                <span style={{ fontSize: '0.75rem', background: 'var(--brand-alpha-15)', color: 'var(--brand)', padding: '0.15rem 0.625rem', borderRadius: '9999px', fontWeight: 600 }}>Demo</span>
+              </div>
+              <div style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)' }}>
+                Click to see what your AI forecast will look like.
+              </div>
+            </div>
+            <div style={{ display: 'flex', gap: '0.5rem' }}>
+              <button onClick={() => onView('demo')} className="btn btn-outline btn-sm" style={{ display: 'flex', alignItems: 'center', gap: '0.375rem' }}>
+                <Eye size={14} /> View Sample
+              </button>
+            </div>
+          </div>
+
           {filtered.map(f => {
             const result = f.forecast_results?.[0];
             return (
@@ -388,7 +409,7 @@ export default function DashboardPage() {
           full_name: user.user_metadata?.full_name || '',
           company_name: user.user_metadata?.company_name || '',
           plan: 'free',
-          forecasts_limit: 1,
+          forecasts_limit: 2,
           forecasts_used_this_month: 0,
           total_forecasts_created: 0,
         }, { onConflict: 'id' })
@@ -396,11 +417,11 @@ export default function DashboardPage() {
         .single();
 
       setProfile(newProf
-        ? { ...newProf, email: user.email!, forecasts_limit: newProf.plan === 'free' ? 1 : newProf.forecasts_limit }
-        : { full_name: user.user_metadata?.full_name || '', company_name: user.user_metadata?.company_name || '', email: user.email!, plan: 'free', forecasts_used_this_month: 0, forecasts_limit: 1 }
+        ? { ...newProf, email: user.email!, forecasts_limit: newProf.plan === 'free' ? 2 : newProf.forecasts_limit }
+        : { full_name: user.user_metadata?.full_name || '', company_name: user.user_metadata?.company_name || '', email: user.email!, plan: 'free', forecasts_used_this_month: 0, forecasts_limit: 2 }
       );
     } else {
-      setProfile({ ...prof, email: user.email!, forecasts_limit: prof.plan === 'free' ? 1 : prof.forecasts_limit });
+      setProfile({ ...prof, email: user.email!, forecasts_limit: prof.plan === 'free' ? 2 : prof.forecasts_limit });
     }
 
     setForecasts(fc || []);
@@ -427,16 +448,8 @@ export default function DashboardPage() {
     { id: 'new', label: 'New Forecast', Icon: Plus },
     { id: 'history', label: `History (${forecasts.length})`, Icon: History },
     { id: 'settings', label: 'Settings', Icon: Settings },
-  ];
-
   return (
     <div style={{ minHeight: '100vh', background: 'var(--bg-surface)' }}>
-      {/* Background Aurora Orbs for Glass Effect */}
-      <div aria-hidden="true" style={{ position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none', zIndex: 0 }}>
-        <div style={{ position: 'absolute', top: -100, left: '20%', width: 400, height: 400, background: 'var(--orb-blue)', filter: 'blur(100px)', borderRadius: '50%' }} />
-        <div style={{ position: 'absolute', top: -50, right: '15%', width: 300, height: 300, background: 'var(--orb-purple)', filter: 'blur(100px)', borderRadius: '50%' }} />
-      </div>
-      
       {/* Header */}
       <header className="glass-header" style={{ position: 'sticky', top: 0, zIndex: 50 }}>
         <div style={{ position: 'relative', zIndex: 1, maxWidth: 1280, margin: '0 auto', padding: '0 1.5rem', height: '4.5rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
