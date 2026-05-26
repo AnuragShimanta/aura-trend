@@ -124,10 +124,10 @@ export default function SignupPage() {
             Join forward-thinking designers<br />forecasting with AI
           </h2>
           <p style={{ opacity: 0.85, lineHeight: 1.7, fontSize: '1.0625rem' }}>
-            Get started for free. 1 forecast/month included. No credit card required.
+            Get started for free. 2 forecasts/month included. No credit card required.
           </p>
           <div style={{ marginTop: '2rem', padding: '1.25rem', background: 'rgba(255,255,255,0.12)', borderRadius: '0.75rem', backdropFilter: 'blur(4px)' }}>
-            {['1 forecast per month', 'Full AI trend reports', 'Color & silhouette data', 'Bangladesh market data'].map(f => (
+            {['2 forecasts per month', 'Full AI trend reports', 'Color & silhouette data', 'Bangladesh market data'].map(f => (
               <div key={f} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.9rem', marginTop: '0.5rem', opacity: 0.9 }}>
                 <CheckCircle size={15} /> {f}
               </div>
