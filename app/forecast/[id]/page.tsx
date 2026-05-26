@@ -289,7 +289,17 @@ export default function ForecastReportPage({ params }: { params: Promise<{ id: s
         </Section>
 
         {/* Demand Chart */}
-        {plan !== 'free' && (
+        <div style={{ position: 'relative' }}>
+          {plan === 'free' && (
+            <div style={{ position: 'absolute', inset: 0, zIndex: 10, background: 'rgba(7,8,16,0.6)', backdropFilter: 'blur(8px)', borderRadius: '0.875rem', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '2rem', textAlign: 'center', border: '1px solid var(--border)' }}>
+              <div style={{ width: 48, height: 48, background: 'linear-gradient(135deg, var(--warning), var(--accent-gold))', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1rem' }}>
+                <TrendingUp size={24} color="#000" />
+              </div>
+              <h3 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#fff', marginBottom: '0.5rem' }}>Pro Feature: Demand Analytics</h3>
+              <p style={{ color: 'var(--text-secondary)', marginBottom: '1.5rem', maxWidth: 300 }}>Upgrade to see exact unit projections, revenue potential, and month-by-month demand curves.</p>
+              <Link href="/pricing" className="btn btn-gold">Upgrade to Pro</Link>
+            </div>
+          )}
           <Section title="Demand Forecast" icon="📊">
             {data.demand.monthly_breakdown && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.625rem', marginBottom: '1rem' }}>
@@ -306,7 +316,7 @@ export default function ForecastReportPage({ params }: { params: Promise<{ id: s
             )}
             <ConfBar v={data.demand.confidence} />
           </Section>
-        )}
+        </div>
 
         {/* Design Details */}
         <Section title="Design Details" icon="🎯">
@@ -332,38 +342,43 @@ export default function ForecastReportPage({ params }: { params: Promise<{ id: s
           )}
         </Section>
 
-        {/* Risks & Opportunities (Hidden on free tier) */}
-        {plan !== 'free' && (
-          <>
-            <Section title="Risks & Mitigations" icon="⚠️">
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                {data.risks.map((r, i) => (
-                  <div key={i} style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '1rem', alignItems: 'flex-start' }}>
-                    <div style={{ width: 48, height: 48, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: '0.875rem', background: r.probability_percent > 50 ? 'var(--error-alpha-15)' : r.probability_percent > 25 ? 'var(--warning-alpha-15)' : 'var(--success-alpha-15)', color: r.probability_percent > 50 ? 'var(--error)' : r.probability_percent > 25 ? 'var(--warning)' : 'var(--success)', flexShrink: 0 }}>
-                      {r.probability_percent}%
-                    </div>
-                    <div>
-                      <div style={{ fontWeight: 700, color: 'var(--text-primary)', marginBottom: '0.25rem' }}>{r.risk}</div>
-                      <div style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)' }}>Mitigation: {r.mitigation}</div>
-                    </div>
+        {/* Risks & Opportunities */}
+        <div style={{ position: 'relative' }}>
+          {plan === 'free' && (
+            <div style={{ position: 'absolute', inset: 0, zIndex: 10, background: 'rgba(7,8,16,0.6)', backdropFilter: 'blur(8px)', borderRadius: '0.875rem', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '2rem', textAlign: 'center', border: '1px solid var(--border)' }}>
+              <h3 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#fff', marginBottom: '0.5rem' }}>Pro Feature: Risk & Opportunities</h3>
+              <p style={{ color: 'var(--text-secondary)', marginBottom: '1.5rem', maxWidth: 300 }}>Identify supply chain risks and hidden market opportunities to maximize profit.</p>
+              <Link href="/pricing" className="btn btn-primary">Upgrade to Pro</Link>
+            </div>
+          )}
+          <Section title="Risks & Mitigations" icon="⚠️">
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+              {data.risks.map((r, i) => (
+                <div key={i} style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '1rem', alignItems: 'flex-start' }}>
+                  <div style={{ width: 48, height: 48, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: '0.875rem', background: r.probability_percent > 50 ? 'var(--error-alpha-15)' : r.probability_percent > 25 ? 'var(--warning-alpha-15)' : 'var(--success-alpha-15)', color: r.probability_percent > 50 ? 'var(--error)' : r.probability_percent > 25 ? 'var(--warning)' : 'var(--success)', flexShrink: 0 }}>
+                    {r.probability_percent}%
                   </div>
-                ))}
-              </div>
-            </Section>
+                  <div>
+                    <div style={{ fontWeight: 700, color: 'var(--text-primary)', marginBottom: '0.25rem' }}>{r.risk}</div>
+                    <div style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)' }}>Mitigation: {r.mitigation}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </Section>
 
-            <Section title="Opportunities" icon="💡">
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))', gap: '1rem' }}>
-                {data.opportunities.map((o, i) => (
-                  <div key={i} style={{ background: 'var(--success-alpha-10)', border: '1px solid var(--success-alpha-30)', borderRadius: '0.75rem', padding: '1.25rem' }}>
-                    <div style={{ fontWeight: 700, color: 'var(--success)', marginBottom: '0.5rem' }}>{o.opportunity}</div>
-                    <p style={{ fontSize: '0.8125rem', color: 'var(--text-primary)', marginBottom: '0.5rem' }}>{o.how_to_capitalize}</p>
-                    <div style={{ fontSize: '0.8125rem', fontWeight: 700, color: 'var(--success)' }}>Impact: {o.revenue_impact}</div>
-                  </div>
-                ))}
-              </div>
-            </Section>
-          </>
-        )}
+          <Section title="Opportunities" icon="💡">
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))', gap: '1rem' }}>
+              {data.opportunities.map((o, i) => (
+                <div key={i} style={{ background: 'var(--success-alpha-10)', border: '1px solid var(--success-alpha-30)', borderRadius: '0.75rem', padding: '1.25rem' }}>
+                  <div style={{ fontWeight: 700, color: 'var(--success)', marginBottom: '0.5rem' }}>{o.opportunity}</div>
+                  <p style={{ fontSize: '0.8125rem', color: 'var(--text-primary)', marginBottom: '0.5rem' }}>{o.how_to_capitalize}</p>
+                  <div style={{ fontSize: '0.8125rem', fontWeight: 700, color: 'var(--success)' }}>Impact: {o.revenue_impact}</div>
+                </div>
+              ))}
+            </div>
+          </Section>
+        </div>
 
         {/* Recommendations */}
         <Section title="Recommendations" icon="✅">
