@@ -123,7 +123,7 @@ export default function LandingPage() {
           </h1>
 
           <p className="animate-fade-up delay-200" style={{ fontSize: 'clamp(1.0625rem, 2.5vw, 1.25rem)', color: 'var(--text-secondary)', maxWidth: 600, margin: '0 auto 3rem', lineHeight: 1.75 }}>
-            Know what will sell before you produce. Save time, reduce risk, and maximize profit with AI forecasts tailored to South Asian markets — from <strong style={{ color: 'var(--text-primary)' }}>৳129 per forecast</strong>.
+            Know what will sell before you produce. Save time, reduce risk, and maximize profit with AI forecasts tailored to South Asian markets — from <strong style={{ color: 'var(--text-primary)' }}>৳79 per forecast</strong>.
           </p>
 
           <div className="animate-fade-up delay-300" style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap', marginBottom: '2rem' }}>
@@ -131,7 +131,7 @@ export default function LandingPage() {
               Start Free Today <ArrowRight size={18} />
             </Link>
             <Link href="/signup?plan=ppu" className="btn btn-outline btn-lg">
-              Buy 1 Forecast · ৳129
+              Buy 1 Forecast · ৳79
             </Link>
           </div>
 
