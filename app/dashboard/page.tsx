@@ -431,9 +431,15 @@ export default function DashboardPage() {
 
   return (
     <div style={{ minHeight: '100vh', background: 'var(--bg-surface)' }}>
+      {/* Background Aurora Orbs for Glass Effect */}
+      <div aria-hidden="true" style={{ position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none', zIndex: 0 }}>
+        <div style={{ position: 'absolute', top: -100, left: '20%', width: 400, height: 400, background: 'var(--orb-blue)', filter: 'blur(100px)', borderRadius: '50%' }} />
+        <div style={{ position: 'absolute', top: -50, right: '15%', width: 300, height: 300, background: 'var(--orb-purple)', filter: 'blur(100px)', borderRadius: '50%' }} />
+      </div>
+      
       {/* Header */}
-      <header className="glass-header">
-        <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 1.5rem', height: '4.5rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+      <header className="glass-header" style={{ position: 'sticky', top: 0, zIndex: 50 }}>
+        <div style={{ position: 'relative', zIndex: 1, maxWidth: 1280, margin: '0 auto', padding: '0 1.5rem', height: '4.5rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.875rem' }}>
             <div style={{ width: 34, height: 34, borderRadius: '0.625rem', background: 'linear-gradient(135deg,var(--brand),var(--accent))', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <TrendingUp size={18} color="#fff" />
