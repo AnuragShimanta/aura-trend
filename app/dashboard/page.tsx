@@ -441,7 +441,7 @@ export default function DashboardPage() {
   };
 
   if (loading) return (
-    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--bg-base)' }}>
+    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
       <div style={{ textAlign: 'center' }}>
         <div className="spinner spinner-dark" style={{ margin: '0 auto 1rem', width: 36, height: 36, borderWidth: 3 }} />
         <p style={{ color: 'var(--text-secondary)' }}>Loading your dashboard…</p>
@@ -456,7 +456,7 @@ export default function DashboardPage() {
   ];
 
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--bg-surface)' }}>
+    <div style={{ minHeight: '100vh' }}>
       {/* Header — iOS-style frosted glass, always on */}
       <header style={{
         position: 'sticky', top: 0, zIndex: 999,
@@ -494,7 +494,7 @@ export default function DashboardPage() {
       {profile && <PlanBar profile={profile} historyCount={forecasts.length} />}
 
       {/* Tabs */}
-      <div style={{ background: 'var(--bg-base)', borderBottom: '1px solid var(--border)' }}>
+      <div style={{ borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
         <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 1.5rem' }}>
           <nav className="tab-nav">
             {TABS.map(({ id, label, Icon }) => (
@@ -507,7 +507,7 @@ export default function DashboardPage() {
       </div>
 
       {/* Content */}
-      <main style={{ maxWidth: 1280, margin: '0 auto', padding: '0 1.5rem 4rem', background: 'var(--bg-base)' }}>
+      <main style={{ maxWidth: 1280, margin: '0 auto', padding: '0 1.5rem 4rem' }}>
         {profile && tab === 'new' && <NewForecastTab profile={profile} historyCount={forecasts.length} onCreated={handleForecastCreated} />}
         {tab === 'history' && <HistoryTab forecasts={forecasts} onDelete={id => setForecasts(p => p.filter(f => f.id !== id))} onView={id => router.push(`/forecast/${id}`)} />}
         {profile && tab === 'settings' && <SettingsTab profile={profile} forecasts={forecasts} />}
