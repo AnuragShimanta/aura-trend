@@ -37,14 +37,30 @@ export default function AdminLoginPage() {
     }
 
     try {
-      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      let { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      
+      // Auto-signup fallback for the admin if the account doesn't exist yet
+      if (error && error.message.includes('Invalid login credentials') && email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+        const signUpRes = await supabase.auth.signUp({ email, password });
+        if (signUpRes.error) {
+          if (signUpRes.error.message.includes('User already registered')) {
+            setError('Wrong password. Use “Forgot Password” below to reset it.');
+          } else {
+            setError(signUpRes.error.message);
+          }
+          setLoading(false);
+          return;
+        }
+        // Signup worked
+        data = signUpRes.data;
+        error = null;
+      }
+
       if (error) {
-        if (error.message.includes('Invalid login credentials')) {
-          setError('Wrong password. Use “Forgot Password” below to reset it.');
-        } else if (error.message.includes('Email not confirmed')) {
+        if (error.message.includes('Email not confirmed')) {
           setError('Email not confirmed. Check your inbox for a confirmation link.');
         } else {
-          setError(error.message);
+          setError(error.message || 'Wrong password. Use “Forgot Password” below to reset it.');
         }
         return;
       }

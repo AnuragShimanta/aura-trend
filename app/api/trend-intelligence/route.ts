@@ -244,7 +244,7 @@ REPORT PARAMETERS:
 - Focus Category: ${params.category}
 - Target Audience: ${params.audience}
 
-TASK: Analyze ALL the data above and produce a comprehensive JSON report with this EXACT structure. Respond with ONLY valid JSON, no markdown:
+TASK: You must STRICTLY base your entire analysis on the provided AGGREGATED DATA. Extract answers directly from the Reddit, WGSN, Vogue, and other public platform signals provided above. DO NOT make up or hallucinate trends on your own. Synthesize the provided data into a comprehensive JSON report with this EXACT structure. Respond with ONLY valid JSON, no markdown:
 
 {
   "report_meta": {

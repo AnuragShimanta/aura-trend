@@ -118,6 +118,23 @@ function NewForecastTab({ profile, historyCount, onCreated }: { profile: Profile
 
   return (
     <div style={{ maxWidth: 720, margin: '0 auto', padding: '2rem 0' }}>
+      {/* Loading Overlay */}
+      {loading && (
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(5, 5, 10, 0.85)', backdropFilter: 'blur(12px)', zIndex: 9999, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+          <div style={{ width: 80, height: 80, position: 'relative', marginBottom: '2rem' }}>
+            <div style={{ position: 'absolute', inset: 0, border: '4px solid rgba(138,180,248,0.2)', borderRadius: '50%' }} />
+            <div style={{ position: 'absolute', inset: 0, border: '4px solid var(--brand)', borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 1s linear infinite' }} />
+            <Sparkles style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', color: 'var(--brand)' }} size={32} />
+          </div>
+          <h3 style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '0.5rem', background: 'linear-gradient(135deg, #fff, #a0aec0)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+            Synthesizing Intelligence
+          </h3>
+          <p style={{ color: 'var(--text-secondary)', maxWidth: 400, textAlign: 'center', fontSize: '0.9rem', lineHeight: 1.5 }}>
+            Aura AI is aggregating data from WGSN, Vogue, Reddit, and global trend signals. This takes about 30–60 seconds...
+          </p>
+        </div>
+      )}
+
       <div style={{ marginBottom: '2rem' }}>
         <h2 style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '0.5rem' }}>Create New Forecast</h2>
         <p style={{ color: 'var(--text-secondary)' }}>Configure your parameters and our AI will generate a comprehensive trend report.</p>
@@ -371,7 +388,7 @@ export default function DashboardPage() {
           full_name: user.user_metadata?.full_name || '',
           company_name: user.user_metadata?.company_name || '',
           plan: 'free',
-          forecasts_limit: 2,
+          forecasts_limit: 1,
           forecasts_used_this_month: 0,
           total_forecasts_created: 0,
         }, { onConflict: 'id' })
@@ -379,11 +396,11 @@ export default function DashboardPage() {
         .single();
 
       setProfile(newProf
-        ? { ...newProf, email: user.email! }
-        : { full_name: user.user_metadata?.full_name || '', company_name: user.user_metadata?.company_name || '', email: user.email!, plan: 'free', forecasts_used_this_month: 0, forecasts_limit: 2 }
+        ? { ...newProf, email: user.email!, forecasts_limit: newProf.plan === 'free' ? 1 : newProf.forecasts_limit }
+        : { full_name: user.user_metadata?.full_name || '', company_name: user.user_metadata?.company_name || '', email: user.email!, plan: 'free', forecasts_used_this_month: 0, forecasts_limit: 1 }
       );
     } else {
-      setProfile({ ...prof, email: user.email! });
+      setProfile({ ...prof, email: user.email!, forecasts_limit: prof.plan === 'free' ? 1 : prof.forecasts_limit });
     }
 
     setForecasts(fc || []);
