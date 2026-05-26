@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { Eye, EyeOff, Lock, Mail, ShieldCheck, Sparkles } from 'lucide-react';
@@ -20,7 +20,6 @@ export default function AdminLoginPage() {
   const [isSettingNewPassword, setIsSettingNewPassword] = useState(false);
   const router = useRouter();
 
-  import { useEffect } from 'react';
   useEffect(() => {
     const { data: authListener } = supabase.auth.onAuthStateChange((event) => {
       if (event === 'PASSWORD_RECOVERY') {
@@ -96,7 +95,7 @@ export default function AdminLoginPage() {
           return;
         }
         // Signup worked
-        data = signUpRes.data;
+        data = signUpRes.data as any;
         error = null;
       }
 

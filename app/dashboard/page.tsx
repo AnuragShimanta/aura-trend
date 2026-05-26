@@ -453,6 +453,8 @@ export default function DashboardPage() {
     { id: 'new', label: 'New Forecast', Icon: Plus },
     { id: 'history', label: `History (${forecasts.length})`, Icon: History },
     { id: 'settings', label: 'Settings', Icon: Settings },
+  ];
+
   return (
     <div style={{ minHeight: '100vh', background: 'var(--bg-surface)' }}>
       {/* Header */}
