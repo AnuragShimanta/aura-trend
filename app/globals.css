@@ -8,9 +8,9 @@
 :root {
   --bg-base:        #06050f;
   --bg-surface:     transparent;
-  --bg-card:        rgba(255,255,255,0.05);
-  --bg-input:       rgba(255,255,255,0.06);
-  --bg-muted:       rgba(255,255,255,0.07);
+  --bg-card:        rgba(10, 8, 22, 0.72);
+  --bg-input:       rgba(12, 10, 26, 0.80);
+  --bg-muted:       rgba(255,255,255,0.08);
   --border:         rgba(255,255,255,0.07);
   --border-bright:  rgba(138,180,248,0.25);
   --border-focus:   rgba(138,180,248,0.55);
@@ -33,10 +33,10 @@
   --error:          #F87171;
 
   /* Liquid Glass orb palette — deeper purple, magenta-pink, less teal */
-  --orb-blue:   rgba(70, 30, 220, 0.4);
-  --orb-purple: rgba(130, 10, 240, 0.48);
-  --orb-teal:   rgba(40, 180, 180, 0.1);
-  --orb-pink:   rgba(210, 40, 190, 0.35);
+  --orb-blue:   rgba(70, 30, 220, 0.28);
+  --orb-purple: rgba(130, 10, 240, 0.33);
+  --orb-teal:   rgba(40, 180, 180, 0.07);
+  --orb-pink:   rgba(210, 40, 190, 0.24);
 
   --shadow-sm: 0 4px 24px rgba(0,0,0,0.5);
   --shadow-md: 0 8px 40px rgba(0,0,0,0.6);
@@ -147,26 +147,24 @@ h1, h2, h3, h4, h5, h6 {
 
 /* ── Liquid Glass — Apple visionOS style ────────────────── */
 .liquid-glass {
-  /* Near-invisible tint — content behind shows through clearly */
-  background: rgba(255, 255, 255, 0.05);
-  backdrop-filter: blur(28px) saturate(200%);
-  -webkit-backdrop-filter: blur(28px) saturate(200%);
+  /* Dark frosted tint — legible + glassy. Glass = blur + dark base, not invisibility */
+  background: rgba(10, 8, 22, 0.72);
+  backdrop-filter: blur(32px) saturate(180%);
+  -webkit-backdrop-filter: blur(32px) saturate(180%);
   border: 1px solid rgba(255, 255, 255, 0.13);
   border-radius: 1.25rem;
-  /* Multi-layer shadow = glass refraction illusion */
   box-shadow:
-    inset 0 2px 0 0 rgba(255, 255, 255, 0.18),  /* top specular (light catch) */
-    inset 1px 0 0 0 rgba(255, 255, 255, 0.07),  /* left specular */
-    inset 0 -1px 0 0 rgba(0, 0, 0, 0.25),       /* bottom inner shadow */
-    0 8px 40px rgba(0, 0, 0, 0.55),              /* drop shadow */
-    0 0 0 0.5px rgba(190, 100, 255, 0.15);       /* purple rim glow */
+    inset 0 2px 0 0 rgba(255, 255, 255, 0.12),
+    inset 1px 0 0 0 rgba(255, 255, 255, 0.06),
+    inset 0 -1px 0 0 rgba(0, 0, 0, 0.3),
+    0 8px 40px rgba(0, 0, 0, 0.55),
+    0 0 0 0.5px rgba(190, 100, 255, 0.12);
   position: relative;
   overflow: hidden;
   transition: transform 0.35s cubic-bezier(.4,0,.2,1),
               box-shadow 0.35s cubic-bezier(.4,0,.2,1),
               border-color 0.35s ease;
 }
-/* Glass gradient sheen — diagonal highlight like real curved glass */
 .liquid-glass::before {
   content: '';
   position: absolute;
@@ -174,10 +172,9 @@ h1, h2, h3, h4, h5, h6 {
   border-radius: inherit;
   background: linear-gradient(
     135deg,
-    rgba(255,255,255,0.10) 0%,
-    rgba(255,255,255,0.03) 35%,
-    transparent 60%,
-    rgba(0, 0, 0, 0.06) 100%
+    rgba(255,255,255,0.07) 0%,
+    rgba(255,255,255,0.02) 35%,
+    transparent 60%
   );
   pointer-events: none;
   z-index: 0;
@@ -185,30 +182,30 @@ h1, h2, h3, h4, h5, h6 {
 .liquid-glass > * { position: relative; z-index: 1; }
 .liquid-glass:hover {
   transform: translateY(-5px);
-  border-color: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.2);
   box-shadow:
-    inset 0 2px 0 0 rgba(255, 255, 255, 0.22),
-    inset 1px 0 0 0 rgba(255, 255, 255, 0.1),
-    inset 0 -1px 0 0 rgba(0, 0, 0, 0.25),
+    inset 0 2px 0 0 rgba(255, 255, 255, 0.16),
+    inset 1px 0 0 0 rgba(255, 255, 255, 0.08),
+    inset 0 -1px 0 0 rgba(0, 0, 0, 0.3),
     0 16px 60px rgba(0, 0, 0, 0.65),
-    0 0 0 0.5px rgba(200, 120, 255, 0.25),
-    0 0 60px rgba(150, 60, 255, 0.12);
+    0 0 0 0.5px rgba(200, 120, 255, 0.22),
+    0 0 60px rgba(150, 60, 255, 0.1);
 }
 
 /* ── Card (legacy alias — keep dashboard working) ──────── */
 .card {
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(10, 8, 22, 0.72);
   border-radius: 1.25rem;
   border: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow:
-    inset 0 2px 0 0 rgba(255, 255, 255, 0.12),
+    inset 0 2px 0 0 rgba(255, 255, 255, 0.08),
     inset 0 -1px 0 0 rgba(0, 0, 0, 0.2),
     0 8px 32px rgba(0, 0, 0, 0.5);
   transition: transform 0.35s cubic-bezier(.4,0,.2,1),
               box-shadow 0.35s cubic-bezier(.4,0,.2,1),
               border-color 0.35s ease;
-  backdrop-filter: blur(28px) saturate(200%);
-  -webkit-backdrop-filter: blur(28px) saturate(200%);
+  backdrop-filter: blur(32px) saturate(180%);
+  -webkit-backdrop-filter: blur(32px) saturate(180%);
   position: relative;
   overflow: hidden;
 }
@@ -217,18 +214,18 @@ h1, h2, h3, h4, h5, h6 {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: linear-gradient(135deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.02) 35%, transparent 60%);
+  background: linear-gradient(135deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.01) 35%, transparent 60%);
   pointer-events: none;
   z-index: 0;
 }
 .card:hover {
   transform: translateY(-4px);
   box-shadow:
-    inset 0 2px 0 0 rgba(255, 255, 255, 0.16),
+    inset 0 2px 0 0 rgba(255, 255, 255, 0.12),
     inset 0 -1px 0 0 rgba(0, 0, 0, 0.2),
     0 16px 48px rgba(0, 0, 0, 0.65),
-    0 0 0 0.5px rgba(190, 100, 255, 0.2);
-  border-color: rgba(255, 255, 255, 0.18);
+    0 0 0 0.5px rgba(190, 100, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.16);
 }
 
 /* ── Brand Gradient Text (animated) ─────────────────────── */

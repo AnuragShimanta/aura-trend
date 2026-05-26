@@ -153,7 +153,7 @@ export default function LandingPage() {
                 <div className="liquid-glass" style={{
                   padding: '2rem', height: '100%', cursor: 'default',
                   borderColor: `${f.color}22`,
-                  boxShadow: `inset 0 2px 0 0 rgba(255,255,255,0.18), inset 1px 0 0 0 rgba(255,255,255,0.07), inset 0 -1px 0 0 rgba(0,0,0,0.25), 0 8px 40px rgba(0,0,0,0.55), 0 0 0 0.5px ${f.color}20`,
+                  boxShadow: `inset 0 2px 0 0 rgba(255,255,255,0.12), inset 1px 0 0 0 rgba(255,255,255,0.06), inset 0 -1px 0 0 rgba(0,0,0,0.3), 0 8px 40px rgba(0,0,0,0.55), 0 0 0 0.5px ${f.color}15`,
                 }}
                   onMouseEnter={e => {
                     const el = e.currentTarget as HTMLDivElement;
