@@ -17,10 +17,10 @@ function useReveal() {
   return { ref, visible };
 }
 
-function Reveal({ children, delay = 0, className = '' }: { children: React.ReactNode; delay?: number; className?: string }) {
+function Reveal({ children, delay = 0, className = '', style = {} }: { children: React.ReactNode; delay?: number; className?: string; style?: React.CSSProperties }) {
   const { ref, visible } = useReveal();
   return (
-    <div ref={ref} className={className} style={{ opacity: visible ? 1 : 0, transform: visible ? 'translateY(0)' : 'translateY(36px)', transition: `opacity 0.75s ${delay}ms cubic-bezier(.4,0,.2,1), transform 0.75s ${delay}ms cubic-bezier(.4,0,.2,1)` }}>
+    <div ref={ref} className={className} style={{ opacity: visible ? 1 : 0, transform: visible ? 'translateY(0)' : 'translateY(36px)', transition: `opacity 0.75s ${delay}ms cubic-bezier(.4,0,.2,1), transform 0.75s ${delay}ms cubic-bezier(.4,0,.2,1)`, ...style }}>
       {children}
     </div>
   );
@@ -238,10 +238,10 @@ export default function LandingPage() {
               const isFeatured = p.style === 'featured';
               const isGold = p.style === 'gold';
               return (
-                <Reveal key={p.name} delay={i * 90}>
+                <Reveal key={p.name} delay={i * 90} className="" style={{ height: '100%' }}>
                   <div style={{
                     position: 'relative', padding: '2rem',
-                    borderRadius: '1.5rem',
+                    borderRadius: '1.5rem', height: '100%',
                     background: isFeatured
                       ? 'linear-gradient(160deg, rgba(138,180,248,0.15) 0%, rgba(192,132,252,0.12) 100%)'
                       : isGold
@@ -258,12 +258,11 @@ export default function LandingPage() {
                       : isGold
                       ? '0 20px 60px rgba(251,191,36,0.1)'
                       : 'var(--shadow-sm)',
-                    transform: isFeatured ? 'scale(1.03)' : 'scale(1)',
                     transition: 'all 0.35s ease',
                     display: 'flex', flexDirection: 'column',
                   }}
-                    onMouseEnter={e => { (e.currentTarget as HTMLDivElement).style.transform = isFeatured ? 'scale(1.05)' : 'translateY(-4px)'; }}
-                    onMouseLeave={e => { (e.currentTarget as HTMLDivElement).style.transform = isFeatured ? 'scale(1.03)' : ''; }}>
+                    onMouseEnter={e => { (e.currentTarget as HTMLDivElement).style.transform = 'translateY(-4px)'; }}
+                    onMouseLeave={e => { (e.currentTarget as HTMLDivElement).style.transform = ''; }}>
 
                     {p.badge && (
                       <div style={{

@@ -9,12 +9,13 @@ import { Eye, EyeOff, Lock, Mail, ShieldCheck, Sparkles } from 'lucide-react';
 const ADMIN_EMAIL = 'anuragbarua771@gmail.com';
 
 export default function AdminLoginPage() {
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(ADMIN_EMAIL);
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [successMsg, setSuccessMsg] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [resetMode, setResetMode] = useState(false);
   const router = useRouter();
 
   const handleAuth = async (e: React.FormEvent) => {
@@ -23,11 +24,31 @@ export default function AdminLoginPage() {
     setError('');
     setSuccessMsg('');
 
+    if (resetMode) {
+      // Send password reset email
+      const { error } = await supabase.auth.resetPasswordForEmail(ADMIN_EMAIL, {
+        redirectTo: `${window.location.origin}/admin/login`,
+      });
+      setLoading(false);
+      if (error) { setError(error.message); return; }
+      setSuccessMsg('Password reset email sent to ' + ADMIN_EMAIL + '. Check your inbox.');
+      setResetMode(false);
+      return;
+    }
+
     try {
       const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) { setError(error.message); return; }
+      if (error) {
+        if (error.message.includes('Invalid login credentials')) {
+          setError('Wrong password. Use “Forgot Password” below to reset it.');
+        } else if (error.message.includes('Email not confirmed')) {
+          setError('Email not confirmed. Check your inbox for a confirmation link.');
+        } else {
+          setError(error.message);
+        }
+        return;
+      }
       if (data.session && data.user) {
-        // Hard gate — only the owner can access this panel.
         if (data.user.email?.toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
           await supabase.auth.signOut();
           setError('Access denied. This panel is restricted.');
@@ -150,7 +171,8 @@ export default function AdminLoginPage() {
               </div>
             </div>
 
-            {/* Password */}
+            {/* Password — hidden when requesting reset */}
+            {!resetMode && (
             <div>
               <label htmlFor="password" className="input-label">Password</label>
               <div style={{ position: 'relative' }}>
@@ -162,7 +184,7 @@ export default function AdminLoginPage() {
                   id="password"
                   type={showPassword ? 'text' : 'password'}
                   autoComplete="current-password"
-                  required
+                  required={!resetMode}
                   value={password}
                   onChange={e => setPassword(e.target.value)}
                   className="input-base"
@@ -187,6 +209,7 @@ export default function AdminLoginPage() {
                 </button>
               </div>
             </div>
+            )}
 
             {/* Error */}
             {error && (
@@ -212,12 +235,26 @@ export default function AdminLoginPage() {
               style={{ marginTop: '0.25rem' }}
             >
               {loading ? (
-                <><span className="spinner" /> Processing…</>
+                <><span className="spinner" /> {resetMode ? 'Sending reset email…' : 'Processing…'}</>
+              ) : resetMode ? (
+                <><Sparkles size={18} /> Send Password Reset Email</>
               ) : (
                 <><Lock size={18} /> Authorize Access</>
               )}
             </button>
           </form>
+
+          {/* Forgot password toggle */}
+          <div style={{ marginTop: '1.5rem', textAlign: 'center', borderTop: '1px solid var(--border)', paddingTop: '1.25rem' }}>
+            <button
+              onClick={() => { setResetMode(!resetMode); setError(''); setSuccessMsg(''); }}
+              style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '0.8125rem', color: 'var(--text-muted)', transition: 'color 0.15s', fontFamily: 'inherit' }}
+              onMouseEnter={e => (e.currentTarget.style.color = 'var(--brand)')}
+              onMouseLeave={e => (e.currentTarget.style.color = 'var(--text-muted)')}
+            >
+              {resetMode ? '← Back to sign in' : 'Forgot password? Reset via email →'}
+            </button>
+          </div>
         </div>
 
         {/* Footer note */}
