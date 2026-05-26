@@ -464,15 +464,14 @@ export default function DashboardPage() {
 
   return (
     <div style={{ minHeight: '100vh', background: 'var(--bg-surface)' }}>
-      {/* Header — glass blurs in on scroll */}
+      {/* Header — iOS-style glass blurs in on scroll */}
       <header style={{
         position: 'sticky', top: 0, zIndex: 50,
-        background: scrolled ? 'rgba(7, 8, 16, 0.85)' : 'transparent',
-        backdropFilter: scrolled ? 'blur(24px) saturate(180%)' : 'none',
-        WebkitBackdropFilter: scrolled ? 'blur(24px) saturate(180%)' : 'none',
-        borderBottom: scrolled ? '1px solid rgba(255,255,255,0.08)' : '1px solid transparent',
-        boxShadow: scrolled ? '0 1px 40px rgba(0,0,0,0.4)' : 'none',
-        transition: 'background 0.35s ease, backdrop-filter 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease',
+        background: scrolled ? 'rgba(255, 255, 255, 0.04)' : 'transparent',
+        backdropFilter: scrolled ? 'blur(28px) saturate(200%) brightness(1.1)' : 'none',
+        WebkitBackdropFilter: scrolled ? 'blur(28px) saturate(200%) brightness(1.1)' : 'none',
+        borderBottom: scrolled ? '1px solid rgba(255,255,255,0.07)' : '1px solid transparent',
+        transition: 'background 0.4s ease, backdrop-filter 0.4s ease, border-color 0.4s ease',
       }}>
         <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 1.5rem', height: '4.5rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.875rem' }}>
