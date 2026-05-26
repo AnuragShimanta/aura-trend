@@ -243,6 +243,7 @@ export default function LandingPage() {
                       ? 'inset 0 2px 0 0 rgba(255,255,255,0.2), inset 1px 0 0 0 rgba(255,255,255,0.08), inset 0 -1px 0 0 rgba(0,0,0,0.25), 0 8px 40px rgba(0,0,0,0.55), 0 0 60px rgba(251,191,36,0.1), 0 0 0 0.5px rgba(251,191,36,0.2)'
                       : 'inset 0 2px 0 0 rgba(255,255,255,0.18), inset 1px 0 0 0 rgba(255,255,255,0.07), inset 0 -1px 0 0 rgba(0,0,0,0.25), 0 8px 40px rgba(0,0,0,0.55), 0 0 0 0.5px rgba(190,100,255,0.12)',
                     display: 'flex', flexDirection: 'column',
+                    overflow: 'visible',
                   }}
                     onMouseEnter={e => {
                       const el = e.currentTarget as HTMLDivElement;
