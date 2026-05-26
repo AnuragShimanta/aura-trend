@@ -79,17 +79,17 @@ export default function ForecastReportPage({ params }: { params: Promise<{ id: s
 
   useEffect(() => {
     (async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) { router.push('/login'); return; }
-      
-      const { data: profile } = await supabase.from('profiles').select('plan').eq('id', user.id).single();
-      if (profile) setPlan(profile.plan);
-
       if (id === 'demo') {
         setData(DEMO_DATA);
         setLoading(false);
         return;
       }
+
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) { router.push('/login'); return; }
+      
+      const { data: profile } = await supabase.from('profiles').select('plan').eq('id', user.id).single();
+      if (profile) setPlan(profile.plan);
 
       const { data: result } = await supabase
         .from('forecast_results')
@@ -326,7 +326,7 @@ ${watermarkRow}
 </html>`;
 
       const container = document.createElement('div');
-      container.style.cssText = 'position:fixed;left:-9999px;top:0;width:780px;background:white;';
+      container.style.cssText = 'position:absolute;left:0;top:0;width:780px;background:white;z-index:-1000;';
       container.innerHTML = html;
       document.body.appendChild(container);
 
@@ -387,16 +387,14 @@ ${watermarkRow}
             </div>
 
           </div>
-          {plan !== 'free' && (
-            <button onClick={downloadPDF} disabled={downloadingPdf} className="btn btn-primary btn-sm" style={{ display: 'flex', alignItems: 'center', gap: '0.375rem' }}>
-              {downloadingPdf ? <span className="spinner" style={{ width: 14, height: 14 }} /> : <FileText size={14} />}
-              {downloadingPdf ? 'Generating...' : 'Download PDF'}
-            </button>
-          )}
+          <button onClick={downloadPDF} disabled={downloadingPdf} className="btn btn-primary btn-sm" style={{ display: 'flex', alignItems: 'center', gap: '0.375rem' }}>
+            {downloadingPdf ? <span className="spinner" style={{ width: 14, height: 14 }} /> : <FileText size={14} />}
+            {downloadingPdf ? 'Generating...' : 'Download PDF'}
+          </button>
         </div>
       </header>
 
-      <main id="report-content" style={{ maxWidth: 960, margin: '0 auto', padding: '2rem 1.5rem 4rem' }}>
+      <main id="report-content" style={{ maxWidth: 960, margin: '0 auto', padding: '6rem 1.5rem 4rem' }}>
         {/* Executive Summary */}
         <Section title="Executive Summary" icon="🎯">
           <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: '1.5rem', alignItems: 'start' }}>
