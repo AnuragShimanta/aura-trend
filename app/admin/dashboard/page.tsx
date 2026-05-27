@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
-import { Database, FileText, Activity, Users, Radio } from 'lucide-react';
+import { Database, FileText, Activity, Users, Radio, ServerCrash, CheckCircle2 } from 'lucide-react';
 
 interface Forecast {
   id?: string;
@@ -16,6 +16,7 @@ interface Forecast {
 export default function AdminDashboardPage() {
   const [loading, setLoading] = useState(true);
   const [forecasts, setForecasts] = useState<Forecast[]>([]);
+  const [pipelineStats, setPipelineStats] = useState({ totalSignals: 0, lastRun: null as string | null });
 
   const fetchStats = async () => {
     try {
@@ -24,12 +25,27 @@ export default function AdminDashboardPage() {
         .select('*')
         .order('created_at', { ascending: false });
         
+      const { count: metricsCount } = await supabase
+        .from('trend_metrics')
+        .select('*', { count: 'exact', head: true });
+
+      const { data: latestMetric } = await supabase
+        .from('trend_metrics')
+        .select('extracted_at')
+        .order('extracted_at', { ascending: false })
+        .limit(1);
+
       if (error) {
         console.error("Supabase Error:", error);
         setForecasts([]);
       } else if (data) {
         setForecasts(data);
       }
+
+      setPipelineStats({
+        totalSignals: metricsCount || 0,
+        lastRun: latestMetric?.[0]?.extracted_at || null
+      });
     } catch (err) {
       console.error("Fetch failed:", err);
       setForecasts([]);
@@ -87,6 +103,38 @@ export default function AdminDashboardPage() {
       <main className="-mt-32">
         <div className="mx-auto max-w-7xl px-4 pb-12 sm:px-6 lg:px-8">
           
+          <h2 className="text-[10px] uppercase tracking-[0.2em] font-bold text-[#E0D8D0]/50 mb-4">Pipeline Health</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+            <div className="bg-[#1A1A1A] border border-[#2A2A2A] p-6 flex flex-col justify-between">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-[10px] uppercase tracking-[0.2em] font-bold text-[#E0D8D0]/50">Database Signals</h3>
+                <Database className="w-4 h-4 text-[#C5A267]" />
+              </div>
+              <div className="flex items-end gap-3">
+                <p className="text-4xl font-serif text-[#E0D8D0]">{pipelineStats.totalSignals}</p>
+                <p className="text-xs text-[#E0D8D0]/50 mb-1">Total Keywords Indexed</p>
+              </div>
+            </div>
+
+            <div className="bg-[#1A1A1A] border border-[#2A2A2A] p-6 flex flex-col justify-between">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-[10px] uppercase tracking-[0.2em] font-bold text-[#E0D8D0]/50">Scraper Status</h3>
+                {pipelineStats.lastRun ? (
+                  <CheckCircle2 className="w-4 h-4 text-green-500" />
+                ) : (
+                  <ServerCrash className="w-4 h-4 text-red-500" />
+                )}
+              </div>
+              <div>
+                <p className="text-xl font-serif text-[#E0D8D0] truncate">
+                  {pipelineStats.lastRun ? new Date(pipelineStats.lastRun).toLocaleString() : 'No Data Found'}
+                </p>
+                <p className="text-xs text-[#E0D8D0]/50 mt-1">Last Successful Extraction</p>
+              </div>
+            </div>
+          </div>
+
+          <h2 className="text-[10px] uppercase tracking-[0.2em] font-bold text-[#E0D8D0]/50 mb-4">Platform Usage</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
             <div className="bg-[#1A1A1A] border border-[#2A2A2A] p-6">
               <div className="flex items-center justify-between mb-4">
