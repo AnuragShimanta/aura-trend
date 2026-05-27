@@ -6,6 +6,7 @@ import { contextEnrichmentAgent } from '@/lib/agents/contextEnrichmentAgent';
 import { geminiOrchestrationAgent } from '@/lib/agents/geminiOrchestrationAgent';
 import { responseProcessingAgent } from '@/lib/agents/responseProcessingAgent';
 import { dbPersistenceAgent } from '@/lib/agents/dbPersistenceAgent';
+import { trendGroundingAgent } from '@/lib/agents/trendGroundingAgent';
 
 export async function POST(request: Request) {
   const startTime = Date.now();
@@ -27,29 +28,53 @@ export async function POST(request: Request) {
     }
     const validatedInput = validationResult.data;
 
-    // ─── Agent 3: Context Enrichment ────────────────────────
+    // ─── Agent 3: Trend Grounding (real data first!) ────────
+    // This queries Supabase trend_metrics for verified keyword signals.
+    // If the table is populated (run scraper.py), Gemini gets real data.
+    // If empty, narrative will warn the user to run the scraper.
+    const groundingResult = await trendGroundingAgent(validatedInput);
+
+    // ─── Agent 4: Context Enrichment ────────────────────────
     const enrichedContext = await contextEnrichmentAgent(validatedInput);
 
-    // ─── Agent 4: Gemini Orchestration ──────────────────────
+    // ─── Agent 5: Gemini Orchestration ──────────────────────
     const geminiResult = await geminiOrchestrationAgent(validatedInput, auth, enrichedContext);
 
-    // ─── Agent 5: Response Processing ───────────────────────
+    // ─── Agent 6: Response Processing ───────────────────────
     const processed = responseProcessingAgent(geminiResult.forecast);
     if (!processed.isValid) {
       console.warn('[Pipeline] Quality issues:', processed.errors);
     }
 
-    // ─── Agent 6: DB Persistence ────────────────────────────
-    const persisted = await dbPersistenceAgent(validatedInput, auth, processed.forecast);
+    // ─── Attach grounding data to the forecast ───────────────
+    // This adds the raw_data + ai_narrative into the stored forecast
+    const enrichedForecast = {
+      ...processed.forecast,
+      grounding: {
+        raw_data: groundingResult.raw_data,
+        ai_narrative: groundingResult.ai_narrative,
+        data_sources_count: groundingResult.data_sources_count,
+        has_real_data: groundingResult.has_real_data,
+        generated_at: groundingResult.generated_at,
+      },
+    };
+
+    // ─── Agent 7: DB Persistence ────────────────────────────
+    const persisted = await dbPersistenceAgent(validatedInput, auth, enrichedForecast);
 
     // ─── Return success ─────────────────────────────────────
     return NextResponse.json({
       success: true,
       forecastId: persisted.forecastId,
-      forecast: processed.forecast,
+      forecast: enrichedForecast,
       qualityScore: processed.qualityScore,
       forecastsRemaining: validationResult.forecastsRemaining,
       executionTimeMs: Date.now() - startTime,
+      // Surface grounding metadata to the client
+      grounding: {
+        has_real_data: groundingResult.has_real_data,
+        data_sources_count: groundingResult.data_sources_count,
+      },
     });
 
   } catch (err) {

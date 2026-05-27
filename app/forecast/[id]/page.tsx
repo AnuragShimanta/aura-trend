@@ -19,6 +19,20 @@ interface ForecastData {
   opportunities: { opportunity: string; how_to_capitalize: string; revenue_impact: string }[];
   recommendations: string[];
   overall_strategy: string;
+  grounding?: {
+    raw_data: {
+      keyword: string;
+      category: string;
+      confidence_score: number;
+      frequency_count: number;
+      source_url: string | null;
+      extracted_at: string;
+    }[];
+    ai_narrative: string;
+    data_sources_count: number;
+    has_real_data: boolean;
+    generated_at: string;
+  };
 }
 
 const DEMO_DATA: ForecastData = {
@@ -40,7 +54,19 @@ const DEMO_DATA: ForecastData = {
   risks: [{ risk: 'Supply chain delays for specialized Cupro fabrics', probability_percent: 35, mitigation: 'Secure local alternatives like treated Viscose blends 3 months in advance.' }],
   opportunities: [{ opportunity: 'Direct-to-consumer pre-orders', how_to_capitalize: 'Launch a waitlist campaign using 3D renders before manufacturing begins.', revenue_impact: '+15% upfront cash flow' }],
   recommendations: ['Prioritize breathable materials over complex constructions', 'Stock heavily on Teal variations for early season launch'],
-  overall_strategy: 'Focus on versatile, climate-adaptive garments that justify a premium price point through visible utility and cooling technologies.'
+  overall_strategy: 'Focus on versatile, climate-adaptive garments that justify a premium price point through visible utility and cooling technologies.',
+  grounding: {
+    raw_data: [
+      { keyword: 'oversized', category: 'silhouettes', confidence_score: 82.5, frequency_count: 145, source_url: 'https://reddit.com/r/femalefashionadvice', extracted_at: new Date().toISOString() },
+      { keyword: 'linen', category: 'materials', confidence_score: 75.2, frequency_count: 112, source_url: 'https://trends.google.com', extracted_at: new Date().toISOString() },
+      { keyword: 'quiet luxury', category: 'pricing_strategy', confidence_score: 68.9, frequency_count: 89, source_url: 'https://www.businessoffashion.com/rss/', extracted_at: new Date().toISOString() },
+      { keyword: 'sage green', category: 'colors', confidence_score: 45.1, frequency_count: 42, source_url: 'https://reddit.com/r/streetwear', extracted_at: new Date().toISOString() }
+    ],
+    ai_narrative: "KEY TRENDS IDENTIFIED\nBased on the data, 'oversized' silhouettes are dominating with an 82.5% confidence score across 145 mentions, indicating strong market preference. This aligns with the 'quiet luxury' pricing strategy which shows a solid 68.9% confidence signal.\n\nCOLOR & MATERIAL SIGNALS\n'Linen' emerged as a high-confidence material (75.2%), supporting the climate-adaptive focus. For colors, 'sage green' shows moderate traction (45.1%) and could be used for accent pieces rather than core collections.\n\nDATA QUALITY NOTES\nThe signals for materials and silhouettes are exceptionally strong, drawn from high-volume Reddit and Google Trends data. Color signals are slightly weaker and should be tested in smaller batches.",
+    data_sources_count: 4,
+    has_real_data: true,
+    generated_at: new Date().toISOString()
+  }
 };
 
 
@@ -422,6 +448,89 @@ ${watermarkRow}
             ))}
           </div>
         </Section>
+
+        {/* Real Data vs AI Narrative (Grounding) */}
+        {data.grounding && (
+          <Section title="Data Grounding & Analysis" icon="🔎">
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '2rem', alignItems: 'start' }}>
+              
+              {/* LEFT SIDE: Raw Data Table */}
+              <div style={{ border: '1px solid var(--border)', borderRadius: '0.75rem', overflow: 'hidden' }}>
+                <div style={{ padding: '1rem', background: 'var(--bg-surface)', borderBottom: '1px solid var(--border)', fontWeight: 700, display: 'flex', justifyContent: 'space-between' }}>
+                  <span>Verified Data Sources</span>
+                  <span style={{ fontSize: '0.75rem', background: 'var(--brand-alpha-15)', color: 'var(--brand)', padding: '0.2rem 0.6rem', borderRadius: 9999 }}>{data.grounding.data_sources_count} signals</span>
+                </div>
+                {data.grounding.has_real_data ? (
+                  <div style={{ maxHeight: '400px', overflowY: 'auto' }}>
+                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.8125rem' }}>
+                      <thead style={{ background: 'var(--bg-muted)', textAlign: 'left', position: 'sticky', top: 0 }}>
+                        <tr>
+                          <th style={{ padding: '0.75rem 1rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Keyword</th>
+                          <th style={{ padding: '0.75rem 1rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Score</th>
+                          <th style={{ padding: '0.75rem 1rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Freq</th>
+                          <th style={{ padding: '0.75rem 1rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Source</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {data.grounding.raw_data.map((row, i) => {
+                          const confColor = row.confidence_score >= 70 ? 'var(--success)' : row.confidence_score >= 40 ? 'var(--warning)' : 'var(--error)';
+                          const confBg = row.confidence_score >= 70 ? 'var(--success-alpha-15)' : row.confidence_score >= 40 ? 'var(--warning-alpha-15)' : 'var(--error-alpha-15)';
+                          return (
+                            <tr key={i} style={{ borderBottom: '1px solid var(--border)' }}>
+                              <td style={{ padding: '0.75rem 1rem', fontWeight: 600, color: 'var(--text-primary)' }}>{row.keyword}</td>
+                              <td style={{ padding: '0.75rem 1rem' }}>
+                                <span style={{ background: confBg, color: confColor, padding: '0.15rem 0.5rem', borderRadius: 9999, fontWeight: 700, fontSize: '0.75rem' }}>
+                                  {row.confidence_score.toFixed(1)}%
+                                </span>
+                              </td>
+                              <td style={{ padding: '0.75rem 1rem', color: 'var(--text-secondary)' }}>{row.frequency_count}</td>
+                              <td style={{ padding: '0.75rem 1rem' }}>
+                                {row.source_url ? (
+                                  <a href={row.source_url} target="_blank" rel="noreferrer" style={{ color: 'var(--brand)', textDecoration: 'underline' }}>Link</a>
+                                ) : (
+                                  <span style={{ color: 'var(--text-muted)' }}>-</span>
+                                )}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : (
+                  <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-secondary)' }}>
+                    <div style={{ marginBottom: '1rem', fontSize: '2rem' }}>📭</div>
+                    <p style={{ marginBottom: '0.5rem', fontWeight: 700, color: 'var(--text-primary)' }}>No Real Data Found</p>
+                    <p style={{ fontSize: '0.875rem' }}>Run the scraper script to populate the database with real fashion trend signals.</p>
+                  </div>
+                )}
+              </div>
+
+              {/* RIGHT SIDE: AI Narrative */}
+              <div>
+                <div style={{ marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                  <span style={{ fontWeight: 800, color: 'var(--text-primary)' }}>AI Analyst Narrative</span>
+                  <span style={{ fontSize: '0.65rem', background: 'var(--success-alpha-15)', color: 'var(--success)', padding: '0.15rem 0.4rem', borderRadius: 4, fontWeight: 700, textTransform: 'uppercase' }}>Grounded</span>
+                </div>
+                <div 
+                  style={{ 
+                    background: 'var(--bg-surface)', 
+                    padding: '1.5rem', 
+                    borderRadius: '0.75rem', 
+                    border: '1px solid var(--border)',
+                    fontSize: '0.9375rem',
+                    lineHeight: 1.7,
+                    color: 'var(--text-primary)',
+                    whiteSpace: 'pre-wrap'
+                  }}
+                >
+                  {data.grounding.ai_narrative}
+                </div>
+              </div>
+              
+            </div>
+          </Section>
+        )}
 
         {/* Color Palette */}
         <Section title="Color Palette" icon="🎨">
