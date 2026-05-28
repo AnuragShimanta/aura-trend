@@ -311,6 +311,69 @@ def fetch_rss_keywords(feed_urls: list[str]) -> tuple[dict[str, int], list[str]]
     return dict(keyword_counts), source_urls
 
 
+# ── Source 3b: WGSN Public Blog ───────────────────────────────────────────────
+def fetch_wgsn_public() -> tuple[dict[str, int], str]:
+    """
+    Returns (keyword_counts, source_url)
+    Scrapes the public WGSN Insider blog for macro trend keywords.
+    """
+    if not REQUESTS_AVAILABLE:
+        return {}, ""
+        
+    url = "https://www.wgsn.com/en/blogs"
+    keyword_counts: dict[str, int] = Counter()
+    try:
+        resp = requests.get(url, headers=HEADERS, timeout=10)
+        resp.raise_for_status()
+        text = resp.text.lower()
+        
+        for kw in KEYWORD_CATEGORY_MAP.keys():
+            count = text.count(kw.lower())
+            if count > 0:
+                keyword_counts[kw] = count
+                
+        log.info("  [WGSN] Public blog analyzed successfully")
+        return dict(keyword_counts), url
+    except Exception as e:
+        log.warning(f"  [WGSN] Failed to scrape public blog: {e}")
+        return {}, url
+
+
+# ── Source 3c: Tagwalk (The Google of Fashion) ────────────────────────────────
+def fetch_tagwalk_signals(keywords: list[str]) -> dict[str, tuple[int, str]]:
+    """
+    Returns {keyword: (frequency_count, source_url)}
+    Queries Tagwalk search for specific keywords to gauge runway prevalence.
+    """
+    if not REQUESTS_AVAILABLE:
+        return {}
+        
+    results = {}
+    # Process a small batch to avoid rate limiting
+    for kw in keywords[:15]:
+        url = f"https://www.tag-walk.com/en/search?q={urllib.parse.quote(kw)}"
+        try:
+            resp = requests.get(url, headers=HEADERS, timeout=10)
+            if resp.status_code == 200:
+                # Count how many times the keyword appears in the search results page HTML
+                # This acts as a proxy for how many looks/designers are tagged with it
+                text = resp.text.lower()
+                count = text.count(kw.lower())
+                
+                # Boost the count because runway signals are highly authoritative
+                boosted_count = int(count * 1.5)
+                
+                if boosted_count > 0:
+                    results[kw] = (boosted_count, url)
+                    log.info(f"  [Tagwalk] '{kw}' → {boosted_count} runway signals")
+            
+            time.sleep(1.5)  # Be polite to their servers
+        except Exception as e:
+            log.warning(f"  [Tagwalk] Failed for '{kw}': {e}")
+            
+    return results
+
+
 # ── Source 4: Pinterest mock ──────────────────────────────────────────────────
 def fetch_pinterest_mock(region: str) -> dict[str, int]:
     """
@@ -536,7 +599,7 @@ def main():
         source_urls_by_keyword.setdefault(kw, reddit_source)
 
     # ── Source 3: RSS Feeds ───────────────────────────────────────────────────
-    log.info("\n[Step 2/4] Parsing RSS feeds...")
+    log.info("\n[Step 2/6] Parsing RSS feeds...")
     rss_feeds = [
         "https://www.vogue.com/feed/rss",
         "https://www.businessoffashion.com/rss/",
@@ -548,9 +611,26 @@ def main():
         all_keyword_counts[kw] = all_keyword_counts.get(kw, 0) + count
     for kw, url in zip(rss_counts.keys(), rss_urls * 100):
         source_urls_by_keyword.setdefault(kw, url)
+        
+    # ── Source 4: WGSN Public Blog ────────────────────────────────────────────
+    log.info("\n[Step 3/6] Scraping WGSN Public Insights...")
+    wgsn_counts, wgsn_url = fetch_wgsn_public()
+    for kw, count in wgsn_counts.items():
+        all_keyword_counts[kw] = all_keyword_counts.get(kw, 0) + count
+    for kw in wgsn_counts:
+        source_urls_by_keyword.setdefault(kw, wgsn_url)
 
-    # ── Source 4: Pinterest mock ──────────────────────────────────────────────
-    log.info("\n[Step 3/4] Loading Pinterest trend signals...")
+    # ── Source 5: Tagwalk Runway Signals ──────────────────────────────────────
+    log.info("\n[Step 4/6] Querying Tagwalk (Runway Signals)...")
+    # Query Tagwalk for keywords we already know have some traction
+    active_keywords = list(all_keyword_counts.keys())
+    tagwalk_data = fetch_tagwalk_signals(active_keywords)
+    for kw, (count, url) in tagwalk_data.items():
+        all_keyword_counts[kw] = all_keyword_counts.get(kw, 0) + count
+        source_urls_by_keyword.setdefault(kw, url)
+
+    # ── Source 6: Pinterest mock ──────────────────────────────────────────────
+    log.info("\n[Step 5/6] Loading Pinterest trend signals...")
     pinterest_counts = fetch_pinterest_mock(region)
     for kw, count in pinterest_counts.items():
         all_keyword_counts[kw] = all_keyword_counts.get(kw, 0) + count
@@ -560,7 +640,7 @@ def main():
         )
 
     # ── Source 1: Google Trends (last — slower) ───────────────────────────────
-    log.info("\n[Step 4/4] Fetching Google Trends data...")
+    log.info("\n[Step 6/6] Fetching Google Trends data...")
     # Use the keywords we've already seen as query terms
     known_keywords = list(all_keyword_counts.keys())[:20]  # cap to avoid rate limiting
     google_data = fetch_google_trends(known_keywords, region)
