@@ -145,6 +145,7 @@ export default function ForecastReportPage({ params }: { params: Promise<{ id: s
           <div>
             <div style="font-weight:700;font-size:13px;color:#1a1a2e;">${c.name} <span style="color:#6b7280;font-weight:400;font-size:11px;">${c.hex}</span></div>
             <div style="font-size:11px;color:#6b7280;">${c.description}</div>
+            ${c.rationale ? `<div style="font-size:10px;color:#4f46e5;margin-top:4px;font-style:italic;"><strong>Why?</strong> ${c.rationale}</div>` : ''}
           </div>
           <div style="margin-left:auto;font-size:11px;font-weight:600;color:#4f46e5;background:#eef2ff;padding:2px 8px;border-radius:999px;white-space:nowrap;">${Math.round(c.confidence*100)}% confidence</div>
         </div>`).join('');
@@ -157,6 +158,7 @@ export default function ForecastReportPage({ params }: { params: Promise<{ id: s
           </div>
           <div style="font-size:12px;color:#6b7280;margin-bottom:6px;">${s.description}</div>
           <div style="font-size:12px;color:#374151;background:#f9fafb;padding:8px;border-radius:6px;margin-bottom:8px;">💡 ${s.why_will_sell}</div>
+          ${s.rationale ? `<div style="font-size:11px;color:#4f46e5;background:#eef2ff;padding:8px;border-radius:6px;margin-bottom:8px;border-left:2px solid #4f46e5;"><strong>Why this Silhouette?</strong> ${s.rationale}</div>` : ''}
           <div style="display:flex;gap:16px;">
             <span style="font-size:11px;color:#4f46e5;font-weight:600;">${s.estimated_units_monthly.toLocaleString()} units/mo</span>
             <span style="font-size:11px;color:#6b7280;">Price: ${s.price_point}</span>
@@ -632,6 +634,12 @@ ${watermarkRow}
                     {c.rank === 1 && <span style={{ fontSize: '0.75rem', background: 'var(--warning-alpha-15)', color: 'var(--warning)', padding: '0.1em 0.5em', borderRadius: 9999, fontWeight: 700 }}>Primary</span>}
                   </div>
                   <p style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)', marginBottom: '0.375rem' }}>{c.description}</p>
+                  {c.rationale && (
+                    <div style={{ background: 'var(--brand-alpha-8)', padding: '0.5rem 0.75rem', borderRadius: '0.5rem', marginBottom: '0.75rem', borderLeft: '2px solid var(--brand)' }}>
+                      <p style={{ fontSize: '0.75rem', color: 'var(--brand)', fontWeight: 700, marginBottom: '0.125rem', textTransform: 'uppercase' }}>Why this Color?</p>
+                      <p style={{ fontSize: '0.8125rem', color: 'var(--text-primary)', lineHeight: 1.5 }}>{c.rationale}</p>
+                    </div>
+                  )}
                   <ConfBar v={c.confidence} />
                 </div>
               </div>
@@ -658,6 +666,12 @@ ${watermarkRow}
                   </div>
                 </div>
                 <p style={{ fontSize: '0.8125rem', color: 'var(--text-primary)', marginBottom: '0.625rem', background: 'var(--bg-surface)', padding: '0.625rem', borderRadius: '0.5rem' }}>💡 {s.why_will_sell}</p>
+                {s.rationale && (
+                  <div style={{ background: 'var(--brand-alpha-8)', padding: '0.625rem 0.875rem', borderRadius: '0.5rem', marginBottom: '0.75rem', borderLeft: '2px solid var(--brand)' }}>
+                    <p style={{ fontSize: '0.75rem', color: 'var(--brand)', fontWeight: 700, marginBottom: '0.25rem', textTransform: 'uppercase' }}>Why this Silhouette?</p>
+                    <p style={{ fontSize: '0.8125rem', color: 'var(--text-primary)', lineHeight: 1.5 }}>{s.rationale}</p>
+                  </div>
+                )}
                 <ConfBar v={s.confidence} />
               </div>
             ))}

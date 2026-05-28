@@ -39,7 +39,8 @@ Your JSON response MUST follow this exact structure:
       "description": string,
       "usage": "accent" or "base" or "both",
       "cultural_significance": string,
-      "confidence": number
+      "confidence": number,
+      "rationale": string
     }
   ],
   "silhouettes": [
@@ -51,7 +52,8 @@ Your JSON response MUST follow this exact structure:
       "estimated_units_monthly": number,
       "price_point": "XXXX-XXXX",
       "manufacturing_difficulty": "easy" or "medium" or "hard",
-      "confidence": number
+      "confidence": number,
+      "rationale": string
     }
   ],
   "materials": [
@@ -132,7 +134,8 @@ Requirements:
 - All confidence scores must be between 0 and 1
 - Prices must use local currency numbers only (no symbols in numbers)
 - Be specific with numbers, avoid vague ranges
-- Monthly breakdown in demand should cover peak season months`;
+- Monthly breakdown in demand should cover peak season months
+- For every color and silhouette, write a 'rationale' sentence explaining EXACTLY WHY you chose it based on the provided RAW DATA and trend numbers.`;
 }
 
 export async function geminiOrchestrationAgent(

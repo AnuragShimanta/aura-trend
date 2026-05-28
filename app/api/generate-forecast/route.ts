@@ -36,6 +36,12 @@ export async function POST(request: Request) {
 
     // ─── Agent 4: Context Enrichment ────────────────────────
     const enrichedContext = await contextEnrichmentAgent(validatedInput);
+    
+    // Inject the raw quantitative data directly into the context so Gemini can write the rationale
+    if (groundingResult.has_real_data) {
+      enrichedContext.contextString += `\n\n--- RAW MARKET DATA (USE THIS TO WRITE THE RATIONALE) ---\n`;
+      enrichedContext.contextString += JSON.stringify(groundingResult.raw_data.slice(0, 20), null, 2);
+    }
 
     // ─── Agent 5: Gemini Orchestration ──────────────────────
     const geminiResult = await geminiOrchestrationAgent(validatedInput, auth, enrichedContext);
