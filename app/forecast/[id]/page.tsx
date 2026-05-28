@@ -439,11 +439,6 @@ ${watermarkRow}
 </body>
 </html>`;
 
-      const container = document.createElement('div');
-      container.style.cssText = 'position:absolute;left:0;top:0;width:780px;background:white;z-index:-1000;';
-      container.innerHTML = html;
-      document.body.appendChild(container);
-
       const opt = {
         margin:      [0, 0, 0.5, 0] as [number, number, number, number],
         filename:    `AuraTrend-${data.metadata.season.replace(/\s+/g,'-')}-Report.pdf`,
@@ -453,7 +448,7 @@ ${watermarkRow}
         pagebreak:   { mode: ['avoid-all', 'css', 'legacy'] }
       };
 
-      const worker = html2pdf().set(opt).from(container);
+      const worker = html2pdf().set(opt).from(html);
       const pdf = await worker.toPdf().get('pdf');
       const totalPages = (pdf as any).internal.getNumberOfPages();
       const pageW = (pdf as any).internal.pageSize.getWidth();
@@ -471,7 +466,6 @@ ${watermarkRow}
       }
       (pdf as any).save(`AuraTrend-${data.metadata.season.replace(/\s+/g,'-')}-Report.pdf`);
 
-      document.body.removeChild(container);
     } catch (err) {
       console.error('Failed to generate PDF', err);
     } finally {
