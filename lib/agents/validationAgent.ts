@@ -4,7 +4,7 @@ import type { AuthContext } from './authAgent';
 
 export const ForecastInputSchema = z.object({
   season: z.string().min(3).max(50),
-  region: z.enum(['Bangladesh', 'India', 'Pakistan', 'Global']),
+  region: z.enum(['Bangladesh', 'Global']),
   segment: z.enum(['mass-market', 'premium', 'luxury']),
   ageGroup: z.enum(['13-19', '20-35', '35-50', '50+']),
   occasion: z.enum(['casual', 'formal', 'streetwear', 'traditional', 'sports']),

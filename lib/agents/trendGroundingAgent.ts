@@ -30,7 +30,7 @@ export interface GroundedForecastResult {
 
 // ── Anti-hallucination system prompt (temperature: 0.1) ──────────────────────
 
-const GROUNDED_SYSTEM_PROMPT = `You are a fashion forecasting analyst with expertise in South Asian markets (Bangladesh, India, Pakistan).
+const GROUNDED_SYSTEM_PROMPT = `You are a fashion forecasting analyst with expertise in the Bangladesh and Global markets.
 
 CRITICAL RULES — READ CAREFULLY:
 1. You ONLY write trend reports based on the EXACT DATA PROVIDED below. 

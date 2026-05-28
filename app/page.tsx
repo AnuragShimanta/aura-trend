@@ -28,7 +28,7 @@ function Reveal({ children, delay = 0, className = '', style = {} }: { children:
 
 const FEATURES = [
   { icon: Sparkles, title: 'Advanced AI Engine', desc: 'Powered by our proprietary AI reasoning model for unparalleled fashion intelligence.', color: '#8AB4F8', glow: 'rgba(138,180,248,0.15)' },
-  { icon: Target, title: 'Region-Specific', desc: 'Forecasts built for Bangladesh, India & Pakistan — local festivals, pricing & cultural context baked in.', color: '#C084FC', glow: 'rgba(192,132,252,0.15)' },
+  { icon: Target, title: 'Region-Specific', desc: 'Forecasts built for Bangladesh and Global markets — local festivals, pricing & cultural context baked in.', color: '#C084FC', glow: 'rgba(192,132,252,0.15)' },
   { icon: Zap, title: 'Instant Reports', desc: 'Full trend reports in under 60 seconds — colors, silhouettes, materials, pricing & demand.', color: '#4ECDC4', glow: 'rgba(78,205,196,0.15)' },
   { icon: TrendingUp, title: 'Demand Forecasting', desc: 'Monthly unit projections with revenue potential so you order right before the season hits.', color: '#FBBF24', glow: 'rgba(251,191,36,0.15)' },
   { icon: Shield, title: 'Risk Intelligence', desc: 'Every forecast includes probability-scored risks and data-backed mitigation strategies.', color: '#F472B6', glow: 'rgba(244,114,182,0.15)' },

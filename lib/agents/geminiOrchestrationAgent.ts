@@ -10,7 +10,7 @@ export interface GeminiResponse {
   executionTimeMs: number;
 }
 
-const SYSTEM_PROMPT = `You are Aura Trend AI, an expert fashion trend forecasting engine with 15+ years of knowledge on runway collections, social media trends, South Asian market dynamics (Bangladesh, India, Pakistan), material innovation, sustainability trends, and consumer psychology.
+const SYSTEM_PROMPT = `You are Aura Trend AI, an expert fashion trend forecasting engine with 15+ years of knowledge on runway collections, social media trends, the Bangladesh market dynamics, material innovation, sustainability trends, and consumer psychology.
 
 RESPOND WITH VALID JSON ONLY. No markdown code blocks, no extra text, just raw JSON starting with { and ending with }.
 CRITICAL: You must properly escape any double quotes (") inside your string values using a backslash (\"). Do NOT output unescaped quotes inside strings.

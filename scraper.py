@@ -12,7 +12,7 @@ Confidence score formula (MATH, not AI):
   confidence_score = (keyword_frequency / total_keywords_analyzed) × 100
 
 Usage:
-  python scraper.py [--region Bangladesh|India|Pakistan|Global] [--dry-run]
+  python scraper.py [--region Bangladesh|Global] [--dry-run]
 
 Requirements:
   pip install pytrends requests beautifulsoup4 supabase python-dotenv
@@ -154,8 +154,6 @@ KEYWORD_CATEGORY_MAP = {
 # Region-specific keywords to boost signals
 REGION_BOOST = {
     "Bangladesh": ["khadi", "jamdani", "muslin", "kantha embroidery", "block print", "eid", "organic cotton"],
-    "India": ["khadi", "kantha embroidery", "block print", "jamdani", "saree", "kurta", "ethnic fusion"],
-    "Pakistan": ["lawn", "linen", "modest fashion", "pret", "shalwar kameez", "premium basics"],
     "Global": ["quiet luxury", "sustainable", "oversized", "linen", "wide leg"],
 }
 
@@ -171,7 +169,7 @@ def fetch_google_trends(keywords: list[str], region: str) -> dict[str, tuple[int
         return {}
 
     # Map region to Google Trends geo code
-    geo_map = {"Bangladesh": "BD", "India": "IN", "Pakistan": "PK", "Global": ""}
+    geo_map = {"Bangladesh": "BD", "Global": ""}
     geo = geo_map.get(region, "")
 
     results: dict[str, tuple[int, str]] = {}
@@ -600,7 +598,7 @@ def main():
     parser = argparse.ArgumentParser(description="Aura Trend Data Scraper")
     parser.add_argument(
         "--region",
-        choices=["Bangladesh", "India", "Pakistan", "Global"],
+        choices=["Bangladesh", "Global"],
         default="Bangladesh",
         help="Target region for trend data",
     )

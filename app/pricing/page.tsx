@@ -88,7 +88,7 @@ const FAQ = [
   { q: 'Can I cancel anytime?', a: 'Yes. No lock-in contracts. Cancel anytime from your account settings.' },
   { q: 'What does Pay Per Use mean?', a: 'Buy a single forecast for ৳79 with no subscription. The report is valid for 30 days.' },
   { q: 'Do you offer annual discounts?', a: 'Yes! Contact us at support@auratrend.com for annual pricing.' },
-  { q: 'What markets are covered?', a: 'Bangladesh, India, Pakistan, and Global market presets are built in with local context.' },
+  { q: 'What markets are covered?', a: 'Bangladesh and Global market presets are built in with local context.' },
   { q: 'Is the free plan really free?', a: 'Yes — 2 full AI reports per month, forever. No credit card required.' },
 ];
 

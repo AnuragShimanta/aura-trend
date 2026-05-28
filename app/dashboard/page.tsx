@@ -27,7 +27,7 @@ interface Forecast {
 
 const PLAN_LIMITS: Record<string, number> = { free: 1, pro: 3, studio: 999 };
 const SEASONS = ['Summer 2026', 'Fall 2026', 'Winter 2026', 'Spring 2027', 'Summer 2027', 'Fall 2027', 'Winter 2027'];
-const REGIONS = ['Bangladesh', 'India', 'Pakistan', 'Global'];
+const REGIONS = ['Bangladesh', 'Global'];
 const SEGMENTS = [{ v: 'mass-market', l: 'Mass-Market' }, { v: 'premium', l: 'Premium' }, { v: 'luxury', l: 'Luxury' }];
 const AGE_GROUPS = ['13-19', '20-35', '35-50', '50+'];
 const OCCASIONS = [{ v: 'casual', l: 'Casual' }, { v: 'formal', l: 'Formal' }, { v: 'streetwear', l: 'Streetwear' }, { v: 'traditional', l: 'Traditional' }, { v: 'sports', l: 'Sports' }];

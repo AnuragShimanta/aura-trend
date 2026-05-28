@@ -198,7 +198,7 @@ MATERIAL & SUSTAINABILITY TRENDS:
 • Bio-based leathers (mushroom, apple, cactus) entering premium market
 • Organic cotton premium shrinking — cost parity achieved in Bangladesh
 
-SOUTH ASIAN SPECIFIC (Bangladesh/India/Pakistan):
+SOUTH ASIAN SPECIFIC (Bangladesh):
 • Festive fusion: traditional silhouettes in contemporary colorways
 • Athleisure x Traditional: jogger-cut salwar, sneakers with kurta
 • Modest fashion growth: premium abayas, stylish hijab-compatible cuts
