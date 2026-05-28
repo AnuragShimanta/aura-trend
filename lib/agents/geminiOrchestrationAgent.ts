@@ -36,6 +36,7 @@ Your JSON response MUST follow this exact structure:
       "rank": number,
       "name": string,
       "hex": "#XXXXXX",
+      "pantone": "PANTONE XX-XXXX",
       "description": string,
       "usage": "accent" or "base" or "both",
       "cultural_significance": string,
@@ -128,7 +129,7 @@ ADDITIONAL CONTEXT: ${input.additionalContext || 'None'}
 ${ctx.contextString}
 
 Requirements:
-- Include 4-5 colors with accurate hex codes
+- Include 4-5 colors with accurate hex codes AND their official Pantone reference (e.g., PANTONE 17-5104)
 - Include 3-5 silhouettes realistic for the region and segment
 - Include 3 materials with Bangladesh sourcing notes
 - All confidence scores must be between 0 and 1

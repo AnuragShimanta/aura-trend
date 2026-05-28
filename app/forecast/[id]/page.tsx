@@ -9,7 +9,7 @@ import { ArrowLeft, TrendingUp, FileText, ExternalLink } from 'lucide-react';
 interface ForecastData {
   metadata: { season: string; region: string; segment: string; overall_confidence: number; generated_at: string };
   theme: { name: string; description: string; why_now: string; regional_interpretation: string; confidence: number };
-  colors: { rank: number; name: string; hex: string; description: string; usage: string; cultural_significance: string; confidence: number; rationale?: string }[];
+  colors: { rank: number; name: string; hex: string; pantone?: string; description: string; usage: string; cultural_significance: string; confidence: number; rationale?: string }[];
   silhouettes: { rank: number; name: string; description: string; why_will_sell: string; estimated_units_monthly: number; price_point: string; manufacturing_difficulty: string; confidence: number; rationale?: string }[];
   materials: { rank: number; name: string; cost_per_meter: number; why_trending: string; profit_margin_percent: number; bangladesh_availability: boolean; confidence: number }[];
   design_details: { primary_print: string; embroidery_trend: string; embellishment_level: string; cost_impact_percent: number; cultural_elements: string[]; confidence: number };
@@ -39,8 +39,8 @@ const DEMO_DATA: ForecastData = {
   metadata: { season: 'Summer 2027', region: 'Bangladesh', segment: 'premium', overall_confidence: 0.88, generated_at: new Date().toISOString() },
   theme: { name: 'Techno-Natural Fusion', description: 'A seamless blend of high-performance technical fabrics with organic, nature-inspired silhouettes designed for the modern urban climate.', why_now: 'Rising temperatures combined with urban return-to-office mandates are driving demand for breathable, tech-forward apparel.', regional_interpretation: 'Adapting traditional South Asian lightweight layers using cooling polymers.', confidence: 0.92 },
   colors: [
-    { rank: 1, name: 'Bioluminescent Teal', hex: '#4ECDC4', description: 'Vibrant, digital-first teal that transitions perfectly from screen to street.', usage: 'Primary base color for dresses and lightweight outerwear.', cultural_significance: 'Resonates with oceanic and monsoon themes in South Asia.', confidence: 0.89 },
-    { rank: 2, name: 'Sunbaked Terracotta', hex: '#E07A5F', description: 'Warm, grounding earth tone providing contrast to technical brights.', usage: 'Accent pieces and breathable cotton blends.', cultural_significance: 'Deeply rooted in traditional craftsmanship and pottery.', confidence: 0.85 }
+    { rank: 1, name: 'Bioluminescent Teal', hex: '#4ECDC4', pantone: 'PANTONE 15-5519', description: 'Vibrant, digital-first teal that transitions perfectly from screen to street.', usage: 'Primary base color for dresses and lightweight outerwear.', cultural_significance: 'Resonates with oceanic and monsoon themes in South Asia.', confidence: 0.89 },
+    { rank: 2, name: 'Sunbaked Terracotta', hex: '#E07A5F', pantone: 'PANTONE 16-1539', description: 'Warm, grounding earth tone providing contrast to technical brights.', usage: 'Accent pieces and breathable cotton blends.', cultural_significance: 'Deeply rooted in traditional craftsmanship and pottery.', confidence: 0.85 }
   ],
   silhouettes: [
     { rank: 1, name: 'Modular Cargo Skirt', description: 'Transformable midi-to-maxi skirt with hidden utility pockets and drawstring toggles.', why_will_sell: 'Versatility is key for budget-conscious premium buyers wanting multiple looks from one piece.', estimated_units_monthly: 12500, price_point: '৳2,800', manufacturing_difficulty: 'medium', confidence: 0.88 }
@@ -143,7 +143,7 @@ export default function ForecastReportPage({ params }: { params: Promise<{ id: s
         <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
           <div style="width:40px;height:40px;border-radius:8px;background:${c.hex};border:1px solid #e5e7eb;flex-shrink:0;"></div>
           <div>
-            <div style="font-weight:700;font-size:13px;color:#1a1a2e;">${c.name} <span style="color:#6b7280;font-weight:400;font-size:11px;">${c.hex}</span></div>
+            <div style="font-weight:700;font-size:13px;color:#1a1a2e;">${c.name} <span style="color:#6b7280;font-weight:400;font-size:11px;">${c.hex} ${c.pantone ? `| ${c.pantone}` : ''}</span></div>
             <div style="font-size:11px;color:#6b7280;">${c.description}</div>
             ${c.rationale ? `<div style="font-size:10px;color:#4f46e5;margin-top:4px;font-style:italic;"><strong>Why?</strong> ${c.rationale}</div>` : ''}
           </div>
@@ -623,6 +623,7 @@ export default function ForecastReportPage({ params }: { params: Promise<{ id: s
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.25rem', flexWrap: 'wrap' }}>
                     <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>{c.name}</span>
                     <code style={{ fontSize: '0.75rem', background: 'var(--bg-muted)', padding: '0.1em 0.4em', borderRadius: 4, color: 'var(--text-secondary)' }}>{c.hex}</code>
+                    {c.pantone && <code style={{ fontSize: '0.75rem', background: 'var(--bg-muted)', padding: '0.1em 0.4em', borderRadius: 4, color: 'var(--brand)', fontWeight: 600 }}>{c.pantone}</code>}
                     <span style={{ fontSize: '0.75rem', background: 'var(--bg-muted)', padding: '0.1em 0.5em', borderRadius: 9999, textTransform: 'capitalize', color: 'var(--text-secondary)' }}>{c.usage}</span>
                     {c.rank === 1 && <span style={{ fontSize: '0.75rem', background: 'var(--warning-alpha-15)', color: 'var(--warning)', padding: '0.1em 0.5em', borderRadius: 9999, fontWeight: 700 }}>Primary</span>}
                   </div>
