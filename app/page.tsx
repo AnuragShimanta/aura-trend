@@ -84,10 +84,10 @@ export default function LandingPage() {
         <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 1.5rem', height: '4.5rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <span className="brand-gradient" style={{ fontSize: '1.5rem', fontWeight: 900, letterSpacing: '-0.02em' }}>Aura Trend</span>
           <div style={{ display: 'flex', alignItems: 'center', gap: '2.5rem' }} className="hide-mobile">
-            {['Features', 'Pricing'].map(l => (
-              <a key={l} href={`#${l.toLowerCase()}`} style={{ color: 'var(--text-secondary)', fontWeight: 500, textDecoration: 'none', fontSize: '0.9375rem', transition: 'color 0.15s' }}
+            {[{label: 'Features', id: 'features'}, {label: 'About Us', id: 'about'}, {label: 'Pricing', id: 'pricing'}].map(l => (
+              <a key={l.id} href={`#${l.id}`} style={{ color: 'var(--text-secondary)', fontWeight: 500, textDecoration: 'none', fontSize: '0.9375rem', transition: 'color 0.15s' }}
                 onMouseEnter={e => (e.currentTarget.style.color = 'var(--text-primary)')}
-                onMouseLeave={e => (e.currentTarget.style.color = 'var(--text-secondary)')}>{l}</a>
+                onMouseLeave={e => (e.currentTarget.style.color = 'var(--text-secondary)')}>{l.label}</a>
             ))}
           </div>
           <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
@@ -207,6 +207,24 @@ export default function LandingPage() {
               </Reveal>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* ── ABOUT US ── */}
+      <section id="about" style={{ padding: '7rem 1.5rem', position: 'relative' }}>
+        <div style={{ maxWidth: 900, margin: '0 auto', textAlign: 'center' }}>
+          <Reveal>
+            <div style={{ display: 'inline-block', background: 'var(--success-alpha-10)', border: '1px solid var(--success-alpha-30)', color: 'var(--success)', fontSize: '0.75rem', fontWeight: 700, padding: '0.375rem 1rem', borderRadius: '9999px', marginBottom: '1.25rem', letterSpacing: '0.08em', textTransform: 'uppercase' }}>About Us</div>
+            <h2 style={{ fontSize: 'clamp(2rem,4vw,3rem)', fontWeight: 800, color: 'var(--text-primary)', letterSpacing: '-0.02em', marginBottom: '1.5rem' }}>
+              Built for the Future of <span className="brand-gradient">South Asian Fashion</span>
+            </h2>
+            <p style={{ color: 'var(--text-secondary)', fontSize: '1.125rem', lineHeight: 1.7, marginBottom: '2rem' }}>
+              Aura Trend was born out of a simple realization: the global fashion industry is evolving faster than ever, but independent designers and brands in emerging markets often lack access to the premium, data-backed intelligence that major fashion conglomerates use.
+            </p>
+            <p style={{ color: 'var(--text-secondary)', fontSize: '1.125rem', lineHeight: 1.7 }}>
+              Our mission is to democratize trend forecasting by combining advanced AI reasoning with real-time cultural and market data. We are empowering the next generation of fashion creators to predict demand accurately, reduce waste, and maximize profit margins.
+            </p>
+          </Reveal>
         </div>
       </section>
 
