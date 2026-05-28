@@ -142,7 +142,8 @@ Requirements:
 - Prices must use local currency numbers only (no symbols in numbers)
 - Be specific with numbers, avoid vague ranges
 - Monthly breakdown in demand should cover peak season months
-- For EVERY SINGLE output (colors, silhouettes, materials, design_details, pricing, demand, risks, opportunities), you MUST write a 'rationale' explaining EXACTLY WHICH DATA POINT from the RAW DATA led to this conclusion. Do not hallucinate numbers — explain how you arrived at them.`;
+- For EVERY SINGLE output (colors, silhouettes, materials, design_details, pricing, demand, risks, opportunities), you MUST write a 'rationale' explaining EXACTLY WHICH DATA POINT from the RAW DATA led to this conclusion.
+- FORMATTING RULE: NEVER output raw database syntax like "(confidence_score: 6.6461, frequency_count: 43)". Instead, integrate the metrics naturally into professional sentences and round decimals to one place (e.g., "This projection is backed by a 6.6% confidence score and 43 keyword mentions across sources.").`;
 }
 
 export async function geminiOrchestrationAgent(

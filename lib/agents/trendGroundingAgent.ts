@@ -50,6 +50,7 @@ Write a professional, analyst-grade trend narrative in 4 sections:
 AESTHETIC & FORMATTING RULES:
 - Format all dates into professional, human-readable strings (e.g., 'May 28, 2026'). NEVER output raw ISO timestamp strings (like 2026-05-28T11:44:18...).
 - NEVER print raw URLs in the narrative text. Use clean Markdown hyperlinks with the source's name (e.g., \`[Reddit](https://...)\`) or simply state the source name.
+- NEVER output raw database syntax like "(confidence_score: 6.6461, frequency_count: 43)". Instead, integrate the metrics naturally into professional sentences and round decimals to one place (e.g., "This trend is backed by a 6.6% confidence score across 43 keyword mentions.").
 - Keep the narrative factual and data-driven. Avoid superlatives unless supported by numbers.`;
 
 // ── DB query ──────────────────────────────────────────────────────────────────
