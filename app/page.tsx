@@ -82,7 +82,9 @@ export default function LandingPage() {
       {/* ── NAV ── */}
       <nav style={navStyle}>
         <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 1.5rem', height: '4.5rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <span className="brand-gradient" style={{ fontSize: '1.5rem', fontWeight: 900, letterSpacing: '-0.02em' }}>Aura Trend</span>
+          <Link href="/" style={{ textDecoration: 'none' }}>
+            <span className="brand-gradient" style={{ fontSize: '1.5rem', fontWeight: 900, letterSpacing: '-0.02em' }}>Aura Trend</span>
+          </Link>
           <div style={{ display: 'flex', alignItems: 'center', gap: '2.5rem' }} className="hide-mobile">
             {[{label: 'Features', id: '/#features'}, {label: 'About Us', id: '/about'}, {label: 'Pricing', id: '/#pricing'}].map(l => (
               <Link key={l.id} href={l.id} style={{ color: 'var(--text-secondary)', fontWeight: 500, textDecoration: 'none', fontSize: '0.9375rem', transition: 'color 0.15s' }}

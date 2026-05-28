@@ -468,10 +468,12 @@ export default function DashboardPage() {
       }}>
         <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 1.5rem', height: '4.5rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.875rem' }}>
-            <div style={{ width: 34, height: 34, borderRadius: '0.625rem', background: 'linear-gradient(135deg,var(--brand),var(--accent))', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <TrendingUp size={18} color="#fff" />
-            </div>
-            <span className="brand-gradient" style={{ fontWeight: 900, fontSize: '1.25rem', letterSpacing: '-0.02em' }}>Aura Trend</span>
+            <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '0.875rem', textDecoration: 'none' }}>
+              <div style={{ width: 34, height: 34, borderRadius: '0.625rem', background: 'linear-gradient(135deg,var(--brand),var(--accent))', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <TrendingUp size={18} color="#fff" />
+              </div>
+              <span className="brand-gradient" style={{ fontWeight: 900, fontSize: '1.25rem', letterSpacing: '-0.02em' }}>Aura Trend</span>
+            </Link>
             <span className="hide-mobile" style={{ color: 'var(--border)', fontSize: '1.25rem', lineHeight: 1 }}>|</span>
             <span className="hide-mobile" style={{ color: 'var(--text-muted)', fontWeight: 500, fontSize: '0.9rem' }}>Dashboard</span>
           </div>
