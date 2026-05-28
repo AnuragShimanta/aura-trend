@@ -30,41 +30,20 @@ from typing import Optional
 import urllib.request
 import urllib.error
 
-# ── Optional imports with graceful fallback ────────────────────────────────────
-try:
-    from pytrends.request import TrendReq
-    PYTRENDS_AVAILABLE = True
-except ImportError:
-    PYTRENDS_AVAILABLE = False
-    print("[WARN] pytrends not installed. Run: pip install pytrends")
+# ── Imports ────────────────────────────────────────────────────────────────────
+from pytrends.request import TrendReq
+import requests
+from bs4 import BeautifulSoup
+from supabase import create_client, Client
+from dotenv import load_dotenv
 
-try:
-    import requests
-    REQUESTS_AVAILABLE = True
-except ImportError:
-    REQUESTS_AVAILABLE = False
-    print("[WARN] requests not installed. Run: pip install requests")
+PYTRENDS_AVAILABLE = True
+REQUESTS_AVAILABLE = True
+BS4_AVAILABLE = True
+SUPABASE_AVAILABLE = True
 
-try:
-    from bs4 import BeautifulSoup
-    BS4_AVAILABLE = True
-except ImportError:
-    BS4_AVAILABLE = False
-    print("[WARN] beautifulsoup4 not installed. Run: pip install beautifulsoup4")
-
-try:
-    from supabase import create_client, Client
-    SUPABASE_AVAILABLE = True
-except ImportError:
-    SUPABASE_AVAILABLE = False
-    print("[WARN] supabase not installed. Run: pip install supabase")
-
-try:
-    from dotenv import load_dotenv
-    load_dotenv("scraper.env")
-    load_dotenv(".env.local")  # also try Next.js env file
-except ImportError:
-    pass  # dotenv optional
+load_dotenv("scraper.env")
+load_dotenv(".env.local")  # also try Next.js env file
 
 # ── Logging ───────────────────────────────────────────────────────────────────
 logging.basicConfig(
