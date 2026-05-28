@@ -54,9 +54,17 @@ export default function ContactPage() {
         </p>
         
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '2rem' }}>
-          <div className="liquid-glass" style={{ padding: '2.5rem 2rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1rem', position: 'relative' }}
-            onMouseEnter={e => { (e.currentTarget as HTMLDivElement).style.transform = 'translateY(-6px)'; }}
-            onMouseLeave={e => { (e.currentTarget as HTMLDivElement).style.transform = ''; }}>
+          <div className="liquid-glass" style={{ padding: '2.5rem 2rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1rem', position: 'relative', transition: 'all 0.35s cubic-bezier(.4,0,.2,1)' }}
+            onMouseEnter={e => {
+              const el = e.currentTarget as HTMLDivElement;
+              el.style.transform = 'translateY(-5px)';
+              el.style.borderColor = '#BE64FF55';
+              el.style.boxShadow = 'inset 0 2px 0 0 rgba(255,255,255,0.22), inset 1px 0 0 0 rgba(255,255,255,0.1), inset 0 -1px 0 0 rgba(0,0,0,0.25), 0 16px 60px rgba(0,0,0,0.65), 0 0 0 0.5px #BE64FF40, 0 0 60px rgba(190,100,255,0.15)';
+            }}
+            onMouseLeave={e => {
+              const el = e.currentTarget as HTMLDivElement;
+              el.style.transform = ''; el.style.borderColor = ''; el.style.boxShadow = '';
+            }}>
             <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 1, background: 'linear-gradient(90deg, transparent, rgba(190,100,255,0.5), transparent)', pointerEvents: 'none', zIndex: 2 }} />
             <div style={{ width: 56, height: 56, borderRadius: '50%', background: 'var(--brand-alpha-15)', color: 'var(--brand)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <Mail size={24} />
@@ -66,9 +74,17 @@ export default function ContactPage() {
             <a href="mailto:support@auratrend.com" style={{ color: 'var(--brand)', fontWeight: 600, textDecoration: 'none' }}>support@auratrend.com</a>
           </div>
 
-          <div className="liquid-glass" style={{ padding: '2.5rem 2rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1rem', position: 'relative' }}
-            onMouseEnter={e => { (e.currentTarget as HTMLDivElement).style.transform = 'translateY(-6px)'; }}
-            onMouseLeave={e => { (e.currentTarget as HTMLDivElement).style.transform = ''; }}>
+          <div className="liquid-glass" style={{ padding: '2.5rem 2rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1rem', position: 'relative', transition: 'all 0.35s cubic-bezier(.4,0,.2,1)' }}
+            onMouseEnter={e => {
+              const el = e.currentTarget as HTMLDivElement;
+              el.style.transform = 'translateY(-5px)';
+              el.style.borderColor = '#963CFF55';
+              el.style.boxShadow = 'inset 0 2px 0 0 rgba(255,255,255,0.22), inset 1px 0 0 0 rgba(255,255,255,0.1), inset 0 -1px 0 0 rgba(0,0,0,0.25), 0 16px 60px rgba(0,0,0,0.65), 0 0 0 0.5px #963CFF40, 0 0 60px rgba(150,60,255,0.15)';
+            }}
+            onMouseLeave={e => {
+              const el = e.currentTarget as HTMLDivElement;
+              el.style.transform = ''; el.style.borderColor = ''; el.style.boxShadow = '';
+            }}>
             <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 1, background: 'linear-gradient(90deg, transparent, rgba(190,100,255,0.5), transparent)', pointerEvents: 'none', zIndex: 2 }} />
             <div style={{ width: 56, height: 56, borderRadius: '50%', background: 'var(--accent-alpha-20)', color: 'var(--accent)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <MapPin size={24} />
