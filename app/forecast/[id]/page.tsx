@@ -526,7 +526,30 @@ export default function ForecastReportPage({ params }: { params: Promise<{ id: s
           <Section title="Data Grounding & Analysis" icon="🔎">
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '2rem', alignItems: 'start' }}>
               
-              {/* LEFT SIDE: Raw Data Table */}
+              {/* LEFT SIDE: AI Narrative */}
+              <div style={{ display: 'flex', flexDirection: 'column' }}>
+                <div style={{ marginBottom: '1.25rem', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                  <h3 style={{ fontWeight: 800, color: 'var(--text-primary)', fontSize: '1.25rem', fontFamily: 'var(--font-outfit)' }}>AI Analyst Narrative</h3>
+                  <span style={{ fontSize: '0.7rem', background: 'rgba(52, 211, 153, 0.15)', border: '1px solid rgba(52, 211, 153, 0.3)', color: '#34d399', padding: '0.2rem 0.6rem', borderRadius: 6, fontWeight: 800, letterSpacing: '0.05em' }}>VERIFIED BY DATA</span>
+                </div>
+                <div className="liquid-glass"
+                  style={{ 
+                    padding: '2rem', 
+                    borderRadius: '1rem', 
+                    border: '1px solid rgba(255,255,255,0.1)',
+                    boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.05), 0 8px 32px rgba(0,0,0,0.4)',
+                    fontSize: '0.9375rem',
+                    lineHeight: 1.8,
+                    color: 'var(--text-secondary)',
+                    whiteSpace: 'pre-wrap',
+                    flex: 1
+                  }}
+                >
+                  {data.grounding.ai_narrative}
+                </div>
+              </div>
+
+              {/* RIGHT SIDE: Raw Data Table */}
               <div className="liquid-glass" style={{ border: '1px solid rgba(255,255,255,0.1)', borderRadius: '1rem', overflow: 'hidden', boxShadow: '0 8px 32px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.05)' }}>
                 <div style={{ padding: '1.25rem 1.5rem', background: 'rgba(255,255,255,0.02)', borderBottom: '1px solid rgba(255,255,255,0.08)', fontWeight: 800, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span style={{ fontSize: '1.125rem', color: 'var(--text-primary)' }}>Verified Data Sources</span>
@@ -584,29 +607,6 @@ export default function ForecastReportPage({ params }: { params: Promise<{ id: s
                     <p style={{ fontSize: '0.875rem', maxWidth: 250, margin: '0 auto' }}>Run the scraper script to populate the database with real fashion trend signals.</p>
                   </div>
                 )}
-              </div>
-
-              {/* RIGHT SIDE: AI Narrative */}
-              <div style={{ display: 'flex', flexDirection: 'column' }}>
-                <div style={{ marginBottom: '1.25rem', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                  <h3 style={{ fontWeight: 800, color: 'var(--text-primary)', fontSize: '1.25rem', fontFamily: 'var(--font-outfit)' }}>AI Analyst Narrative</h3>
-                  <span style={{ fontSize: '0.7rem', background: 'rgba(52, 211, 153, 0.15)', border: '1px solid rgba(52, 211, 153, 0.3)', color: '#34d399', padding: '0.2rem 0.6rem', borderRadius: 6, fontWeight: 800, letterSpacing: '0.05em' }}>VERIFIED BY DATA</span>
-                </div>
-                <div className="liquid-glass"
-                  style={{ 
-                    padding: '2rem', 
-                    borderRadius: '1rem', 
-                    border: '1px solid rgba(255,255,255,0.1)',
-                    boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.05), 0 8px 32px rgba(0,0,0,0.4)',
-                    fontSize: '0.9375rem',
-                    lineHeight: 1.8,
-                    color: 'var(--text-secondary)',
-                    whiteSpace: 'pre-wrap',
-                    flex: 1
-                  }}
-                >
-                  {data.grounding.ai_narrative}
-                </div>
               </div>
               
             </div>
