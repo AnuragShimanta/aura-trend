@@ -55,7 +55,7 @@ export default function AboutPage() {
           </h1>
           
           <p className="animate-fade-up delay-200" style={{ fontSize: 'clamp(1.125rem, 2vw, 1.25rem)', color: 'var(--text-secondary)', lineHeight: 1.8, marginBottom: '2rem' }}>
-            Aura Trend was born out of a simple realization: the global fashion industry is evolving faster than ever, but independent designers and brands in emerging markets often lack access to the premium, data-backed intelligence that major fast-fashion conglomerates use.
+            Aura Trend is built to empower the next generation of South Asian fashion brands and manufacturers. We bridge the gap between global trends and local production by providing real-time, data-backed intelligence that was previously only accessible to major conglomerates. Whether you are producing 100 pieces or 10,000, we give you the insights you need to predict demand accurately, reduce deadstock, and maximize your profit margins.
           </p>
         </div>
       </section>
@@ -135,15 +135,16 @@ export default function AboutPage() {
       </section>
 
       {/* ── FOOTER ── */}
-      <footer style={{ background: 'rgba(7,8,16,0.95)', borderTop: '1px solid var(--border)', padding: '1.25rem 1.5rem', marginTop: 'auto' }}>
-        <div style={{ maxWidth: 1280, margin: '0 auto', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '1.25rem' }}>
-          <div>
-            <span className="brand-gradient" style={{ fontWeight: 900, fontSize: '1.25rem', display: 'block', marginBottom: '0.25rem' }}>Aura Trend</span>
-            <span style={{ color: 'var(--text-muted)', fontSize: '0.8125rem' }}>AI Fashion Intelligence for South Asia</span>
+      <footer style={{ background: 'rgba(7,8,16,0.95)', borderTop: '1px solid var(--border)', padding: '1rem 1.5rem', marginTop: 'auto' }}>
+        <div style={{ maxWidth: 1280, margin: '0 auto', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '1rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+            <span className="brand-gradient" style={{ fontWeight: 800, fontSize: '1.125rem' }}>Aura Trend</span>
+            <span className="hide-mobile" style={{ color: 'var(--border)' }}>|</span>
+            <span className="hide-mobile" style={{ color: 'var(--text-muted)', fontSize: '0.8125rem' }}>AI Fashion Intelligence</span>
           </div>
-          <div style={{ display: 'flex', gap: '2rem', flexWrap: 'wrap' }}>
-            {[{label: 'Privacy Policy', href: '/privacy'}, {label: 'Terms of Service', href: '/terms'}, {label: 'Contact', href: '/contact'}].map(l => (
-              <Link key={l.label} href={l.href} style={{ color: 'var(--text-muted)', textDecoration: 'none', fontSize: '0.875rem', transition: 'color .15s' }}
+          <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap' }}>
+            {[{label: 'Privacy', href: '/privacy'}, {label: 'Terms', href: '/terms'}, {label: 'Contact', href: '/contact'}].map(l => (
+              <Link key={l.label} href={l.href} style={{ color: 'var(--text-muted)', textDecoration: 'none', fontSize: '0.8125rem', transition: 'color .15s' }}
                 onMouseEnter={e => (e.currentTarget.style.color = 'var(--text-secondary)')}
                 onMouseLeave={e => (e.currentTarget.style.color = 'var(--text-muted)')}>{l.label}</Link>
             ))}
