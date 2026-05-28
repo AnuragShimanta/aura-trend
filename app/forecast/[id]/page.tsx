@@ -715,16 +715,6 @@ ${watermarkRow}
 
         {/* Demand Chart */}
         <div style={{ position: 'relative' }}>
-          {plan === 'free' && (
-            <div style={{ position: 'absolute', inset: 0, zIndex: 10, background: 'rgba(7,8,16,0.6)', backdropFilter: 'blur(8px)', borderRadius: '0.875rem', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '2rem', textAlign: 'center', border: '1px solid var(--border)' }}>
-              <div style={{ width: 48, height: 48, background: 'linear-gradient(135deg, var(--warning), var(--accent-gold))', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1rem' }}>
-                <TrendingUp size={24} color="#000" />
-              </div>
-              <h3 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#fff', marginBottom: '0.5rem' }}>Pro Feature: Demand Analytics</h3>
-              <p style={{ color: 'var(--text-secondary)', marginBottom: '1.5rem', maxWidth: 300 }}>Upgrade to see exact unit projections, revenue potential, and month-by-month demand curves.</p>
-              <Link href="/pricing" className="btn btn-gold">Upgrade to Pro</Link>
-            </div>
-          )}
           <Section title="Demand Forecast" icon="📊">
             {data.demand.monthly_breakdown && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.625rem', marginBottom: '1rem' }}>
@@ -769,13 +759,6 @@ ${watermarkRow}
 
         {/* Risks & Opportunities */}
         <div style={{ position: 'relative' }}>
-          {plan === 'free' && (
-            <div style={{ position: 'absolute', inset: 0, zIndex: 10, background: 'rgba(7,8,16,0.6)', backdropFilter: 'blur(8px)', borderRadius: '0.875rem', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '2rem', textAlign: 'center', border: '1px solid var(--border)' }}>
-              <h3 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#fff', marginBottom: '0.5rem' }}>Pro Feature: Risk & Opportunities</h3>
-              <p style={{ color: 'var(--text-secondary)', marginBottom: '1.5rem', maxWidth: 300 }}>Identify supply chain risks and hidden market opportunities to maximize profit.</p>
-              <Link href="/pricing" className="btn btn-primary">Upgrade to Pro</Link>
-            </div>
-          )}
           <Section title="Risks & Mitigations" icon="⚠️">
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
               {data.risks.map((r, i) => (

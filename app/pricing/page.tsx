@@ -12,7 +12,7 @@ const PLANS = [
     features: [
       '2 forecasts per month',
       'Full AI trend report',
-      'Color & silhouette data',
+      'Demand & risk analysis',
       'South Asia market context',
       'Email support',
     ],
@@ -31,7 +31,7 @@ const PLANS = [
       'PDF export',
       'Priority support',
       'Forecast history',
-      'Demand & risk analysis',
+      'Early trend alerts',
     ],
     cta: 'Upgrade to Pro',
     href: '/signup?plan=pro',

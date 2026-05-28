@@ -38,12 +38,12 @@ const FEATURES = [
 const PLANS = [
   {
     name: 'Free', price: '৳0', period: '/month', badge: null,
-    features: ['2 forecasts per month', 'Full AI trend report', 'Color & silhouette data', 'Email support'],
+    features: ['2 forecasts per month', 'Full AI trend report', 'Demand & risk analysis', 'Email support'],
     cta: 'Start Free', href: '/signup', style: 'default',
   },
   {
     name: 'Pro', price: '৳299', period: '/month', badge: 'Most Popular',
-    features: ['5 forecasts per month', 'Full detailed reports', 'PDF export', 'Priority support', 'Forecast history', 'Demand & risk analysis'],
+    features: ['5 forecasts per month', 'Full detailed reports', 'PDF export', 'Priority support', 'Forecast history', 'Early trend alerts'],
     cta: 'Upgrade to Pro', href: '/signup?plan=pro', style: 'featured',
   },
   {
