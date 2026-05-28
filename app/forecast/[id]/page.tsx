@@ -83,11 +83,12 @@ function ConfBar({ v }: { v: number }) {
   );
 }
 
-function Section({ title, icon, children }: { title: string; icon: string; children: React.ReactNode }) {
+function Section({ title, icon, badge, children }: { title: string; icon: string; badge?: React.ReactNode; children: React.ReactNode }) {
   return (
     <div className="card" style={{ padding: '1.75rem', marginBottom: '1.5rem' }}>
-      <h2 style={{ fontSize: '1.125rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '1.25rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-        {icon} {title}
+      <h2 style={{ fontSize: '1.125rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '1.25rem', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+        <span>{icon} {title}</span>
+        {badge && badge}
       </h2>
       {children}
     </div>
@@ -523,34 +524,35 @@ export default function ForecastReportPage({ params }: { params: Promise<{ id: s
 
         {/* Real Data vs AI Narrative (Grounding) */}
         {data.grounding && (
-          <Section title="Data Grounding & Analysis" icon="🔎">
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '2rem', alignItems: 'flex-start' }}>
-              
-              {/* LEFT SIDE: AI Narrative */}
-              <div style={{ display: 'flex', flexDirection: 'column', flex: '1 1 300px', minWidth: 0 }}>
-                <div style={{ marginBottom: '1.25rem', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                  <h3 style={{ fontWeight: 800, color: 'var(--text-primary)', fontSize: '1.25rem', fontFamily: 'var(--font-outfit)' }}>AI Analyst Narrative</h3>
-                  <span style={{ fontSize: '0.7rem', background: 'rgba(52, 211, 153, 0.15)', border: '1px solid rgba(52, 211, 153, 0.3)', color: '#34d399', padding: '0.2rem 0.6rem', borderRadius: 6, fontWeight: 800, letterSpacing: '0.05em' }}>VERIFIED BY DATA</span>
-                </div>
-                <div className="liquid-glass"
-                  style={{ 
-                    padding: '2rem', 
-                    borderRadius: '1rem', 
-                    border: '1px solid rgba(255,255,255,0.1)',
-                    boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.05), 0 8px 32px rgba(0,0,0,0.4)',
-                    fontSize: '0.9375rem',
-                    lineHeight: 1.8,
-                    color: 'var(--text-secondary)',
-                    whiteSpace: 'pre-wrap',
-                    flex: 1
-                  }}
-                >
-                  {data.grounding.ai_narrative}
-                </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem', marginBottom: '2rem' }}>
+            <Section 
+              title="AI Analyst Narrative" 
+              icon="🧠"
+              badge={<span style={{ fontSize: '0.7rem', background: 'rgba(52, 211, 153, 0.15)', border: '1px solid rgba(52, 211, 153, 0.3)', color: '#34d399', padding: '0.2rem 0.6rem', borderRadius: 6, fontWeight: 800, letterSpacing: '0.05em' }}>VERIFIED BY DATA</span>}
+            >
+              <div className="liquid-glass"
+                style={{ 
+                  padding: '2rem', 
+                  borderRadius: '1rem', 
+                  border: '1px solid rgba(255,255,255,0.1)',
+                  boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.05), 0 8px 32px rgba(0,0,0,0.4)',
+                  fontSize: '0.9375rem',
+                  lineHeight: 1.8,
+                  color: 'var(--text-secondary)',
+                  whiteSpace: 'pre-wrap'
+                }}
+              >
+                {data.grounding.ai_narrative.split(/(\*\*.*?\*\*)/g).map((part, i) => {
+                  if (part.startsWith('**') && part.endsWith('**')) {
+                    return <strong key={i} style={{ color: 'var(--text-primary)', fontWeight: 800 }}>{part.slice(2, -2)}</strong>;
+                  }
+                  return <span key={i}>{part}</span>;
+                })}
               </div>
+            </Section>
 
-              {/* RIGHT SIDE: Raw Data Table */}
-              <div className="liquid-glass" style={{ flex: '1 1 300px', minWidth: 0, border: '1px solid rgba(255,255,255,0.1)', borderRadius: '1rem', overflow: 'hidden', boxShadow: '0 8px 32px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.05)' }}>
+            <Section title="Data Grounding" icon="🔎">
+              <div className="liquid-glass" style={{ border: '1px solid rgba(255,255,255,0.1)', borderRadius: '1rem', overflow: 'hidden', boxShadow: '0 8px 32px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.05)' }}>
                 <div style={{ padding: '1.25rem 1.5rem', background: 'rgba(255,255,255,0.02)', borderBottom: '1px solid rgba(255,255,255,0.08)', fontWeight: 800, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span style={{ fontSize: '1.125rem', color: 'var(--text-primary)' }}>Verified Data Sources</span>
                   <span style={{ fontSize: '0.75rem', background: 'rgba(138, 180, 248, 0.15)', border: '1px solid rgba(138, 180, 248, 0.3)', color: '#8ab4f8', padding: '0.3rem 0.75rem', borderRadius: 9999, fontWeight: 700 }}>{data.grounding.data_sources_count} signals</span>
@@ -608,9 +610,8 @@ export default function ForecastReportPage({ params }: { params: Promise<{ id: s
                   </div>
                 )}
               </div>
-              
-            </div>
-          </Section>
+            </Section>
+          </div>
         )}
 
         {/* Color Palette */}
