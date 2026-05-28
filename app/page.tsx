@@ -208,6 +208,8 @@ export default function LandingPage() {
             ))}
           </div>
         </div>
+      </section>
+
       {/* ── PRICING ── */}
       <section id="pricing" style={{ padding: '7rem 1.5rem', position: 'relative' }}>
         <div style={{ maxWidth: 1200, margin: '0 auto' }}>
