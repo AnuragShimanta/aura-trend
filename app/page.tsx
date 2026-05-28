@@ -105,7 +105,7 @@ export default function LandingPage() {
       </nav>
 
       {/* ── HERO ── */}
-      <section style={{ minHeight: '95vh', display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: '8rem 1.5rem 6rem', position: 'relative' }}>
+      <section style={{ minHeight: '95vh', display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: '8rem 1.5rem 6rem', position: 'relative', overflow: 'hidden' }}>
         {/* Centered glow */}
         <div aria-hidden="true" style={{ position: 'absolute', top: '30%', left: '50%', transform: 'translate(-50%,-50%)', width: 700, height: 700, borderRadius: '50%', background: 'radial-gradient(circle, rgba(138,180,248,0.12) 0%, rgba(192,132,252,0.08) 40%, transparent 70%)', filter: 'blur(60px)', pointerEvents: 'none' }} />
 
@@ -149,7 +149,7 @@ export default function LandingPage() {
             </div>
           </Reveal>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(320px,1fr))', gap: '1.25rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(280px,1fr))', gap: '1.25rem' }}>
             {FEATURES.map((f, i) => (
               <Reveal key={f.title} delay={i * 80}>
                 <div className="liquid-glass" style={{
