@@ -22,7 +22,7 @@ export default function AboutPage() {
       <nav style={navStyle}>
         <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 1.5rem', height: '4.5rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <Link href="/" style={{ textDecoration: 'none' }}>
-            <span className="brand-gradient" style={{ fontSize: '1.5rem', fontWeight: 900, letterSpacing: '-0.02em' }}>Aura Trend</span>
+            <span className="brand-gradient" style={{ fontFamily: 'var(--font-outfit)', fontSize: '1.5rem', fontWeight: 900, letterSpacing: '-0.02em' }}>Aura Trend</span>
           </Link>
           <div style={{ display: 'flex', alignItems: 'center', gap: '2.5rem' }} className="hide-mobile">
             {[{label: 'Features', id: '/#features'}, {label: 'About Us', id: '/about'}, {label: 'Pricing', id: '/#pricing'}].map(l => (
@@ -182,7 +182,7 @@ export default function AboutPage() {
       <footer style={{ background: '#000000', borderTop: '1px solid var(--border)', padding: '1rem 1.5rem', marginTop: 'auto' }}>
         <div style={{ maxWidth: 1280, margin: '0 auto', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '1rem' }}>
           <div>
-            <span className="brand-gradient" style={{ fontWeight: 900, fontSize: '1.25rem', display: 'block', marginBottom: '0.125rem' }}>Aura Trend</span>
+            <span className="brand-gradient" style={{ fontFamily: 'var(--font-outfit)', fontWeight: 900, fontSize: '1.25rem', display: 'block', marginBottom: '0.125rem' }}>Aura Trend</span>
             <span style={{ color: 'var(--text-muted)', fontSize: '0.8125rem' }}>AI Fashion Intelligence</span>
           </div>
           <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap' }}>
