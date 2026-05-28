@@ -87,7 +87,7 @@ function ConfBar({ v }: { v: number }) {
 function Section({ title, icon, badge, children }: { title: string; icon: string; badge?: React.ReactNode; children: React.ReactNode }) {
   return (
     <div className="card" style={{ padding: '1.75rem', marginBottom: '1.5rem' }}>
-      <h2 style={{ fontSize: '1.125rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '1.25rem', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+      <h2 style={{ fontSize: '1.125rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '1.25rem', display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
         <span>{icon} {title}</span>
         {badge && badge}
       </h2>
@@ -475,17 +475,16 @@ export default function ForecastReportPage({ params }: { params: Promise<{ id: s
       {/* Header */}
       <header className="glass-header hide-on-print">
         <div style={{ maxWidth: 960, margin: '0 auto', padding: '1rem 1.5rem', minHeight: '4rem', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '1rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
             <Link href="/dashboard" style={{ display: 'flex', alignItems: 'center', gap: '0.375rem', color: 'var(--text-secondary)', textDecoration: 'none', fontSize: '0.875rem', fontWeight: 600 }}>
               <ArrowLeft size={16} /> Dashboard
             </Link>
             <span style={{ color: 'var(--border)' }}>|</span>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
               <TrendingUp size={16} color="var(--brand)" />
               <span style={{ fontWeight: 700, fontSize: '0.9375rem', color: 'var(--text-primary)' }}>{data.metadata.season} · {data.metadata.region}</span>
               <span style={{ fontSize: '0.75rem', background: 'var(--brand-alpha-15)', color: 'var(--brand)', padding: '0.15rem 0.625rem', borderRadius: 9999, fontWeight: 600, textTransform: 'capitalize' }}>{data.metadata.segment}</span>
             </div>
-
           </div>
           <button onClick={downloadPDF} disabled={downloadingPdf} className="btn btn-primary btn-sm" style={{ display: 'flex', alignItems: 'center', gap: '0.375rem' }}>
             {downloadingPdf ? <span className="spinner" style={{ width: 14, height: 14 }} /> : <FileText size={14} />}
@@ -498,7 +497,7 @@ export default function ForecastReportPage({ params }: { params: Promise<{ id: s
         {/* Executive Summary */}
         <Section title="Executive Summary" icon="🎯">
           <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: '1.5rem', alignItems: 'flex-start' }}>
-            <div>
+            <div style={{ flex: '1 1 250px', minWidth: 0 }}>
               <div style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--brand)', marginBottom: '0.5rem' }}>&ldquo;{data.theme.name}&rdquo;</div>
               <p style={{ color: 'var(--text-primary)', lineHeight: 1.75, marginBottom: '0.875rem' }}>{data.theme.description}</p>
               <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', lineHeight: 1.7 }}>{data.overall_strategy}</p>
@@ -619,9 +618,9 @@ export default function ForecastReportPage({ params }: { params: Promise<{ id: s
         <Section title="Color Palette" icon="🎨">
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
             {data.colors.map(c => (
-              <div key={c.rank} style={{ display: 'flex', gap: '1rem', alignItems: 'flex-start' }}>
+              <div key={c.rank} style={{ display: 'flex', gap: '1rem', alignItems: 'flex-start', flexWrap: 'wrap' }}>
                 <div style={{ width: 52, height: 52, borderRadius: '0.625rem', background: c.hex, border: '2px solid var(--border)', flexShrink: 0 }} title={c.hex} />
-                <div style={{ flex: 1 }}>
+                <div style={{ flex: '1 1 200px', minWidth: 0 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.25rem', flexWrap: 'wrap' }}>
                     <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>{c.name}</span>
                     <code style={{ fontSize: '0.75rem', background: 'var(--bg-muted)', padding: '0.1em 0.4em', borderRadius: 4, color: 'var(--text-secondary)' }}>{c.hex}</code>
@@ -649,7 +648,7 @@ export default function ForecastReportPage({ params }: { params: Promise<{ id: s
             {data.silhouettes.map(s => (
               <div key={s.rank} style={{ border: '1px solid var(--border)', borderRadius: '0.75rem', padding: '1.25rem' }}>
                 <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap', marginBottom: '0.75rem' }}>
-                  <div>
+                  <div style={{ flex: '1 1 200px', minWidth: 0 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
                       <span style={{ fontWeight: 800, fontSize: '1rem', color: 'var(--text-primary)' }}>#{s.rank} {s.name}</span>
                       <span style={{ fontSize: '0.75rem', padding: '0.15em 0.6em', borderRadius: 9999, fontWeight: 700, background: s.manufacturing_difficulty === 'easy' ? 'var(--success-alpha-15)' : s.manufacturing_difficulty === 'medium' ? 'var(--warning-alpha-15)' : 'var(--error-alpha-15)', color: s.manufacturing_difficulty === 'easy' ? 'var(--success)' : s.manufacturing_difficulty === 'medium' ? 'var(--warning)' : 'var(--error)' }}>{s.manufacturing_difficulty}</span>
