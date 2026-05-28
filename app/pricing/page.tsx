@@ -104,16 +104,24 @@ export default function PricingPage() {
         WebkitBackdropFilter: 'blur(28px) saturate(200%)',
         borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
         boxShadow: 'inset 0 1px 0 0 rgba(255,255,255,0.12), inset 0 -1px 0 0 rgba(0,0,0,0.1), 0 8px 40px rgba(0,0,0,0.55), 0 0 0 0.5px rgba(190,100,255,0.1)',
-        height: '4.5rem',
-        display: 'flex', alignItems: 'center', padding: '0 1.5rem',
-        justifyContent: 'space-between',
       }}>
-        <Link href="/" className="brand-gradient" style={{ fontWeight: 900, fontSize: '1.375rem', textDecoration: 'none', letterSpacing: '-0.02em' }}>Aura Trend</Link>
-        <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
-          <Link href="/login" style={{ color: 'var(--text-secondary)', fontWeight: 600, textDecoration: 'none', fontSize: '0.9rem', padding: '0.5rem 0.875rem', transition: 'color .15s' }}
-            onMouseEnter={e => (e.currentTarget.style.color = 'var(--brand)')}
-            onMouseLeave={e => (e.currentTarget.style.color = 'var(--text-secondary)')}>Sign In</Link>
-          <Link href="/signup" className="btn btn-primary btn-sm">Get Started <ArrowRight size={14} /></Link>
+        <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 1.5rem', height: '4.5rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <Link href="/" style={{ textDecoration: 'none' }}>
+            <span className="brand-gradient" style={{ fontWeight: 900, fontSize: '1.5rem', letterSpacing: '-0.02em' }}>Aura Trend</span>
+          </Link>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '2.5rem' }} className="hide-mobile">
+            {[{label: 'Features', id: '/#features'}, {label: 'About Us', id: '/about'}, {label: 'Pricing', id: '/pricing'}].map(l => (
+              <Link key={l.id} href={l.id} style={{ color: l.id === '/pricing' ? 'var(--text-primary)' : 'var(--text-secondary)', fontWeight: 500, textDecoration: 'none', fontSize: '0.9375rem', transition: 'color 0.15s' }}
+                onMouseEnter={e => (e.currentTarget.style.color = 'var(--text-primary)')}
+                onMouseLeave={e => (e.currentTarget.style.color = l.id === '/pricing' ? 'var(--text-primary)' : 'var(--text-secondary)')}>{l.label}</Link>
+            ))}
+          </div>
+          <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
+            <Link href="/login" style={{ color: 'var(--text-secondary)', fontWeight: 600, textDecoration: 'none', fontSize: '0.9rem', padding: '0.5rem 1rem', transition: 'color .15s' }}
+              onMouseEnter={e => (e.currentTarget.style.color = 'var(--brand)')}
+              onMouseLeave={e => (e.currentTarget.style.color = 'var(--text-secondary)')}>Sign In</Link>
+            <Link href="/signup" className="btn btn-primary" style={{ padding: '0.625rem 1.375rem' }}>Get Started <ArrowRight size={15} /></Link>
+          </div>
         </div>
       </nav>
 
