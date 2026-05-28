@@ -374,6 +374,67 @@ def fetch_tagwalk_signals(keywords: list[str]) -> dict[str, tuple[int, str]]:
     return results
 
 
+# ── Source 3d: The Lyst Index (Commercial Validation) ─────────────────────────
+def fetch_lyst_index() -> tuple[dict[str, int], str]:
+    """
+    Returns (keyword_counts, source_url)
+    Scrapes the public Lyst Index for commercial validation (what people are actually buying).
+    """
+    if not REQUESTS_AVAILABLE:
+        return {}, ""
+        
+    url = "https://www.lyst.com/data/the-lyst-index/"
+    keyword_counts: dict[str, int] = Counter()
+    try:
+        resp = requests.get(url, headers=HEADERS, timeout=10)
+        resp.raise_for_status()
+        text = resp.text.lower()
+        
+        for kw in KEYWORD_CATEGORY_MAP.keys():
+            count = text.count(kw.lower())
+            if count > 0:
+                # Boost commercial signals heavily since they equal actual revenue
+                keyword_counts[kw] = int(count * 2.0)
+                
+        log.info("  [Lyst] Lyst Index analyzed successfully")
+        return dict(keyword_counts), url
+    except Exception as e:
+        log.warning(f"  [Lyst] Failed to scrape Lyst Index: {e}")
+        return {}, url
+
+
+# ── Source 3e: Pantone Color Reports ──────────────────────────────────────────
+def fetch_pantone_reports() -> tuple[dict[str, int], str]:
+    """
+    Returns (keyword_counts, source_url)
+    Scrapes Pantone's Fashion Color Trend Reports to validate color signals.
+    """
+    if not REQUESTS_AVAILABLE:
+        return {}, ""
+        
+    url = "https://www.pantone.com/articles/fashion-color-trend-report"
+    keyword_counts: dict[str, int] = Counter()
+    try:
+        resp = requests.get(url, headers=HEADERS, timeout=10)
+        resp.raise_for_status()
+        text = resp.text.lower()
+        
+        # Only analyze color keywords for Pantone
+        color_keywords = [k for k, v in KEYWORD_CATEGORY_MAP.items() if v == "colors"]
+        
+        for kw in color_keywords:
+            count = text.count(kw.lower())
+            if count > 0:
+                # Massive boost for colors found on Pantone
+                keyword_counts[kw] = int(count * 3.0)
+                
+        log.info("  [Pantone] Color Trend Report analyzed successfully")
+        return dict(keyword_counts), url
+    except Exception as e:
+        log.warning(f"  [Pantone] Failed to scrape Pantone: {e}")
+        return {}, url
+
+
 # ── Source 4: Pinterest mock ──────────────────────────────────────────────────
 def fetch_pinterest_mock(region: str) -> dict[str, int]:
     """
@@ -629,8 +690,24 @@ def main():
         all_keyword_counts[kw] = all_keyword_counts.get(kw, 0) + count
         source_urls_by_keyword.setdefault(kw, url)
 
-    # ── Source 6: Pinterest mock ──────────────────────────────────────────────
-    log.info("\n[Step 5/6] Loading Pinterest trend signals...")
+    # ── Source 6: The Lyst Index ──────────────────────────────────────────────
+    log.info("\n[Step 5/8] Scraping The Lyst Index (Commercial)...")
+    lyst_counts, lyst_url = fetch_lyst_index()
+    for kw, count in lyst_counts.items():
+        all_keyword_counts[kw] = all_keyword_counts.get(kw, 0) + count
+    for kw in lyst_counts:
+        source_urls_by_keyword.setdefault(kw, lyst_url)
+
+    # ── Source 7: Pantone Color Reports ───────────────────────────────────────
+    log.info("\n[Step 6/8] Scraping Pantone Color Trends...")
+    pantone_counts, pantone_url = fetch_pantone_reports()
+    for kw, count in pantone_counts.items():
+        all_keyword_counts[kw] = all_keyword_counts.get(kw, 0) + count
+    for kw in pantone_counts:
+        source_urls_by_keyword.setdefault(kw, pantone_url)
+
+    # ── Source 8: Pinterest mock ──────────────────────────────────────────────
+    log.info("\n[Step 7/8] Loading Pinterest trend signals...")
     pinterest_counts = fetch_pinterest_mock(region)
     for kw, count in pinterest_counts.items():
         all_keyword_counts[kw] = all_keyword_counts.get(kw, 0) + count
@@ -640,7 +717,7 @@ def main():
         )
 
     # ── Source 1: Google Trends (last — slower) ───────────────────────────────
-    log.info("\n[Step 6/6] Fetching Google Trends data...")
+    log.info("\n[Step 8/8] Fetching Google Trends data...")
     # Use the keywords we've already seen as query terms
     known_keywords = list(all_keyword_counts.keys())[:20]  # cap to avoid rate limiting
     google_data = fetch_google_trends(known_keywords, region)

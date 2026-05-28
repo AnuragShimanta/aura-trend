@@ -396,7 +396,7 @@ export default function ForecastReportPage({ params }: { params: Promise<{ id: s
   <div class="section" style="margin-top: 40px; padding-top: 20px; border-top: 1px solid #e5e7eb;">
     <h2>📚 References & Methodology</h2>
     <p style="font-size:12px;color:#6b7280;margin-bottom:12px;line-height:1.6;">To eliminate AI hallucination, this report relies strictly on aggregated, real-world data points. Confidence scores are calculated mathematically based on keyword frequency across the following trusted sources:</p>
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;">
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;">
       <div style="background:#f9fafb;padding:12px;border-radius:8px;border:1px solid #e5e7eb;">
         <div style="font-weight:700;font-size:12px;color:#1a1a2e;margin-bottom:4px;">🔍 Google Trends</div>
         <div style="font-size:11px;color:#6b7280;">Real-time search volume and consumer interest mapping.</div>
@@ -420,6 +420,14 @@ export default function ForecastReportPage({ params }: { params: Promise<{ id: s
       <div style="background:#f9fafb;padding:12px;border-radius:8px;border:1px solid #e5e7eb;">
         <div style="font-weight:700;font-size:12px;color:#1a1a2e;margin-bottom:4px;">📌 Pinterest Predicts</div>
         <div style="font-size:11px;color:#6b7280;">Consumer intent and visual trend tracking data.</div>
+      </div>
+      <div style="background:#f9fafb;padding:12px;border-radius:8px;border:1px solid #e5e7eb;">
+        <div style="font-weight:700;font-size:12px;color:#1a1a2e;margin-bottom:4px;">🛍️ The Lyst Index</div>
+        <div style="font-size:11px;color:#6b7280;">Commercial validation and brand heat metrics.</div>
+      </div>
+      <div style="background:#f9fafb;padding:12px;border-radius:8px;border:1px solid #e5e7eb;">
+        <div style="font-weight:700;font-size:12px;color:#1a1a2e;margin-bottom:4px;">🎨 Pantone Reports</div>
+        <div style="font-size:11px;color:#6b7280;">Official color validation from Fashion Week analyses.</div>
       </div>
     </div>
   </div>
@@ -839,6 +847,18 @@ ${watermarkRow}
                 <span style={{ fontSize: '1.25rem' }}>📌</span> Pinterest Predicts
               </div>
               <p style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)' }}>Consumer visual intent and seasonal trend tracking.</p>
+            </div>
+            <div style={{ padding: '1.25rem', background: 'var(--bg-surface)', border: '1px solid var(--border)', borderRadius: '0.75rem' }}>
+              <div style={{ fontWeight: 800, color: 'var(--text-primary)', marginBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <span style={{ fontSize: '1.25rem' }}>🛍️</span> The Lyst Index
+              </div>
+              <p style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)' }}>Commercial validation and actual shopping heat metrics.</p>
+            </div>
+            <div style={{ padding: '1.25rem', background: 'var(--bg-surface)', border: '1px solid var(--border)', borderRadius: '0.75rem' }}>
+              <div style={{ fontWeight: 800, color: 'var(--text-primary)', marginBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <span style={{ fontSize: '1.25rem' }}>🎨</span> Pantone Reports
+              </div>
+              <p style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)' }}>Official color validation from Fashion Week analyses.</p>
             </div>
           </div>
         </Section>
