@@ -31,18 +31,7 @@ jobs:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
         run: python scraper.py --region Bangladesh
 
-      - name: Run Scraper (India)
-        env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
-        run: python scraper.py --region India
-        
-      - name: Run Scraper (Pakistan)
-        env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
-        run: python scraper.py --region Pakistan
-        
+
       - name: Run Scraper (Global)
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
