@@ -218,35 +218,27 @@ export default function ForecastReportPage({ params }: { params: Promise<{ id: s
           <span style="font-size:10px;color:#9ca3af;">CONFIDENTIAL — For internal use only</span>
         </div>`;
 
-      const html = `<!DOCTYPE html>
-<html>
-<head>
-<meta charset="UTF-8"/>
+      const html = `
+<div class="pdf-container" style="background-color: #ffffff !important; color: #1a1a2e !important; text-align: left;">
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: #ffffff; color: #1a1a2e; }
-  .page { padding: 40px 48px 60px; max-width: 780px; margin: 0 auto; }
-  h1 { font-size: 28px; font-weight: 900; color: #4f46e5; letter-spacing: -0.5px; }
-  h2 { font-size: 16px; font-weight: 800; color: #1a1a2e; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 2px solid #e5e7eb; display: flex; align-items: center; gap: 8px; }
-  .section { margin-bottom: 28px; break-inside: avoid; }
-  .badge { display:inline-block; padding:3px 10px; border-radius:999px; font-size:11px; font-weight:700; }
-  .badge-blue { background:#eef2ff; color:#4f46e5; }
-  .badge-green { background:#dcfce7; color:#16a34a; }
-  .stat-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-top: 16px; }
-  .stat-box { border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px; text-align: center; }
-  .stat-box .value { font-size: 18px; font-weight: 800; color: #4f46e5; }
-  .stat-box .label { font-size: 11px; color: #9ca3af; margin-top: 3px; }
-  .header-meta { color: #6b7280; font-size: 12px; margin-top: 4px; }
-  .cover { padding: 60px 48px 40px; border-bottom: 3px solid #4f46e5; margin-bottom: 32px; }
-  @media print {
-    .page { padding: 32px 40px 70px; }
-    @page { margin: 0.5in 0.5in 0.8in; size: A4; }
-    body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  }
+  .pdf-container { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: #ffffff !important; color: #1a1a2e !important; }
+  .pdf-container * { color: inherit; }
+  .page { padding: 40px 48px 60px; max-width: 780px; margin: 0 auto; background: #ffffff !important; }
+  .page h1 { font-size: 28px; font-weight: 900; color: #4f46e5 !important; letter-spacing: -0.5px; margin: 0; }
+  .page h2 { font-size: 16px; font-weight: 800; color: #1a1a2e !important; margin: 0 0 14px 0; padding-bottom: 8px; border-bottom: 2px solid #e5e7eb; display: flex; align-items: center; gap: 8px; }
+  .page .section { margin-bottom: 28px; break-inside: avoid; }
+  .page .badge { display:inline-block; padding:3px 10px; border-radius:999px; font-size:11px; font-weight:700; }
+  .page .badge-blue { background:#eef2ff !important; color:#4f46e5 !important; }
+  .page .badge-green { background:#dcfce7 !important; color:#16a34a !important; }
+  .page .stat-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-top: 16px; }
+  .page .stat-box { border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px; text-align: center; background: #ffffff !important; }
+  .page .stat-box .value { font-size: 18px; font-weight: 800; color: #4f46e5 !important; margin: 0; }
+  .page .stat-box .label { font-size: 11px; color: #9ca3af !important; margin-top: 3px; }
+  .page .header-meta { color: #6b7280 !important; font-size: 12px; margin-top: 4px; }
+  .page .cover { padding: 60px 48px 40px; border-bottom: 3px solid #4f46e5; margin-bottom: 32px; background: #ffffff !important; }
 </style>
-</head>
-<body>
 <div class="page">
+
 
   <!-- COVER -->
   <div class="cover">
@@ -435,9 +427,7 @@ export default function ForecastReportPage({ params }: { params: Promise<{ id: s
   </div>
 
 </div>
-${watermarkRow}
-</body>
-</html>`;
+</div>`;
 
       const opt = {
         margin:      [0, 0, 0.5, 0] as [number, number, number, number],
