@@ -527,7 +527,7 @@ export default function ForecastReportPage({ params }: { params: Promise<{ id: s
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '2rem', alignItems: 'flex-start' }}>
               
               {/* LEFT SIDE: AI Narrative */}
-              <div style={{ display: 'flex', flexDirection: 'column', flex: '1 1 300px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', flex: '1 1 300px', minWidth: 0 }}>
                 <div style={{ marginBottom: '1.25rem', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
                   <h3 style={{ fontWeight: 800, color: 'var(--text-primary)', fontSize: '1.25rem', fontFamily: 'var(--font-outfit)' }}>AI Analyst Narrative</h3>
                   <span style={{ fontSize: '0.7rem', background: 'rgba(52, 211, 153, 0.15)', border: '1px solid rgba(52, 211, 153, 0.3)', color: '#34d399', padding: '0.2rem 0.6rem', borderRadius: 6, fontWeight: 800, letterSpacing: '0.05em' }}>VERIFIED BY DATA</span>
@@ -550,13 +550,13 @@ export default function ForecastReportPage({ params }: { params: Promise<{ id: s
               </div>
 
               {/* RIGHT SIDE: Raw Data Table */}
-              <div className="liquid-glass" style={{ flex: '1 1 300px', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '1rem', overflow: 'hidden', boxShadow: '0 8px 32px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.05)' }}>
+              <div className="liquid-glass" style={{ flex: '1 1 300px', minWidth: 0, border: '1px solid rgba(255,255,255,0.1)', borderRadius: '1rem', overflow: 'hidden', boxShadow: '0 8px 32px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.05)' }}>
                 <div style={{ padding: '1.25rem 1.5rem', background: 'rgba(255,255,255,0.02)', borderBottom: '1px solid rgba(255,255,255,0.08)', fontWeight: 800, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span style={{ fontSize: '1.125rem', color: 'var(--text-primary)' }}>Verified Data Sources</span>
                   <span style={{ fontSize: '0.75rem', background: 'rgba(138, 180, 248, 0.15)', border: '1px solid rgba(138, 180, 248, 0.3)', color: '#8ab4f8', padding: '0.3rem 0.75rem', borderRadius: 9999, fontWeight: 700 }}>{data.grounding.data_sources_count} signals</span>
                 </div>
                 {data.grounding.has_real_data ? (
-                  <div style={{ maxHeight: '400px', overflowY: 'auto' }}>
+                  <div style={{ maxHeight: '400px', overflowY: 'auto', overflowX: 'auto' }}>
                     <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.875rem' }}>
                       <thead style={{ background: 'rgba(0,0,0,0.2)', textAlign: 'left', position: 'sticky', top: 0, backdropFilter: 'blur(8px)' }}>
                         <tr>
