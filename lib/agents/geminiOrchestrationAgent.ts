@@ -65,7 +65,8 @@ Your JSON response MUST follow this exact structure:
       "why_trending": string,
       "profit_margin_percent": number,
       "bangladesh_availability": boolean,
-      "confidence": number
+      "confidence": number,
+      "rationale": string
     }
   ],
   "design_details": {
@@ -74,7 +75,8 @@ Your JSON response MUST follow this exact structure:
     "embellishment_level": "minimal" or "moderate" or "heavy",
     "cost_impact_percent": number,
     "cultural_elements": [string],
-    "confidence": number
+    "confidence": number,
+    "rationale": string
   },
   "pricing": {
     "recommended_retail": number,
@@ -86,7 +88,8 @@ Your JSON response MUST follow this exact structure:
       "off_season_price": number
     },
     "sustainability_premium": number,
-    "confidence": number
+    "confidence": number,
+    "rationale": string
   },
   "demand": {
     "estimated_units_monthly": number,
@@ -96,20 +99,23 @@ Your JSON response MUST follow this exact structure:
     "monthly_breakdown": [
       { "month": string, "units": number }
     ],
-    "confidence": number
+    "confidence": number,
+    "rationale": string
   },
   "risks": [
     {
       "risk": string,
       "probability_percent": number,
-      "mitigation": string
+      "mitigation": string,
+      "rationale": string
     }
   ],
   "opportunities": [
     {
       "opportunity": string,
       "how_to_capitalize": string,
-      "revenue_impact": string
+      "revenue_impact": string,
+      "rationale": string
     }
   ],
   "recommendations": [string],
@@ -136,7 +142,7 @@ Requirements:
 - Prices must use local currency numbers only (no symbols in numbers)
 - Be specific with numbers, avoid vague ranges
 - Monthly breakdown in demand should cover peak season months
-- For every color and silhouette, write a 'rationale' sentence explaining EXACTLY WHY you chose it based on the provided RAW DATA and trend numbers.`;
+- For EVERY SINGLE output (colors, silhouettes, materials, design_details, pricing, demand, risks, opportunities), you MUST write a 'rationale' explaining EXACTLY WHICH DATA POINT from the RAW DATA led to this conclusion. Do not hallucinate numbers — explain how you arrived at them.`;
 }
 
 export async function geminiOrchestrationAgent(

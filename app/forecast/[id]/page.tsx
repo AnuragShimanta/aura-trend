@@ -12,12 +12,12 @@ interface ForecastData {
   theme: { name: string; description: string; why_now: string; regional_interpretation: string; confidence: number };
   colors: { rank: number; name: string; hex: string; pantone?: string; description: string; usage: string; cultural_significance: string; confidence: number; rationale?: string }[];
   silhouettes: { rank: number; name: string; description: string; why_will_sell: string; estimated_units_monthly: number; price_point: string; manufacturing_difficulty: string; confidence: number; rationale?: string }[];
-  materials: { rank: number; name: string; cost_per_meter: number; why_trending: string; profit_margin_percent: number; bangladesh_availability: boolean; confidence: number }[];
-  design_details: { primary_print: string; embroidery_trend: string; embellishment_level: string; cost_impact_percent: number; cultural_elements: string[]; confidence: number };
-  pricing: { recommended_retail: number; why_this_price: string; market_positioning: string; seasonal_variation: { peak_months: string[]; peak_price: number; off_season_price: number }; sustainability_premium: number; confidence: number };
-  demand: { estimated_units_monthly: number; total_season_units: number; revenue_potential: number; repeat_purchase_rate: number; monthly_breakdown: { month: string; units: number }[]; confidence: number };
-  risks: { risk: string; probability_percent: number; mitigation: string }[];
-  opportunities: { opportunity: string; how_to_capitalize: string; revenue_impact: string }[];
+  materials: { rank: number; name: string; cost_per_meter: number; why_trending: string; profit_margin_percent: number; bangladesh_availability: boolean; confidence: number; rationale?: string }[];
+  design_details: { primary_print: string; embroidery_trend: string; embellishment_level: string; cost_impact_percent: number; cultural_elements: string[]; confidence: number; rationale?: string };
+  pricing: { recommended_retail: number; why_this_price: string; market_positioning: string; seasonal_variation: { peak_months: string[]; peak_price: number; off_season_price: number }; sustainability_premium: number; confidence: number; rationale?: string };
+  demand: { estimated_units_monthly: number; total_season_units: number; revenue_potential: number; repeat_purchase_rate: number; monthly_breakdown: { month: string; units: number }[]; confidence: number; rationale?: string };
+  risks: { risk: string; probability_percent: number; mitigation: string; rationale?: string }[];
+  opportunities: { opportunity: string; how_to_capitalize: string; revenue_impact: string; rationale?: string }[];
   recommendations: string[];
   overall_strategy: string;
   grounding?: {
@@ -600,7 +600,16 @@ export default function ForecastReportPage({ params }: { params: Promise<{ id: s
                   boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.05), 0 8px 32px rgba(0,0,0,0.4)',
                 }}
               >
-                <ReactMarkdown>{data.grounding.ai_narrative}</ReactMarkdown>
+                <ReactMarkdown>
+                  {data.grounding.ai_narrative
+                    .replace(/\b\d{4}-\d{2}-\d{2}T[0-9a-zA-Z:\.\+-]+\b/g, (match) => {
+                      try {
+                        return new Date(match).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+                      } catch { return match; }
+                    })
+                    .replace(/\("?(https?:\/\/[^\s)"]+)"?\)/g, '([Source Link]($1))')
+                  }
+                </ReactMarkdown>
               </div>
             </Section>
           </div>
@@ -677,6 +686,12 @@ export default function ForecastReportPage({ params }: { params: Promise<{ id: s
                   <div style={{ color: 'var(--text-primary)' }}>Profit margin: <strong style={{ color: 'var(--success)' }}>{m.profit_margin_percent}%</strong></div>
                   <div style={{ color: 'var(--text-primary)' }}>BD availability: <strong style={{ color: m.bangladesh_availability ? 'var(--success)' : 'var(--error)' }}>{m.bangladesh_availability ? 'Yes ✓' : 'No'}</strong></div>
                 </div>
+                {m.rationale && (
+                  <div style={{ background: 'var(--brand-alpha-8)', padding: '0.625rem 0.875rem', borderRadius: '0.5rem', marginBottom: '0.75rem', borderLeft: '2px solid var(--brand)' }}>
+                    <p style={{ fontSize: '0.75rem', color: 'var(--brand)', fontWeight: 700, marginBottom: '0.25rem', textTransform: 'uppercase' }}>Data Grounding</p>
+                    <p style={{ fontSize: '0.8125rem', color: 'var(--text-primary)', lineHeight: 1.5 }}>{m.rationale}</p>
+                  </div>
+                )}
                 <ConfBar v={m.confidence} />
               </div>
             ))}
@@ -702,8 +717,14 @@ export default function ForecastReportPage({ params }: { params: Promise<{ id: s
               <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Sustainability premium: +{data.pricing.sustainability_premium}</div>
             </div>
           </div>
-          <p style={{ fontSize: '0.875rem', color: 'var(--text-primary)', lineHeight: 1.7 }}>{data.pricing.why_this_price}</p>
-          <div style={{ marginTop: '0.75rem' }}><ConfBar v={data.pricing.confidence} /></div>
+          <p style={{ fontSize: '0.875rem', color: 'var(--text-primary)', lineHeight: 1.7, marginBottom: '0.75rem' }}>{data.pricing.why_this_price}</p>
+          {data.pricing.rationale && (
+            <div style={{ background: 'var(--brand-alpha-8)', padding: '0.625rem 0.875rem', borderRadius: '0.5rem', marginBottom: '0.75rem', borderLeft: '2px solid var(--brand)' }}>
+              <p style={{ fontSize: '0.75rem', color: 'var(--brand)', fontWeight: 700, marginBottom: '0.25rem', textTransform: 'uppercase' }}>Data Grounding</p>
+              <p style={{ fontSize: '0.8125rem', color: 'var(--text-primary)', lineHeight: 1.5 }}>{data.pricing.rationale}</p>
+            </div>
+          )}
+          <div><ConfBar v={data.pricing.confidence} /></div>
         </Section>
 
         {/* Demand Chart */}
@@ -720,6 +741,12 @@ export default function ForecastReportPage({ params }: { params: Promise<{ id: s
                     <span style={{ fontSize: '0.8125rem', fontWeight: 700, color: 'var(--text-primary)', width: 70, textAlign: 'right' }}>{m.units.toLocaleString()}</span>
                   </div>
                 ))}
+              </div>
+            )}
+            {data.demand.rationale && (
+              <div style={{ background: 'var(--brand-alpha-8)', padding: '0.625rem 0.875rem', borderRadius: '0.5rem', marginBottom: '0.75rem', borderLeft: '2px solid var(--brand)' }}>
+                <p style={{ fontSize: '0.75rem', color: 'var(--brand)', fontWeight: 700, marginBottom: '0.25rem', textTransform: 'uppercase' }}>Data Grounding</p>
+                <p style={{ fontSize: '0.8125rem', color: 'var(--text-primary)', lineHeight: 1.5 }}>{data.demand.rationale}</p>
               </div>
             )}
             <ConfBar v={data.demand.confidence} />
@@ -748,6 +775,12 @@ export default function ForecastReportPage({ params }: { params: Promise<{ id: s
               ))}
             </div>
           )}
+          {data.design_details.rationale && (
+            <div style={{ marginTop: '1rem', background: 'var(--brand-alpha-8)', padding: '0.625rem 0.875rem', borderRadius: '0.5rem', borderLeft: '2px solid var(--brand)' }}>
+              <p style={{ fontSize: '0.75rem', color: 'var(--brand)', fontWeight: 700, marginBottom: '0.25rem', textTransform: 'uppercase' }}>Data Grounding</p>
+              <p style={{ fontSize: '0.8125rem', color: 'var(--text-primary)', lineHeight: 1.5 }}>{data.design_details.rationale}</p>
+            </div>
+          )}
         </Section>
 
         {/* Risks & Opportunities */}
@@ -762,6 +795,12 @@ export default function ForecastReportPage({ params }: { params: Promise<{ id: s
                   <div>
                     <div style={{ fontWeight: 700, color: 'var(--text-primary)', marginBottom: '0.25rem' }}>{r.risk}</div>
                     <div style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)' }}>Mitigation: {r.mitigation}</div>
+                    {r.rationale && (
+                      <div style={{ marginTop: '0.5rem', background: 'var(--brand-alpha-8)', padding: '0.5rem 0.75rem', borderRadius: '0.5rem', borderLeft: '2px solid var(--brand)' }}>
+                        <p style={{ fontSize: '0.7rem', color: 'var(--brand)', fontWeight: 700, marginBottom: '0.125rem', textTransform: 'uppercase' }}>Data Grounding</p>
+                        <p style={{ fontSize: '0.75rem', color: 'var(--text-primary)', lineHeight: 1.5 }}>{r.rationale}</p>
+                      </div>
+                    )}
                   </div>
                 </div>
               ))}
@@ -775,6 +814,12 @@ export default function ForecastReportPage({ params }: { params: Promise<{ id: s
                   <div style={{ fontWeight: 700, color: 'var(--success)', marginBottom: '0.5rem' }}>{o.opportunity}</div>
                   <p style={{ fontSize: '0.8125rem', color: 'var(--text-primary)', marginBottom: '0.5rem' }}>{o.how_to_capitalize}</p>
                   <div style={{ fontSize: '0.8125rem', fontWeight: 700, color: 'var(--success)' }}>Impact: {o.revenue_impact}</div>
+                  {o.rationale && (
+                    <div style={{ marginTop: '0.75rem', background: 'var(--brand-alpha-8)', padding: '0.5rem 0.75rem', borderRadius: '0.5rem', borderLeft: '2px solid var(--brand)' }}>
+                      <p style={{ fontSize: '0.7rem', color: 'var(--brand)', fontWeight: 700, marginBottom: '0.125rem', textTransform: 'uppercase' }}>Data Grounding</p>
+                      <p style={{ fontSize: '0.75rem', color: 'var(--text-primary)', lineHeight: 1.5 }}>{o.rationale}</p>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>

@@ -47,7 +47,10 @@ Write a professional, analyst-grade trend narrative in 4 sections:
 3. MARKET OPPORTUNITIES (cite confidence scores for each)
 4. DATA QUALITY NOTES (acknowledge any gaps or low-confidence signals)
 
-Keep the narrative factual and data-driven. Avoid superlatives unless supported by numbers.`;
+AESTHETIC & FORMATTING RULES:
+- Format all dates into professional, human-readable strings (e.g., 'May 28, 2026'). NEVER output raw ISO timestamp strings (like 2026-05-28T11:44:18...).
+- NEVER print raw URLs in the narrative text. Use clean Markdown hyperlinks with the source's name (e.g., \`[Reddit](https://...)\`) or simply state the source name.
+- Keep the narrative factual and data-driven. Avoid superlatives unless supported by numbers.`;
 
 // ── DB query ──────────────────────────────────────────────────────────────────
 
