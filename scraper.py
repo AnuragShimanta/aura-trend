@@ -34,13 +34,17 @@ import urllib.error
 from pytrends.request import TrendReq
 import requests
 from bs4 import BeautifulSoup
-from supabase import create_client, Client
+try:
+    from supabase import create_client, Client
+    SUPABASE_AVAILABLE = True
+except ImportError:
+    SUPABASE_AVAILABLE = False
+    Client = None
 from dotenv import load_dotenv
 
 PYTRENDS_AVAILABLE = True
 REQUESTS_AVAILABLE = True
 BS4_AVAILABLE = True
-SUPABASE_AVAILABLE = True
 
 load_dotenv("scraper.env")
 load_dotenv(".env.local")  # also try Next.js env file

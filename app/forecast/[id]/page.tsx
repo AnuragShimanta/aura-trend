@@ -9,8 +9,8 @@ import { ArrowLeft, TrendingUp, FileText } from 'lucide-react';
 interface ForecastData {
   metadata: { season: string; region: string; segment: string; overall_confidence: number; generated_at: string };
   theme: { name: string; description: string; why_now: string; regional_interpretation: string; confidence: number };
-  colors: { rank: number; name: string; hex: string; description: string; usage: string; cultural_significance: string; confidence: number }[];
-  silhouettes: { rank: number; name: string; description: string; why_will_sell: string; estimated_units_monthly: number; price_point: string; manufacturing_difficulty: string; confidence: number }[];
+  colors: { rank: number; name: string; hex: string; description: string; usage: string; cultural_significance: string; confidence: number; rationale?: string }[];
+  silhouettes: { rank: number; name: string; description: string; why_will_sell: string; estimated_units_monthly: number; price_point: string; manufacturing_difficulty: string; confidence: number; rationale?: string }[];
   materials: { rank: number; name: string; cost_per_meter: number; why_trending: string; profit_margin_percent: number; bangladesh_availability: boolean; confidence: number }[];
   design_details: { primary_print: string; embroidery_trend: string; embellishment_level: string; cost_impact_percent: number; cultural_elements: string[]; confidence: number };
   pricing: { recommended_retail: number; why_this_price: string; market_positioning: string; seasonal_variation: { peak_months: string[]; peak_price: number; off_season_price: number }; sustainability_premium: number; confidence: number };
