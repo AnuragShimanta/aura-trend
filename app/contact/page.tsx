@@ -69,12 +69,12 @@ export default function ContactPage() {
             </div>
             <h3 style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--text-primary)' }}>Headquarters</h3>
             <p style={{ color: 'var(--text-secondary)', fontSize: '0.9375rem', marginBottom: '0.5rem' }}>Aura Trend Technologies Ltd.</p>
-            <span style={{ color: 'var(--text-primary)', fontWeight: 500 }}>Dhaka, Bangladesh</span>
+            <span style={{ color: 'var(--text-primary)', fontWeight: 500 }}>Chittagong, Bangladesh</span>
           </div>
         </div>
       </main>
 
-      <footer style={{ background: 'rgba(7,8,16,0.95)', borderTop: '1px solid var(--border)', padding: '2.5rem 1.5rem', marginTop: 'auto' }}>
+      <footer style={{ background: 'rgba(7,8,16,0.95)', borderTop: '1px solid var(--border)', padding: '1.25rem 1.5rem', marginTop: 'auto' }}>
         <div style={{ maxWidth: 1280, margin: '0 auto', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '1.25rem' }}>
           <div>
             <span className="brand-gradient" style={{ fontWeight: 900, fontSize: '1.25rem', display: 'block', marginBottom: '0.25rem' }}>Aura Trend</span>
