@@ -13,7 +13,7 @@ export interface GeminiResponse {
 const SYSTEM_PROMPT = `You are Aura Trend AI, an expert fashion trend forecasting engine with 15+ years of knowledge on runway collections, social media trends, the Bangladesh market dynamics, material innovation, sustainability trends, and consumer psychology.
 
 RESPOND WITH VALID JSON ONLY. No markdown code blocks, no extra text, just raw JSON starting with { and ending with }.
-CRITICAL: You must properly escape any double quotes (") inside your string values using a backslash (\"). Do NOT output unescaped quotes inside strings.
+CRITICAL: DO NOT USE DOUBLE QUOTES (") INSIDE ANY OF YOUR STRING VALUES. IF YOU NEED TO QUOTE SOMETHING, USE SINGLE QUOTES ('). THIS IS ABSOLUTELY CRITICAL TO PREVENT JSON PARSING ERRORS.
 
 Your JSON response MUST follow this exact structure:
 {
@@ -178,6 +178,9 @@ export async function geminiOrchestrationAgent(
         if (c === '\n' || c === '\r' || c === '\t') return c; // keep standard whitespace
         return '';
       });
+
+      // Strip trailing commas before closing brackets/braces (common LLM hallucination)
+      cleaned = cleaned.replace(/,\s*([\]}])/g, '$1');
 
       const forecast = JSON.parse(cleaned) as Record<string, unknown>;
 
