@@ -337,10 +337,10 @@ export default function LandingPage() {
             <span style={{ color: 'var(--text-muted)', fontSize: '0.8125rem' }}>AI Fashion Intelligence for South Asia</span>
           </div>
           <div style={{ display: 'flex', gap: '2rem', flexWrap: 'wrap' }}>
-            {['Privacy Policy', 'Terms of Service', 'Contact'].map(l => (
-              <a key={l} href="#" style={{ color: 'var(--text-muted)', textDecoration: 'none', fontSize: '0.875rem', transition: 'color .15s' }}
+            {[{label: 'Privacy Policy', href: '/privacy'}, {label: 'Terms of Service', href: '/terms'}, {label: 'Contact', href: '/contact'}].map(l => (
+              <Link key={l.label} href={l.href} style={{ color: 'var(--text-muted)', textDecoration: 'none', fontSize: '0.875rem', transition: 'color .15s' }}
                 onMouseEnter={e => (e.currentTarget.style.color = 'var(--text-secondary)')}
-                onMouseLeave={e => (e.currentTarget.style.color = 'var(--text-muted)')}>{l}</a>
+                onMouseLeave={e => (e.currentTarget.style.color = 'var(--text-muted)')}>{l.label}</Link>
             ))}
           </div>
           <span style={{ color: 'var(--text-muted)', fontSize: '0.8125rem' }}>© 2026 Aura Trend</span>

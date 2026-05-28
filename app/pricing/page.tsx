@@ -317,13 +317,18 @@ export default function PricingPage() {
       </div>
 
       {/* Footer */}
-      <footer style={{ background: 'rgba(7,8,16,0.95)', borderTop: '1px solid var(--border)', padding: '2rem 1.5rem', marginTop: '3rem' }}>
-        <div style={{ maxWidth: 1200, margin: '0 auto', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '1rem' }}>
-          <span className="brand-gradient" style={{ fontWeight: 900, fontSize: '1.125rem' }}>Aura Trend</span>
-          <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap' }}>
-            <Link href="/" style={{ color: 'var(--text-muted)', textDecoration: 'none', fontSize: '0.875rem' }}>Home</Link>
-            <Link href="/login" style={{ color: 'var(--text-muted)', textDecoration: 'none', fontSize: '0.875rem' }}>Sign In</Link>
-            <Link href="/signup" style={{ color: 'var(--text-muted)', textDecoration: 'none', fontSize: '0.875rem' }}>Sign Up</Link>
+      <footer style={{ background: 'rgba(7,8,16,0.95)', borderTop: '1px solid var(--border)', padding: '2.5rem 1.5rem', marginTop: 'auto' }}>
+        <div style={{ maxWidth: 1280, margin: '0 auto', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '1.25rem' }}>
+          <div>
+            <span className="brand-gradient" style={{ fontWeight: 900, fontSize: '1.25rem', display: 'block', marginBottom: '0.25rem' }}>Aura Trend</span>
+            <span style={{ color: 'var(--text-muted)', fontSize: '0.8125rem' }}>AI Fashion Intelligence for South Asia</span>
+          </div>
+          <div style={{ display: 'flex', gap: '2rem', flexWrap: 'wrap' }}>
+            {[{label: 'Privacy Policy', href: '/privacy'}, {label: 'Terms of Service', href: '/terms'}, {label: 'Contact', href: '/contact'}].map(l => (
+              <Link key={l.label} href={l.href} style={{ color: 'var(--text-muted)', textDecoration: 'none', fontSize: '0.875rem', transition: 'color .15s' }}
+                onMouseEnter={e => (e.currentTarget.style.color = 'var(--text-secondary)')}
+                onMouseLeave={e => (e.currentTarget.style.color = 'var(--text-muted)')}>{l.label}</Link>
+            ))}
           </div>
           <span style={{ color: 'var(--text-muted)', fontSize: '0.8125rem' }}>© 2026 Aura Trend</span>
         </div>
