@@ -3,7 +3,7 @@ import { useState, useEffect, use } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
-import { ArrowLeft, TrendingUp, FileText } from 'lucide-react';
+import { ArrowLeft, TrendingUp, FileText, ExternalLink } from 'lucide-react';
 
 
 interface ForecastData {
@@ -537,38 +537,46 @@ ${watermarkRow}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '2rem', alignItems: 'start' }}>
               
               {/* LEFT SIDE: Raw Data Table */}
-              <div style={{ border: '1px solid var(--border)', borderRadius: '0.75rem', overflow: 'hidden' }}>
-                <div style={{ padding: '1rem', background: 'var(--bg-surface)', borderBottom: '1px solid var(--border)', fontWeight: 700, display: 'flex', justifyContent: 'space-between' }}>
-                  <span>Verified Data Sources</span>
-                  <span style={{ fontSize: '0.75rem', background: 'var(--brand-alpha-15)', color: 'var(--brand)', padding: '0.2rem 0.6rem', borderRadius: 9999 }}>{data.grounding.data_sources_count} signals</span>
+              <div className="liquid-glass" style={{ border: '1px solid rgba(255,255,255,0.1)', borderRadius: '1rem', overflow: 'hidden', boxShadow: '0 8px 32px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.05)' }}>
+                <div style={{ padding: '1.25rem 1.5rem', background: 'rgba(255,255,255,0.02)', borderBottom: '1px solid rgba(255,255,255,0.08)', fontWeight: 800, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ fontSize: '1.125rem', color: 'var(--text-primary)' }}>Verified Data Sources</span>
+                  <span style={{ fontSize: '0.75rem', background: 'rgba(138, 180, 248, 0.15)', border: '1px solid rgba(138, 180, 248, 0.3)', color: '#8ab4f8', padding: '0.3rem 0.75rem', borderRadius: 9999, fontWeight: 700 }}>{data.grounding.data_sources_count} signals</span>
                 </div>
                 {data.grounding.has_real_data ? (
                   <div style={{ maxHeight: '400px', overflowY: 'auto' }}>
-                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.8125rem' }}>
-                      <thead style={{ background: 'var(--bg-muted)', textAlign: 'left', position: 'sticky', top: 0 }}>
+                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.875rem' }}>
+                      <thead style={{ background: 'rgba(0,0,0,0.2)', textAlign: 'left', position: 'sticky', top: 0, backdropFilter: 'blur(8px)' }}>
                         <tr>
-                          <th style={{ padding: '0.75rem 1rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Keyword</th>
-                          <th style={{ padding: '0.75rem 1rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Score</th>
-                          <th style={{ padding: '0.75rem 1rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Freq</th>
-                          <th style={{ padding: '0.75rem 1rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Source</th>
+                          <th style={{ padding: '1rem 1.5rem', fontWeight: 700, color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em', fontSize: '0.75rem' }}>Keyword</th>
+                          <th style={{ padding: '1rem 1.5rem', fontWeight: 700, color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em', fontSize: '0.75rem' }}>Score</th>
+                          <th style={{ padding: '1rem 1.5rem', fontWeight: 700, color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em', fontSize: '0.75rem' }}>Freq</th>
+                          <th style={{ padding: '1rem 1.5rem', fontWeight: 700, color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em', fontSize: '0.75rem' }}>Source</th>
                         </tr>
                       </thead>
                       <tbody>
                         {data.grounding.raw_data.map((row, i) => {
-                          const confColor = row.confidence_score >= 70 ? 'var(--success)' : row.confidence_score >= 40 ? 'var(--warning)' : 'var(--error)';
-                          const confBg = row.confidence_score >= 70 ? 'var(--success-alpha-15)' : row.confidence_score >= 40 ? 'var(--warning-alpha-15)' : 'var(--error-alpha-15)';
+                          const isHigh = row.confidence_score >= 70;
+                          const isMed = row.confidence_score >= 40 && !isHigh;
+                          const confColor = isHigh ? '#34d399' : isMed ? '#fbbf24' : '#ef4444';
+                          const confBg = isHigh ? 'rgba(52, 211, 153, 0.15)' : isMed ? 'rgba(251, 191, 36, 0.15)' : 'rgba(239, 68, 68, 0.15)';
+                          const confBorder = isHigh ? 'rgba(52, 211, 153, 0.3)' : isMed ? 'rgba(251, 191, 36, 0.3)' : 'rgba(239, 68, 68, 0.3)';
+                          
                           return (
-                            <tr key={i} style={{ borderBottom: '1px solid var(--border)' }}>
-                              <td style={{ padding: '0.75rem 1rem', fontWeight: 600, color: 'var(--text-primary)' }}>{row.keyword}</td>
-                              <td style={{ padding: '0.75rem 1rem' }}>
-                                <span style={{ background: confBg, color: confColor, padding: '0.15rem 0.5rem', borderRadius: 9999, fontWeight: 700, fontSize: '0.75rem' }}>
+                            <tr key={i} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)', transition: 'background 0.2s' }}
+                                onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.03)'}
+                                onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
+                              <td style={{ padding: '1rem 1.5rem', fontWeight: 600, color: 'var(--text-primary)' }}>{row.keyword}</td>
+                              <td style={{ padding: '1rem 1.5rem' }}>
+                                <span style={{ background: confBg, border: `1px solid ${confBorder}`, color: confColor, padding: '0.2rem 0.6rem', borderRadius: 9999, fontWeight: 700, fontSize: '0.75rem' }}>
                                   {row.confidence_score.toFixed(1)}%
                                 </span>
                               </td>
-                              <td style={{ padding: '0.75rem 1rem', color: 'var(--text-secondary)' }}>{row.frequency_count}</td>
-                              <td style={{ padding: '0.75rem 1rem' }}>
+                              <td style={{ padding: '1rem 1.5rem', color: 'var(--text-secondary)' }}>{row.frequency_count}</td>
+                              <td style={{ padding: '1rem 1.5rem' }}>
                                 {row.source_url ? (
-                                  <a href={row.source_url} target="_blank" rel="noreferrer" style={{ color: 'var(--brand)', textDecoration: 'underline' }}>Link</a>
+                                  <a href={row.source_url} target="_blank" rel="noreferrer" style={{ color: '#8ab4f8', textDecoration: 'none', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
+                                    Link <ExternalLink size={12} />
+                                  </a>
                                 ) : (
                                   <span style={{ color: 'var(--text-muted)' }}>-</span>
                                 )}
@@ -580,30 +588,31 @@ ${watermarkRow}
                     </table>
                   </div>
                 ) : (
-                  <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-secondary)' }}>
-                    <div style={{ marginBottom: '1rem', fontSize: '2rem' }}>📭</div>
-                    <p style={{ marginBottom: '0.5rem', fontWeight: 700, color: 'var(--text-primary)' }}>No Real Data Found</p>
-                    <p style={{ fontSize: '0.875rem' }}>Run the scraper script to populate the database with real fashion trend signals.</p>
+                  <div style={{ padding: '3rem 2rem', textAlign: 'center', color: 'var(--text-secondary)' }}>
+                    <div style={{ marginBottom: '1rem', fontSize: '2.5rem', opacity: 0.8 }}>📭</div>
+                    <p style={{ marginBottom: '0.5rem', fontWeight: 800, color: 'var(--text-primary)', fontSize: '1.125rem' }}>No Real Data Found</p>
+                    <p style={{ fontSize: '0.875rem', maxWidth: 250, margin: '0 auto' }}>Run the scraper script to populate the database with real fashion trend signals.</p>
                   </div>
                 )}
               </div>
 
               {/* RIGHT SIDE: AI Narrative */}
-              <div>
-                <div style={{ marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <span style={{ fontWeight: 800, color: 'var(--text-primary)' }}>AI Analyst Narrative</span>
-                  <span style={{ fontSize: '0.65rem', background: 'var(--success-alpha-15)', color: 'var(--success)', padding: '0.15rem 0.4rem', borderRadius: 4, fontWeight: 700, textTransform: 'uppercase' }}>Grounded</span>
+              <div style={{ display: 'flex', flexDirection: 'column' }}>
+                <div style={{ marginBottom: '1.25rem', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                  <h3 style={{ fontWeight: 800, color: 'var(--text-primary)', fontSize: '1.25rem', fontFamily: 'var(--font-outfit)' }}>AI Analyst Narrative</h3>
+                  <span style={{ fontSize: '0.7rem', background: 'rgba(52, 211, 153, 0.15)', border: '1px solid rgba(52, 211, 153, 0.3)', color: '#34d399', padding: '0.2rem 0.6rem', borderRadius: 6, fontWeight: 800, letterSpacing: '0.05em' }}>VERIFIED BY DATA</span>
                 </div>
-                <div 
+                <div className="liquid-glass"
                   style={{ 
-                    background: 'var(--bg-surface)', 
-                    padding: '1.5rem', 
-                    borderRadius: '0.75rem', 
-                    border: '1px solid var(--border)',
+                    padding: '2rem', 
+                    borderRadius: '1rem', 
+                    border: '1px solid rgba(255,255,255,0.1)',
+                    boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.05), 0 8px 32px rgba(0,0,0,0.4)',
                     fontSize: '0.9375rem',
-                    lineHeight: 1.7,
-                    color: 'var(--text-primary)',
-                    whiteSpace: 'pre-wrap'
+                    lineHeight: 1.8,
+                    color: 'var(--text-secondary)',
+                    whiteSpace: 'pre-wrap',
+                    flex: 1
                   }}
                 >
                   {data.grounding.ai_narrative}
