@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { ArrowLeft, TrendingUp, FileText, ExternalLink } from 'lucide-react';
+import ReactMarkdown from 'react-markdown';
 
 
 interface ForecastData {
@@ -591,24 +592,15 @@ export default function ForecastReportPage({ params }: { params: Promise<{ id: s
               icon="🧠"
               badge={<span style={{ fontSize: '0.7rem', background: 'rgba(52, 211, 153, 0.15)', border: '1px solid rgba(52, 211, 153, 0.3)', color: '#34d399', padding: '0.2rem 0.6rem', borderRadius: 6, fontWeight: 800, letterSpacing: '0.05em' }}>VERIFIED BY DATA</span>}
             >
-              <div className="liquid-glass"
+              <div className="liquid-glass markdown-body"
                 style={{ 
                   padding: '2rem', 
                   borderRadius: '1rem', 
                   border: '1px solid rgba(255,255,255,0.1)',
                   boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.05), 0 8px 32px rgba(0,0,0,0.4)',
-                  fontSize: '0.9375rem',
-                  lineHeight: 1.8,
-                  color: 'var(--text-secondary)',
-                  whiteSpace: 'pre-wrap'
                 }}
               >
-                {data.grounding.ai_narrative.split(/(\*\*.*?\*\*)/g).map((part, i) => {
-                  if (part.startsWith('**') && part.endsWith('**')) {
-                    return <strong key={i} style={{ color: 'var(--text-primary)', fontWeight: 800 }}>{part.slice(2, -2)}</strong>;
-                  }
-                  return <span key={i}>{part}</span>;
-                })}
+                <ReactMarkdown>{data.grounding.ai_narrative}</ReactMarkdown>
               </div>
             </Section>
           </div>
