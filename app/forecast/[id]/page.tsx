@@ -482,7 +482,7 @@ ${watermarkRow}
     <div style={{ minHeight: '100vh', background: 'var(--bg-base)' }}>
       {/* Header */}
       <header className="glass-header hide-on-print">
-        <div style={{ maxWidth: 960, margin: '0 auto', padding: '0 1.5rem', height: '4rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div style={{ maxWidth: 960, margin: '0 auto', padding: '1rem 1.5rem', minHeight: '4rem', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '1rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
             <Link href="/dashboard" style={{ display: 'flex', alignItems: 'center', gap: '0.375rem', color: 'var(--text-secondary)', textDecoration: 'none', fontSize: '0.875rem', fontWeight: 600 }}>
               <ArrowLeft size={16} /> Dashboard
@@ -505,7 +505,7 @@ ${watermarkRow}
       <main id="report-content" style={{ maxWidth: 960, margin: '0 auto', padding: '6rem 1.5rem 4rem' }}>
         {/* Executive Summary */}
         <Section title="Executive Summary" icon="🎯">
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: '1.5rem', alignItems: 'start' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: '1.5rem', alignItems: 'flex-start' }}>
             <div>
               <div style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--brand)', marginBottom: '0.5rem' }}>&ldquo;{data.theme.name}&rdquo;</div>
               <p style={{ color: 'var(--text-primary)', lineHeight: 1.75, marginBottom: '0.875rem' }}>{data.theme.description}</p>

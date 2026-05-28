@@ -349,7 +349,7 @@ function SettingsTab({ profile, forecasts }: { profile: Profile; forecasts: Fore
       {/* Appearance */}
       <div className="card" style={{ padding: '1.5rem', marginBottom: '1.5rem' }}>
         <h3 style={{ fontWeight: 700, fontSize: '1rem', color: 'var(--text-primary)', marginBottom: '1.25rem' }}>Appearance</h3>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem' }}>
           <div>
             <div style={{ fontWeight: 600, color: 'var(--text-primary)', fontSize: '0.9375rem' }}>Theme</div>
             <div style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)', marginTop: '0.2rem' }}>Aurora dark theme — always on.</div>
@@ -472,11 +472,11 @@ export default function DashboardPage() {
               <TrendingUp size={18} color="#fff" />
             </div>
             <span className="brand-gradient" style={{ fontWeight: 900, fontSize: '1.25rem', letterSpacing: '-0.02em' }}>Aura Trend</span>
-            <span style={{ color: 'var(--border)', fontSize: '1.25rem', lineHeight: 1 }}>|</span>
-            <span style={{ color: 'var(--text-muted)', fontWeight: 500, fontSize: '0.9rem' }}>Dashboard</span>
+            <span className="hide-mobile" style={{ color: 'var(--border)', fontSize: '1.25rem', lineHeight: 1 }}>|</span>
+            <span className="hide-mobile" style={{ color: 'var(--text-muted)', fontWeight: 500, fontSize: '0.9rem' }}>Dashboard</span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-            <span style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', background: 'var(--bg-muted)', padding: '0.375rem 0.875rem', borderRadius: '9999px', border: '1px solid var(--border)' }}>
+            <span className="hide-mobile" style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', background: 'var(--bg-muted)', padding: '0.375rem 0.875rem', borderRadius: '9999px', border: '1px solid var(--border)' }}>
               {profile?.full_name || profile?.email}
             </span>
             <button
