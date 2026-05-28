@@ -1,5 +1,9 @@
 import React from 'react';
 import './globals.css';
+import { Outfit, Inter } from 'next/font/google';
+
+const outfit = Outfit({ subsets: ['latin'], variable: '--font-outfit' });
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 
 export const metadata = {
   title: 'Aura Trend – AI Fashion Forecaster',
@@ -8,16 +12,7 @@ export const metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-theme="dark">
-      <head>
-        {/* Premium font stack: Outfit (display/headings) + Geist (body) */}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700;800&display=swap"
-          rel="stylesheet"
-        />
-      </head>
+    <html lang="en" data-theme="dark" className={`${outfit.variable} ${inter.variable}`}>
       <body>
         <div className="aurora-bg" aria-hidden="true" />
         {children}

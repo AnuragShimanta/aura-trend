@@ -80,7 +80,7 @@ html { scroll-behavior: smooth; }
 body {
   background-color: var(--bg-base) !important;
   color: var(--text-primary) !important;
-  font-family: "Outfit", "Inter", system-ui, sans-serif;
+  font-family: var(--font-inter), system-ui, sans-serif;
   font-feature-settings: 'rlig' 1, 'calt' 1;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
@@ -90,7 +90,7 @@ body {
 
 /* Outfit for headings — rounder, more premium */
 h1, h2, h3, h4, h5, h6 {
-  font-family: "Outfit", system-ui, sans-serif;
+  font-family: var(--font-outfit), system-ui, sans-serif;
   letter-spacing: -0.02em;
 }
 
