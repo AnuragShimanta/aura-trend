@@ -1,0 +1,5 @@
+pytrends
+requests
+beautifulsoup4
+supabase
+python-dotenv
