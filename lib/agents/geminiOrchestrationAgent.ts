@@ -155,7 +155,7 @@ export async function geminiOrchestrationAgent(
   if (!apiKey) throw new Error('Gemini API key not configured');
 
   const genAI = new GoogleGenerativeAI(apiKey);
-  const model = genAI.getGenerativeModel({ model: 'gemini-2.0-flash' });
+  const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
 
   const userPrompt = buildUserPrompt(input, ctx);
   const startTime = Date.now();
