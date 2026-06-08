@@ -230,7 +230,7 @@ async function synthesizeWithGemini(allData: string, params: ReportParams): Prom
   if (!apiKey) throw new Error('Gemini API key not configured');
 
   const genAI = new GoogleGenerativeAI(apiKey);
-  const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
+  const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
 
   const prompt = `You are a senior fashion trend analyst with 20+ years experience, combining expertise from WGSN, McKinsey & Company, and top fashion forecasting agencies. You are writing a comprehensive, analyst-grade trend intelligence report.
 
